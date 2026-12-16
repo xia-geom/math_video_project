@@ -3,10 +3,12 @@ from contextlib import contextmanager
 from types import SimpleNamespace
 
 import pytest
-from manim import Scene, Text, VGroup, tempconfig
+from manim import FadeIn, FadeOut, Scene, Text, VGroup, config, tempconfig
 
 from tools.teaching_chapters import (
     ACCENT,
+    CAPSULE_GREEN,
+    CAPSULE_LEFT_MARGIN,
     ERROR,
     INK,
     SUCCESS,
@@ -14,10 +16,20 @@ from tools.teaching_chapters import (
     chapter_card,
     contrast_ratio,
     play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
 )
 
 TITLES = ('Tester une simplification', 'Facteurs ou termes ?',
           'Factoriser et garder les restrictions', 'Vérifier sa méthode')
+
+
+def assert_rendered_ink(text, expected):
+    # Text's SVG container keeps its default color in Manim 0.19; the visible
+    # glyph paths carry the actual authored ink. Ignore transparent spacers.
+    colors = {part.get_fill_color().to_hex() for part in text.family_members_with_points()
+              if part.get_fill_opacity() > 0}
+    assert colors == {expected}
 
 
 @pytest.mark.parametrize('active', range(4))
@@ -32,7 +44,7 @@ def test_longest_pilot_outline_fits_and_only_active_row_is_bold(active):
 
 def test_text_palette_passes_contrast_including_tinted_error_panels():
     assert contrast_ratio(INK) >= 7
-    for color in (ACCENT, SUCCESS, ERROR):
+    for color in (ACCENT, SUCCESS, ERROR, CAPSULE_GREEN):
         assert contrast_ratio(color) >= 4.5
         channels = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
         tint = '#' + ''.join(f'{round(0.06 * c + 0.94 * 255):02X}' for c in channels)
@@ -47,10 +59,18 @@ def test_overflow_fails_instead_of_shrinking_text():
 class ClockScene:
     def __init__(self):
         self.renderer = SimpleNamespace(time=0.0)
+        self.camera = SimpleNamespace()
         self.mobjects = []
         self.page = None
+        self.presented = []
 
-    def play(self, *args, run_time):
+    def play(self, *animations, run_time):
+        for animation in animations:
+            if isinstance(animation, FadeIn):
+                self.presented.append(animation.mobject)
+                self.mobjects.append(animation.mobject)
+            elif isinstance(animation, FadeOut):
+                self.remove(animation.mobject)
         self.renderer.time += run_time
 
     def wait(self, duration):
@@ -93,9 +113,14 @@ def test_names_and_order_cannot_drift_between_reminders():
         play_chapter_outline(scene, TITLES, 2, 'Suite.')
 
 
-def test_continuing_diagram_restores_objects_and_original_updater_states(tmp_path):
+@pytest.mark.parametrize('capsule_protocol', [False, True])
+def test_continuing_diagram_restores_objects_and_original_updater_states(tmp_path,
+                                                                         capsule_protocol):
     class ContinuingDiagram(Scene):
         def construct(self):
+            play_chapter_outline(self, TITLES, 0, 'Voici le plan.',
+                                 capsule_protocol=capsule_protocol)
+
             def update(item, dt):
                 return None
             active = Text('Diagramme').add_updater(update)
@@ -111,8 +136,9 @@ def test_continuing_diagram_restores_objects_and_original_updater_states(tmp_pat
                 assert active.updating_suspended and frozen.updating_suspended
                 yield
 
-            play_chapter_outline(self, TITLES, 0, 'Suite du raisonnement.',
-                                 narration=narration, preserve_content=True)
+            play_chapter_outline(self, TITLES, 1, 'Suite du raisonnement.',
+                                 narration=narration, preserve_content=True,
+                                 capsule_protocol=capsule_protocol)
             assert active in self.mobjects and frozen in self.mobjects
             assert self.page is page
             assert active.updaters == frozen.updaters == [update]
@@ -122,3 +148,134 @@ def test_continuing_diagram_restores_objects_and_original_updater_states(tmp_pat
     with tempconfig({'dry_run': True, 'skip_animations': True,
                      'media_dir': str(tmp_path), 'progress_bar': 'none'}):
         ContinuingDiagram().render()
+
+
+@pytest.mark.parametrize('capsule_protocol', [False, True])
+def test_title_only_opening_is_opt_in_and_keeps_duplicate_guard(tmp_path, capsule_protocol):
+    scene = ClockScene()
+    title = 'Du cercle unité au sinus'
+    objective = 'Comprendre le lien\navec une ordonnée.'
+    spoken = []
+
+    @contextmanager
+    def narration(text):
+        spoken.append(text)
+        yield
+
+    with tempconfig({'media_dir': str(tmp_path)}):
+        play_lesson_opening(scene, title, objective, narration=narration,
+                            capsule_protocol=capsule_protocol)
+    card, = scene.presented
+    assert card[0].original_text == title
+    if capsule_protocol:
+        assert len(card) == 1
+        assert card.get_center() == pytest.approx([0, 0, 0])
+        assert_rendered_ink(card[0], CAPSULE_GREEN)
+        assert spoken == [f'{title}.']
+        assert 'logo' not in scene.chapter_review_events[0]
+    else:
+        assert len(card) == 4
+        assert [item.original_text for item in card[:3]] == [title, 'Objectif', objective]
+        assert_rendered_ink(card[0], INK)
+        assert card[3].width == pytest.approx(3.6)
+        assert spoken == [f'{title}. {objective.replace(chr(10), " ")}']
+        assert scene.chapter_review_events[0]['logo_exact'] is False
+    assert not scene.mobjects
+    with pytest.raises(RuntimeError, match='Duplicate UQAM opening'):
+        play_lesson_opening(scene, title, objective, capsule_protocol=capsule_protocol)
+
+
+def test_capsule_plan_lists_and_speaks_all_points_before_title_only_transitions(tmp_path):
+    scene = ClockScene()
+    titles = ('Le cercle unité', 'La courbe du sinus', 'La période', 'À vous')
+    plan = ('Dans cette capsule, nous allons présenter le cercle unité, construire '
+            'la courbe du sinus, reconnaître sa période, puis reprendre un exemple.')
+    spoken = []
+
+    @contextmanager
+    def narration(text):
+        spoken.append(text)
+        start = scene.renderer.time
+        yield
+        scene.renderer.time = max(scene.renderer.time, start + 12)
+
+    with tempconfig({'media_dir': str(tmp_path)}):
+        play_chapter_outline(scene, titles, 0, plan, narration=narration,
+                             capsule_protocol=True)
+        play_chapter_outline(scene, titles, 1, 'Construisons la courbe du sinus.',
+                             narration=narration, capsule_protocol=True)
+    outline, transition = scene.presented
+    left = -config.frame_width / 2 + CAPSULE_LEFT_MARGIN
+    assert outline[0].original_text == 'Plan de la capsule'
+    assert_rendered_ink(outline[0], CAPSULE_GREEN)
+    assert outline[0].get_left()[0] == pytest.approx(left)
+    assert [row.original_text for row in outline[1]] == [
+        f'{index + 1}. {title}' for index, title in enumerate(titles)]
+    assert all(row.get_left()[0] == pytest.approx(left) for row in outline[1])
+    for row in outline[1]:
+        assert_rendered_ink(row, INK)
+    assert len(transition) == 1
+    assert transition[0].original_text == titles[1]
+    assert_rendered_ink(transition[0], CAPSULE_GREEN)
+    assert transition.get_center() == pytest.approx([0, 0, 0])
+    assert spoken == [plan, 'Construisons la courbe du sinus.']
+    assert [event['presentation'] for event in scene.chapter_review_events] == ['plan', 'transition']
+    assert all(event['speech_end'] - event['visible_from'] == pytest.approx(12)
+               for event in scene.chapter_review_events)
+
+
+@pytest.mark.parametrize('capsule_protocol', [False, True])
+@pytest.mark.parametrize('recap_spoken', [
+    'le sinus est une ordonnée.',
+    'En résumé, le sinus est une ordonnée.',
+])
+def test_capsule_closing_preserves_practice_and_legacy_behavior(tmp_path, capsule_protocol,
+                                                              recap_spoken):
+    scene = ClockScene()
+    recap = ('Un cercle de rayon un.', 'Le sinus est une ordonnée.', 'Un tour se répète.')
+    practice_spoken = 'Reprenez cet exemple.'
+    spoken = []
+
+    @contextmanager
+    def narration(text):
+        spoken.append(text)
+        yield
+
+    with tempconfig({'media_dir': str(tmp_path)}):
+        play_lesson_closing(scene, 'Du cercle unité au sinus', recap, r'\sin(0)=0',
+                            'Expliquez cette valeur.', recap_spoken=recap_spoken,
+                            practice_spoken=practice_spoken, narration=narration,
+                            capsule_protocol=capsule_protocol)
+
+    events = scene.chapter_review_events
+    if capsule_protocol:
+        assert [event['kind'] for event in events] == ['closing_practice', 'recap', 'closing']
+        practice, summary, final = scene.presented
+        assert spoken == [practice_spoken, 'En résumé, le sinus est une ordonnée.']
+        assert [row.original_text for row in summary[1]] == [f'• {line}' for line in recap]
+        left = -config.frame_width / 2 + CAPSULE_LEFT_MARGIN
+        for card in (practice, summary):
+            assert_rendered_ink(card[0], CAPSULE_GREEN)
+            assert card[0].get_left()[0] == pytest.approx(left)
+        for row in summary[1]:
+            assert_rendered_ink(row, INK)
+        assert len(final) == 1
+        assert final.get_center() == pytest.approx([0, 0, 0])
+        assert final.width == pytest.approx(6.0)
+        assert events[-1]['spoken'] == ''
+        assert events[-1]['logo'] == 'faculty_code_reconstruction'
+    else:
+        assert [event['kind'] for event in events] == ['recap', 'closing_practice', 'closing']
+        summary, practice, final = scene.presented
+        assert spoken == [recap_spoken, practice_spoken, 'Fin de la capsule. À vous de poursuivre.']
+        assert [row.original_text for row in summary[1]] == list(recap)
+        assert_rendered_ink(summary[0], INK)
+        assert_rendered_ink(practice[0], INK)
+        assert len(final) == 3
+        assert final[0].original_text == 'Fin de la capsule'
+        assert final[2].width == pytest.approx(3.6)
+    assert practice[0].original_text == 'À vous'
+    assert summary[0].original_text == 'À retenir'
+    assert scene.mobjects == [final]
+    assert events[-1]['end'] - events[-1]['visible_from'] >= 3
+    assert events[-1]['logo_exact'] is False

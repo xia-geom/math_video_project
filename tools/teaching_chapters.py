@@ -12,9 +12,11 @@ from pathlib import Path
 
 from manim import DL, DOWN, LEFT, WHITE, FadeIn, FadeOut, MathTex, Text, VGroup, config
 
-# The course uses one teaching color; structure and wording carry emphasis.
+# Body teaching ink remains black; the opt-in capsule protocol adds green titles.
 INK = '#000000'
 ACCENT = SUCCESS = ERROR = INK
+CAPSULE_GREEN = '#008100'
+CAPSULE_LEFT_MARGIN = 0.65
 SAFE_MARGIN = 0.5
 
 
@@ -47,11 +49,32 @@ def clear_lesson_content(scene):
         scene.remove(*outgoing)
 
 
-def chapter_card(titles, active):
+def capsule_heading(text, *, font_size=40, y=2.75):
+    """Return a green body heading at the capsule protocol's shared left edge."""
+    return Text(text, font_size=font_size, color=CAPSULE_GREEN, weight='BOLD').move_to(
+        [-config.frame_width / 2 + CAPSULE_LEFT_MARGIN, y, 0], aligned_edge=LEFT)
+
+
+def chapter_card(titles, active, *, capsule_protocol=False):
     if not titles or not 0 <= active < len(titles):
         raise ValueError('A chapter card needs an existing active chapter.')
     if len(set(titles)) != len(titles) or any(not title.strip() for title in titles):
         raise ValueError('Chapter titles must be nonempty and unique.')
+    if capsule_protocol:
+        if active == 0:
+            heading = capsule_heading('Plan de la capsule')
+            rows = VGroup(*(Text(f'{index + 1}. {title}', font_size=30, color=INK)
+                            for index, title in enumerate(titles)))
+            rows.arrange(DOWN, aligned_edge=LEFT, buff=0.48).move_to(
+                [-config.frame_width / 2 + CAPSULE_LEFT_MARGIN, 0.25, 0],
+                aligned_edge=LEFT)
+            card = VGroup(heading, rows)
+        else:
+            heading = Text(titles[active], font_size=44, color=CAPSULE_GREEN,
+                           weight='BOLD').move_to([0, 0, 0])
+            card = VGroup(heading)
+        assert_card_fits(card)
+        return card
     heading = Text('Plan de la vidéo', font_size=40, color=INK).move_to([0, 2.75, 0])
     rows = VGroup(*(Text(f'{index + 1}. {title}', font_size=30, color=INK,
                          weight='BOLD' if index == active else 'NORMAL')
@@ -85,7 +108,7 @@ def _present(scene, card, spoken, narration, hold, record, *, leave_visible=Fals
                                                ensure_ascii=False, indent=2) + '\n')
 
 
-def play_lesson_opening(scene, title, objective, *, narration=None):
+def play_lesson_opening(scene, title, objective, *, narration=None, capsule_protocol=False):
     from tools.faculty_branding import faculty_signature
 
     if getattr(scene, '_uqam_intro_played', False):
@@ -94,6 +117,15 @@ def play_lesson_opening(scene, title, objective, *, narration=None):
         raise RuntimeError('The lesson title must precede lesson content.')
     scene._uqam_intro_played = True
     scene.camera.background_color = WHITE
+    if capsule_protocol:
+        heading = Text(title, font_size=44, color=CAPSULE_GREEN,
+                       weight='BOLD').move_to([0, 0, 0])
+        spoken = title.replace('\n', ' ').strip()
+        if not spoken.endswith(('.', '?', '!')):
+            spoken += '.'
+        _present(scene, VGroup(heading), spoken, narration, 4.0,
+                 {'kind': 'opening', 'title': title, 'capsule_protocol': True})
+        return
     heading = Text(title, font_size=44, color=INK, weight='BOLD').move_to([0, 1.9, 0])
     label = Text('Objectif', font_size=28, color=ACCENT).move_to([0, 0.75, 0])
     goal = Text(objective, font_size=30, color=INK, line_spacing=1.25).move_to([0, -0.1, 0])
@@ -136,7 +168,7 @@ def _chapter_context(scene, preserve_content):
 
 
 def play_chapter_outline(scene, titles, active, transition, *, narration=None,
-                         preserve_content=False):
+                         preserve_content=False, capsule_protocol=False):
     ordered = tuple(titles)
     previous = getattr(scene, '_chapter_titles', ordered)
     if previous != ordered:
@@ -144,17 +176,21 @@ def play_chapter_outline(scene, titles, active, transition, *, narration=None,
     expected = getattr(scene, '_chapter_active', -1) + 1
     if active != expected:
         raise ValueError('Author each major chapter boundary exactly once, in order.')
-    card = chapter_card(ordered, active)
+    card = chapter_card(ordered, active, capsule_protocol=capsule_protocol)
     scene._chapter_titles, scene._chapter_active = ordered, active
+    record = {'kind': 'chapter', 'titles': list(ordered), 'active': active,
+              'restores_context': preserve_content}
+    if capsule_protocol:
+        record.update(capsule_protocol=True,
+                      presentation='plan' if active == 0 else 'transition')
     with _chapter_context(scene, preserve_content):
         _present(scene, card, transition, narration, 4.0 if active == 0 else 3.0,
-                 {'kind': 'chapter', 'titles': list(ordered), 'active': active,
-                  'restores_context': preserve_content})
+                 record)
 
 
 def play_lesson_closing(scene, title, recap, practice_tex, practice_task, *,
-                        recap_spoken, practice_spoken, narration=None):
-    """End each lesson with the same recap, practice prompt and final card.
+                        recap_spoken, practice_spoken, narration=None, capsule_protocol=False):
+    """End with the shared cards, or the opt-in practice/recap/logo sequence.
 
     The practice reprises an example whose correction appeared in the lesson.
     Keep the final identity card visible through the last encoded frame.
@@ -165,27 +201,57 @@ def play_lesson_closing(scene, title, recap, practice_tex, practice_task, *,
         raise RuntimeError('A lesson has one closing sequence.')
     if len(recap) != 3 or any(not line.strip() for line in recap):
         raise ValueError('The shared closing needs three concise takeaways.')
+    if capsule_protocol:
+        recap_spoken = recap_spoken.strip()
+        if not recap_spoken:
+            raise ValueError('A capsule recap needs its spoken takeaways.')
+        if not recap_spoken.casefold().startswith('en résumé'):
+            recap_spoken = f'En résumé, {recap_spoken}'
     scene._lesson_closing_played = True
     clear_lesson_content(scene)
 
-    heading = Text('À retenir', font_size=40, color=INK,
-                   weight='BOLD').move_to([0, 2.75, 0])
-    rows = VGroup(*(Text(line, font_size=30, color=INK, line_spacing=1.2)
-                    for line in recap))
-    rows.arrange(DOWN, aligned_edge=LEFT, buff=0.55).move_to([0, 0.2, 0])
-    _present(scene, VGroup(heading, rows), recap_spoken, narration, 8.0,
-             {'kind': 'recap', 'title': title, 'points': list(recap)})
+    def show_recap():
+        heading = (capsule_heading('À retenir') if capsule_protocol else
+                   Text('À retenir', font_size=40, color=INK,
+                        weight='BOLD').move_to([0, 2.75, 0]))
+        rows = VGroup(*(Text(f'• {line}' if capsule_protocol else line,
+                            font_size=30, color=INK, line_spacing=1.2)
+                        for line in recap))
+        rows.arrange(DOWN, aligned_edge=LEFT, buff=0.55)
+        if capsule_protocol:
+            rows.move_to([-config.frame_width / 2 + CAPSULE_LEFT_MARGIN, 0.2, 0],
+                         aligned_edge=LEFT)
+        else:
+            rows.move_to([0, 0.2, 0])
+        _present(scene, VGroup(heading, rows), recap_spoken, narration, 8.0,
+                 {'kind': 'recap', 'title': title, 'points': list(recap)})
 
-    heading = Text('À vous', font_size=40, color=INK,
-                   weight='BOLD').move_to([0, 2.75, 0])
-    cue = Text('Reprenez cet exemple sans regarder la correction.',
-               font_size=30, color=INK).move_to([0, 1.45, 0])
-    formula = MathTex(practice_tex, font_size=46, color=INK).move_to([0, 0, 0])
-    task = Text(practice_task, font_size=30, color=INK,
-                line_spacing=1.2).move_to([0, -1.65, 0])
-    _present(scene, VGroup(heading, cue, formula, task), practice_spoken,
-             narration, 8.0, {'kind': 'closing_practice', 'title': title,
-                              'math': practice_tex, 'task': practice_task})
+    def show_practice():
+        heading = (capsule_heading('À vous') if capsule_protocol else
+                   Text('À vous', font_size=40, color=INK,
+                        weight='BOLD').move_to([0, 2.75, 0]))
+        cue = Text('Reprenez cet exemple sans regarder la correction.',
+                   font_size=30, color=INK).move_to([0, 1.45, 0])
+        formula = MathTex(practice_tex, font_size=46, color=INK).move_to([0, 0, 0])
+        task = Text(practice_task, font_size=30, color=INK,
+                    line_spacing=1.2).move_to([0, -1.65, 0])
+        _present(scene, VGroup(heading, cue, formula, task), practice_spoken,
+                 narration, 8.0, {'kind': 'closing_practice', 'title': title,
+                                  'math': practice_tex, 'task': practice_task})
+
+    if capsule_protocol:
+        show_practice()
+        show_recap()
+        logo = faculty_signature(width=6.0).move_to([0, 0, 0])
+        # Silence is intentional: do not start an empty synthesis request.
+        _present(scene, VGroup(logo), '', None, 3.0,
+                 {'kind': 'closing', 'title': title, 'capsule_protocol': True,
+                  'logo': 'faculty_code_reconstruction', 'logo_exact': False},
+                 leave_visible=True)
+        return
+
+    show_recap()
+    show_practice()
 
     heading = Text('Fin de la capsule', font_size=44, color=INK,
                    weight='BOLD').move_to([0, 1.6, 0])
