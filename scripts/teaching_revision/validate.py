@@ -37,6 +37,7 @@ def main():
                                           'tests/test_tts_pronunciation.py',
                                           'tests/test_pronunciation_adapter.py',
                                           'tests/test_course_pronunciation.py',
+                                          'tests/test_teaching_chapters.py',
                                           'tests/test_teaching_revision.py', '-q',
                                           f'--junitxml={output / "tests.xml"}'], output / 'tests.log')
         result['compile_returncode'] = call([sys.executable, '-m', 'compileall', '-q', 'scenes', 'tools',

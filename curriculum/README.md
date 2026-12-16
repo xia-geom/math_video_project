@@ -31,9 +31,10 @@ dans la carte des livres. Le [plan initial MAT0339](../reports/error_capsules/20
 précise les sources Git consultées. L’[audit approfondi et le lot 58–65](../reports/error_capsules/2026-10-31/AUDIT.md)
 documentent les corrections, les nouveaux thèmes et les limites des vérifications.
 Le [suivi de l’audit des capsules 44–65](../reports/error_capsules/2026-11-01/AUDIT.md)
-conserve la correction de 48 dans la PR #27. Le [lot 66–73 et ses preuves historiques](../reports/error_capsules/2026-11-01-batch-66-73/AUDIT.md)
-ajoutent huit diagnostics distincts dans une proposition en brouillon dépendant
-de la PR #27. L’acceptation audiovisuelle narrée reste à accomplir pour les deux.
+conserve la correction de 48 intégrée avec la PR #27. Le [lot 66–73 et ses preuves historiques](../reports/error_capsules/2026-11-01-batch-66-73/AUDIT.md)
+documentent huit diagnostics distincts intégrés avec la PR #30. Le format commun
+et les corrections de prononciation ont ensuite été intégrés avec la PR #37.
+Ces intégrations de sources ne constituent pas une acceptation audiovisuelle narrée.
 
 ## Utilisation
 

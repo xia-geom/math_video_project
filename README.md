@@ -13,7 +13,12 @@ For promotional videos, start at [miscellaneous/README.md](miscellaneous/README.
 The unified course contains **73 globally numbered teaching videos**: 37 main
 lessons and 36 common-error supplements numbered 38–73. The 10 syllabus
 additions are integrated into their chapters but remain productions under review.
-The thirty MAT0339 error capsules 44–73 are authored for review against the active October textbook sources. Capsules 44–65 and the capsule 48 repair remain in PR #27; see the [parent audit follow-up](reports/error_capsules/2026-11-01/AUDIT.md). The eight capsules 66–73 are reviewed in a separate stacked draft; see the [batch audit and historical evidence](reports/error_capsules/2026-11-01-batch-66-73/AUDIT.md). Narrated audiovisual acceptance remains outstanding for both batches.
+The thirty MAT0339 error capsules 44–73 are integrated from PRs #27 and #30.
+Their shared format and French pronunciation updates are integrated from PR #37.
+The [parent audit follow-up](reports/error_capsules/2026-11-01/AUDIT.md) and
+[batch audit](reports/error_capsules/2026-11-01-batch-66-73/AUDIT.md) retain the
+historical review evidence. Source integration does not establish narrated
+audiovisual acceptance.
 See the [earlier audit and batch 58–65](reports/error_capsules/2026-10-31/AUDIT.md)
 and the [original topic plan and book references](reports/error_capsules/2026-10-30/PLAN.md).
 There are 74 scene sources including the separate, unnumbered course-identity
@@ -26,6 +31,12 @@ animation. Promotional films are outside the course sequence.
 `curriculum/programme_principal_fr.yaml` is the sole authority for global numbers,
 source paths, packaging and Drive routing. Public scene classes are unchanged.
 Generated catalogue indexes replace hand-maintained copies of the course list.
+
+Capsule 31, **Du cercle unité au sinus**, is the
+[revised presentation protocol pilot](docs/CAPSULE_PROTOCOL.md): a green
+title-only opening, a fully narrated plan, section-title transitions, a bulleted
+recap and a faculty-logo ending. The profile is opt-in while the remaining
+capsules retain their existing format.
 
 ## Development entry points
 

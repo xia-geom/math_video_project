@@ -13,6 +13,10 @@ Preserve scene class names and existing paths. New lesson sources follow
 folders and PascalCase scene classes.
 
 Teaching lessons follow [docs/TEACHING_STANDARD.md](docs/TEACHING_STANDARD.md).
+Capsule 31 is the opt-in [presentation protocol pilot](docs/CAPSULE_PROTOCOL.md):
+green titles, a title-only opening and an explicitly narrated plan. Use that
+profile for this pilot; retain the established format for other lessons until
+their rollout is requested.
 Read [scenes/AGENTS.md](scenes/AGENTS.md) and
 [curriculum/README.md](curriculum/README.md). The unified
 [catalogue](curriculum/programme_principal_fr.yaml) owns lesson identities,
@@ -73,7 +77,9 @@ that matches the requested scope; a source edit is not an instruction to publish
 ## Make teaching scenes readable
 
 Use the established whiteboard style: white background, black teaching ink,
-light neutral fills and no decorative effects. Use labels, bold, boxes and line
+light neutral fills and no decorative effects. The capsule-31 protocol uses
+`#008100` for headings while its mathematical content keeps the established ink.
+Use labels, bold, boxes and line
 styles for emphasis; the Faculty signature keeps its reference colors. Typical title
 sizes are 44–50 points; body text is normally 28–34 points. Leave at least 0.5
 scene units around frame edges and a separate area for captions.
@@ -105,10 +111,10 @@ Use `char`, `chars`, `PLUS` and other shared pronunciation helpers where needed.
 Captions are plain French, never SSML. Pass SSML through `voiceover(text=...)`,
 not `voiceover(ssml=...)` or `add_voiceover_ssml()`.
 
-Use the shared title/objective opening, chapter cards and closing from
+Use the shared opening, chapter cards and closing from
 `tools.teaching_chapters` for every catalogue teaching lesson. Follow the format
-and scope in `docs/TEACHING_STANDARD.md`. Use exactly one opening, with the shared
-signature, layout and timing; never combine the title card and historical bumper.
+and scope in `docs/TEACHING_STANDARD.md`. Use exactly one opening with the selected
+profile's layout and timing; never combine the title card and historical bumper.
 Keep silent previews clearly distinct from actual Azure narration. Never silently
 substitute voices or services. Do not put secrets in code, reports or Git.
 

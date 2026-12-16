@@ -28,8 +28,6 @@ from manim import (
     Tex,
     Text,
     TracedPath,
-    Transform,
-    TransformMatchingTex,
     ValueTracker,
     VGroup,
     always_redraw,
@@ -51,13 +49,23 @@ except ImportError:
     AzureService = None
 
 import tools.tts as tts
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.teaching_chapters import (
+    capsule_heading,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 
 # ---------------------------------------------------------------------------
 # Project visual defaults: whiteboard style
 # ---------------------------------------------------------------------------
 
-CHAPTERS = ('Lire la hauteur sur le cercle', 'Construire le graphe', 'Reconnaître la période')
+CHAPTERS = (
+    'Lire la hauteur sur le cercle',
+    'Construire le graphe',
+    'Reconnaître la période',
+    'S’exercer sur deux angles',
+)
 
 config.background_color = WHITE
 Text.set_default(color=BLACK)
@@ -221,9 +229,7 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
         )
 
     def _phase_caption(self, text: str) -> Text:
-        caption = Text(text, font_size=30, weight="MEDIUM")
-        caption.to_edge(UP, buff=0.35)
-        return caption
+        return capsule_heading(text, font_size=32, y=3.25)
 
     def _replace_phase_caption(self, current: Text, new: Text) -> Text:
         self.play(FadeOut(current), run_time=0.25)
@@ -255,16 +261,51 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
 
     def construct(self):
         self._setup_voiceover()
-        play_lesson_opening(self, 'Du cercle unité au sinus', 'Construire le graphe du sinus\nà partir de la hauteur sur le cercle.', narration=self.narrated)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par la question et les données.', narration=self.narrated)
+        play_lesson_opening(
+            self,
+            'Du cercle unité au sinus',
+            'Construire le graphe du sinus\nà partir de la hauteur sur le cercle.',
+            narration=self.narrated,
+            capsule_protocol=True,
+        )
+        play_chapter_outline(
+            self,
+            CHAPTERS,
+            0,
+            'Dans cette capsule, nous allons lire la hauteur d’un point sur le cercle unité, '
+            'construire le graphe du sinus, reconnaître sa période, '
+            'puis nous exercer sur deux angles.',
+            narration=self.narrated,
+            capsule_protocol=True,
+        )
         self.show_intro_static()
         self._build_main_scene()
 
+        play_chapter_outline(
+            self,
+            CHAPTERS,
+            3,
+            'À vous de retrouver deux valeurs du sinus.',
+            narration=self.narrated,
+            capsule_protocol=True,
+        )
         play_lesson_closing(
-            self, 'Du cercle unité au sinus', ('Sur le cercle unité, le sinus est la hauteur.', 'Le graphe associe chaque angle à cette hauteur.', 'Un tour complet répète les valeurs : période 2π.'),
-            '\\sin(\\pi/2)=\\ ?\\qquad\\sin(3\\pi/2)=\\ ?', 'Retrouvez les hauteurs sur le cercle unité.',
-            recap_spoken='Sur le cercle unité, le sinus est la hauteur. Le graphe associe chaque angle à cette hauteur. Un tour complet répète les valeurs : la période est deux pi.',
-            practice_spoken='Reprenez les angles pi sur deux et trois pi sur deux. Retrouvez leur sinus à partir des hauteurs du cercle.', narration=self.narrated,
+            self,
+            'Du cercle unité au sinus',
+            (
+                'Sur le cercle unité, le sinus est la hauteur.',
+                'Le graphe associe chaque angle à cette hauteur.',
+                'Un tour complet répète les valeurs : période 2π.',
+            ),
+            '\\sin(\\pi/2)=\\ ?\\qquad\\sin(3\\pi/2)=\\ ?',
+            'Retrouvez les hauteurs sur le cercle unité.',
+            recap_spoken='En résumé, sur le cercle unité, le sinus est la hauteur. '
+            'Le graphe associe chaque angle à cette hauteur. '
+            'Un tour complet répète les valeurs : la période est deux pi.',
+            practice_spoken='Reprenez les angles pi sur deux et trois pi sur deux. '
+            'Retrouvez leur sinus à partir des hauteurs du cercle.',
+            narration=self.narrated,
+            capsule_protocol=True,
         )
 
     # ------------------------------------------------------------------
@@ -272,17 +313,11 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
     # ------------------------------------------------------------------
 
     def show_intro_static(self):
-        title = Text(
+        title = capsule_heading(
             "Comment un cercle\ndessine-t-il une vague ?",
             font_size=42,
-            weight="BOLD",
-        ).to_edge(UP, buff=0.5)
-
-        subtitle = Text(
-            "Du cercle unité à la fonction sinus",
-            font_size=27,
-            color=RADIUS_COLOR,
-        ).next_to(title, DOWN, buff=0.22)
+            y=2.8,
+        )
 
         center = DOWN * 0.35
         circle = Circle(radius=1.55, color=CIRCLE_COLOR, stroke_width=3).move_to(center)
@@ -310,13 +345,13 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
 
         with self.narrated(SCRIPT["P0_intro"], fallback_duration=5.5) as tracker:
             duration = self._duration(tracker, 5.5)
-            self.play(FadeIn(title), FadeIn(subtitle), run_time=0.18 * duration)
+            self.play(FadeIn(title), run_time=0.18 * duration)
             self.play(Create(circle), Create(horizontal), Create(vertical), run_time=0.24 * duration)
             self.play(Create(radius), FadeIn(dot), run_time=0.18 * duration)
             self.play(Create(arc), FadeIn(theta_label), run_time=0.14 * duration)
             self.wait(max(0.8, 0.26 * duration))
 
-        self.play(FadeOut(VGroup(title, subtitle, diagram)), run_time=0.8)
+        self.play(FadeOut(VGroup(title, diagram)), run_time=0.8)
 
     # ------------------------------------------------------------------
     # P1–P6 — Main construction
@@ -583,7 +618,11 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
         # ------------------------------------------------------------------
         # P3 — Angle becomes horizontal position
         # ------------------------------------------------------------------
-        play_chapter_outline(self, CHAPTERS, 1, 'Déroulons maintenant l’angle pour construire le graphe.', narration=self.narrated, preserve_content=True)
+        play_chapter_outline(
+            self, CHAPTERS, 1,
+            'Déroulons maintenant l’angle pour construire le graphe.',
+            narration=self.narrated, preserve_content=True, capsule_protocol=True,
+        )
         theta.set_value(0.0)
         next_caption = self._phase_caption("L'angle devient la position horizontale")
         arc_formula = MathTex(r"s=r\theta", color=ANGLE_COLOR).scale(0.92)
@@ -614,7 +653,8 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
                 FadeIn(arc_formula),
                 run_time=0.9,
             )
-            self.play(TransformMatchingTex(arc_formula, unit_arc_formula), run_time=0.8)
+            self.play(FadeOut(arc_formula), run_time=0.4)
+            self.play(FadeIn(unit_arc_formula), run_time=0.4)
             self.add(angle_progress, angle_marker)
             self.play(
                 theta.animate.set_value(TAU),
@@ -665,13 +705,19 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
                 start=0.0,
                 total_duration=max(8.5, duration - 2.6),
             )
-            self.play(Transform(graph_point_formula, sine_equation), run_time=0.8)
+            self.play(FadeOut(graph_point_formula), run_time=0.4)
+            self.play(FadeIn(sine_equation), run_time=0.4)
+            graph_point_formula = sine_equation
             self.wait(1.0)
 
         # ------------------------------------------------------------------
         # P5 — Repeat the motion and formalize periodicity
         # ------------------------------------------------------------------
-        play_chapter_outline(self, CHAPTERS, 2, 'Comparons deux tours pour reconnaître la période.', narration=self.narrated, preserve_content=True)
+        play_chapter_outline(
+            self, CHAPTERS, 2,
+            'Comparons deux tours pour reconnaître la période.',
+            narration=self.narrated, preserve_content=True, capsule_protocol=True,
+        )
         next_caption = self._phase_caption("Un tour de plus répète le même motif")
         periodic_formula = MathTex(
             r"\sin(\theta+2\pi)=\sin(\theta)",

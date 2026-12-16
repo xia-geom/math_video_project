@@ -177,10 +177,28 @@ range check, even when configured, cannot establish the other results.
 
 ## Shared course opening, chapters and closing
 
+### Capsule 31 presentation protocol pilot
+
+The [capsule protocol](CAPSULE_PROTOCOL.md) implements the revised written
+presentation instructions in **Du cercle unité au sinus** (capsule 31). It opts
+into `capsule_protocol=True` on the shared opening, chapter and closing calls.
+Its title-only opening is centered and green `#008100`; the initial plan is
+left-aligned and read completely; later transitions show the upcoming section
+title; body headings are green and left-aligned. The existing practice precedes
+a bulleted recap beginning « En résumé » in speech, then a centered faculty
+signature remains as the silent final card.
+
+This pilot supersedes the default title/objective and black-heading rules below
+for this one lesson. Other lessons retain the default profile until a rollout is
+requested. Preserve the ordinary black content ink and the current voice profile.
+The referenced PowerPoint is not available in the repository; the protocol records
+the chosen transition and logo layouts without claiming to reproduce those slides.
+
 ### Shared format and migration scope
 
 All 73 catalogue lessons use `tools.teaching_chapters.play_lesson_opening` instead
-of the historical centered bumper: one title/objective card, with the code-drawn Faculty
+of the historical centered bumper. The default profile uses one title/objective
+card, with the code-drawn Faculty
 of Science signature in the lower left. Its raster-derived geometry is an
 approximate reconstruction, not an approved institutional master; provenance
 lives beside the vector source in `assets/branding/`. The same duplicate-opening
@@ -198,7 +216,7 @@ while the diagram is hidden, then the exact objects and prior suspension states
 are restored after the card. Do not insert an outline on every page or export
 player chapter metadata. Internal timing records are review evidence only.
 
-Following the approved pilot review, all teaching text and diagrams use the same black
+In the default profile, teaching text and diagrams use the same black
 ink, including recap lines, corrections and panel borders. Use bold, labels,
 boxes and line styles for emphasis. The Faculty signature retains its reference
 colors. Teaching text has at least 4.5:1 contrast on white and the authored
