@@ -1,7 +1,23 @@
 """S09 — sine and cosine laws in a nondegenerate general triangle."""
 import math
 
-from manim import BLACK, DOWN, LEFT, RIGHT, UP, WHITE, Line, MathTex, Tex, Text, VGroup, config
+from manim import (
+    BLACK,
+    DOWN,
+    LEFT,
+    RIGHT,
+    UP,
+    WHITE,
+    Angle,
+    DashedLine,
+    Line,
+    MathTex,
+    RightAngle,
+    Tex,
+    Text,
+    VGroup,
+    config,
+)
 
 from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
@@ -25,6 +41,28 @@ def cosine_side(a, b, angle_radians):
 class LoisSinusCosinusFR(TeachingScene):
     def chapter_narration(self, spoken):
         return self.voiceover(text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken))
+
+    def cosine_distance_diagram(self):
+        # Illustrate the acute case; the same coordinate formula covers obtuse C.
+        pc, pa, pb = [0, 0, 0], [1.95, 0, 0], [0.72, 1.10, 0]
+        foot = [pb[0], 0, 0]
+        base = Line(pc, pa, color=BLACK, stroke_width=3)
+        side_a = Line(pc, pb, color=BLACK, stroke_width=3)
+        side_c = Line(pa, pb, color=BLACK, stroke_width=3)
+        diagram = VGroup(
+            base, side_a, side_c,
+            DashedLine(pb, foot, color=BLACK, stroke_width=2, dash_length=0.12),
+            RightAngle(Line(foot, pa), Line(foot, pb), length=0.12, color=BLACK),
+            Angle(base, side_a, radius=0.28, color=BLACK),
+            self.formula('C', 30).next_to(pc, LEFT, buff=0.12),
+            self.formula('A', 30).next_to(pa, RIGHT, buff=0.12),
+            self.formula('B', 30).next_to(pb, UP, buff=0.12),
+            self.formula('a', 30).next_to(side_a.get_center(), LEFT, buff=0.18),
+            self.formula('b', 30).next_to(base, DOWN, buff=0.13),
+            self.formula('c', 30).next_to(side_c.get_center(), RIGHT, buff=0.18),
+        )
+        case_label = self.formula(r'C\text{ aigu}', 29).next_to(diagram, UP, buff=0.18)
+        return diagram.add(case_label)
 
     def construct(self):
         self.setup_narration()
@@ -80,7 +118,7 @@ class LoisSinusCosinusFR(TeachingScene):
 
         a = self.words('Deux côtés et leur angle compris sont connus.')
         b = self.words('Commencer par la loi des cosinus.')
-        self.guided_examples('lois_sinus_cosinus')
+        self.guided_examples('lois_sinus_cosinus', diagrams={1: self.cosine_distance_diagram()})
         self.new_page('À vous : choisir la loi utile', a, b)
         self.explain('Quelle loi permet de trouver directement le troisième côté quand on connaît deux côtés et leur angle compris ?', a, hold=6, pause_after=6)
         self.explain('La loi des cosinus. Si l’on connaît plutôt une paire côté-angle opposé et un autre angle, la loi des sinus est souvent la plus directe.', b, hold=4)

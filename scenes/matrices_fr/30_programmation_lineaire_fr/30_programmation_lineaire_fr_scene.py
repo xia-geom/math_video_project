@@ -37,6 +37,16 @@ def objective_value(x, y):
     return 3 * x + 2 * y
 
 
+def shade_feasible_polygon(axes):
+    return Polygon(
+        *(axes.c2p(x, y) for x, y in VERTICES),
+        stroke_color=BLACK,
+        stroke_width=3,
+        fill_color=BLACK,
+        fill_opacity=0.12,
+    )
+
+
 class ProgrammationLineaireFR(TeachingScene):
     def chapter_narration(self, spoken):
         return self.voiceover(text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken))
@@ -61,9 +71,7 @@ class ProgrammationLineaireFR(TeachingScene):
         play_chapter_outline(self, CHAPTERS, 1, 'Représentons les contraintes et cherchons le maximum.', narration=narration)
         ax = Axes(x_range=[0, 5, 1], y_range=[0, 4, 1], x_length=4,
                   y_length=3.2, tips=False, axis_config={'color': BLACK})
-        region = Polygon(*[ax.c2p(x, y) for x, y in VERTICES],
-                         stroke_color=BLACK, stroke_width=3,
-                         fill_color=BLACK, fill_opacity=0.12)
+        region = shade_feasible_polygon(ax)
         level = Line(ax.c2p(0, 3), ax.c2p(2, 0), color=BLACK, stroke_width=3)
         diagram = VGroup(ax, region, level,
                          ax.get_axis_labels(self.formula('x', 28), self.formula('y', 28)))
@@ -99,7 +107,25 @@ class ProgrammationLineaireFR(TeachingScene):
         self.explain('La borne quatorze est atteinte par le point quatre, un. On a donc prouvé qu’aucun point admissible ne donne davantage.', b, hold=4)
 
         play_chapter_outline(self, CHAPTERS, 2, 'Vérifions les résultats, puis entraînons-nous.', narration=narration)
-        self.guided_examples('programmation_lineaire')
+        vertex_axes = Axes(
+            x_range=[0, 5, 1], y_range=[0, 4, 1],
+            x_length=3, y_length=2.4, tips=False,
+            axis_config={
+                'color': BLACK,
+                'include_numbers': True,
+                'font_size': 24,
+                'decimal_number_config': {'color': BLACK, 'num_decimal_places': 0},
+            },
+            x_axis_config={'numbers_to_include': [2, 4]},
+            y_axis_config={'numbers_to_include': [1, 3]},
+        )
+        vertex_diagram = VGroup(
+            vertex_axes,
+            shade_feasible_polygon(vertex_axes),
+            *(Dot(vertex_axes.c2p(x, y), radius=0.045, color=BLACK) for x, y in VERTICES),
+            vertex_axes.get_axis_labels(self.formula('x', 28), self.formula('y', 28)),
+        )
+        self.guided_examples('programmation_lineaire', diagrams={1: vertex_diagram})
         a = panel(self.formula(
             r'\begin{gathered}z=3x+2y,\quad(x,y)=(4,3)\\'
             r'0\le x\le4,\quad0\le y\le3,\quad x+y\le5\end{gathered}', 36))

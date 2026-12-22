@@ -9,10 +9,10 @@ import os
 from pathlib import Path
 
 import yaml
-from manim import BLACK, FadeOut, MathTex, config
+from manim import BLACK, DOWN, RIGHT, FadeOut, MathTex, VGroup, config
 
 from tools.lesson_practice import load_practice
-from tools.teaching_layout import BODY_HEIGHT, TeachingScene, assert_inside, panel
+from tools.teaching_layout import BODY_HEIGHT, BODY_WIDTH, TeachingScene, assert_inside, panel
 
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / 'curriculum/worked_examples'
 
@@ -129,29 +129,44 @@ class ExpandedTeachingScene(TeachingScene):
             self.panel_checks += checked
             self.visible_panel_checks += visible_checked
 
-    def guided_examples(self, lesson_id):
+    def guided_examples(self, lesson_id, *, diagrams=None):
+        """Optionally show a diagram throughout a one-based worked example."""
+        diagrams = diagrams or {}
         for example_index, example in enumerate(load_examples()[lesson_id], 1):
+            diagram = diagrams.get(example_index)
+            illustration = () if diagram is None else (diagram,)
+            column_gap = 0.5
+            card_width = 10.8 if diagram is None else BODY_WIDTH - diagram.width - column_gap
             contexts = step_premises(example)
             # Lay out all possible premises at full size before showing any step.
             premise_math = {s: self.formula(s, 36)
                             for s in dict.fromkeys([example['premise'], *contexts])}
             premise_height = max(1.4, max(m.height for m in premise_math.values()) + 0.68)
-            premises = {s: self.panel(m, width=10.8, height=premise_height, padding=0.34)
+            premises = {s: self.panel(m, width=card_width, height=premise_height, padding=0.34)
                         for s, m in premise_math.items()}
             premise = premises[example['premise']]
             rows = [self.formula(step['math'], 38) for step in example['steps']]
             height = max(1.4, max(row.height for row in rows) + 0.68)
             if height + premise_height + 0.35 > BODY_HEIGHT:
                 raise ValueError('Worked example needs shorter rows, not smaller type.')
-            cards = [self.panel(row, width=10.8, height=height, padding=0.34) for row in rows]
+            cards = [self.panel(row, width=card_width, height=height, padding=0.34)
+                     for row in rows]
             active = cards[0]
-            self.new_page(example['title'], premise, active, gap=0.35)
+            if diagram is None:
+                self.new_page(example['title'], premise, active, gap=0.35)
+            else:
+                if any(card.width > card_width + 0.001 for card in (*premises.values(), *cards)):
+                    raise ValueError('Worked example needs room for both the formula and diagram.')
+                column = VGroup(premise, active).arrange(DOWN, buff=0.35)
+                body = VGroup(column, diagram).arrange(RIGHT, buff=column_gap)
+                self.new_page(example['title'], body)
+                self.page[1].remove(body).add(premise, active, diagram)
             for card in cards[1:]:
                 card.move_to(active)
             for candidate in premises.values():
                 if candidate is not premise:
                     candidate.move_to(premise)
-            self.explain(example['prompt'], premise, hold=example['intro_seconds'])
+            self.explain(example['prompt'], premise, *illustration, hold=example['intro_seconds'])
             for index, (step, card, context) in enumerate(zip(example['steps'], cards, contexts)):
                 next_premise = premises[context]
                 outgoing = ([active] if index else [])
@@ -162,7 +177,7 @@ class ExpandedTeachingScene(TeachingScene):
                     self.remove(*outgoing)
                     self.page[1].remove(*outgoing)
                 # Keep the logical order without rearranging the frozen positions.
-                self.page[1].remove(*list(self.page[1])).add(next_premise, card)
+                self.page[1].remove(*list(self.page[1])).add(next_premise, card, *illustration)
                 reveal = [card]
                 if next_premise is not premise:
                     reveal.insert(0, next_premise)

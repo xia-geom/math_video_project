@@ -126,7 +126,8 @@ SCRIPT = [
     {
         "caption": "Un scalaire étire, réduit ou renverse le sens.",
         "ssml": tts.ssml(
-            f"Prenons {tts.char('u')} égal à deux, un. "
+            f"Prenons le vecteur {tts.char('u')} de composantes deux et un. "
+            f"<bookmark mark='scalar_question'/>Que vaut le produit du scalaire {tts.char('k')} et de ce vecteur ? "
             f"<bookmark mark='double'/>Le vecteur deux {tts.char('u')} reste sur la même droite, garde le même sens, "
             "et double la longueur. "
             f"<bookmark mark='negative_half'/>Moins un demi {tts.char('u')} reste parallèle, "
@@ -610,12 +611,18 @@ class OperationsVecteursFR(BaseScene):
             zero_rule,
             scalar_formula,
         )
+        scalar_question = Tex(r"Que vaut $k\vec{u}$ ?", font_size=44)
+        scalar_question.move_to(scalar_panel)
 
         with self.narrated(SCRIPT[3]):
             self.play(FadeIn(heading), Create(plane), Create(support_line), run_time=1.0)
             self.play(GrowArrow(u_arrow), FadeIn(u_label), run_time=0.9)
-            self.sync("double", 0.6)
-            self.play(GrowArrow(double_arrow), FadeIn(double_label), run_time=1.0)
+            self.sync("scalar_question")
+            self.play(FadeIn(scalar_question), run_time=0.55)
+            self.sync("double", 1.8)
+            self.play(
+                FadeOut(scalar_question), GrowArrow(double_arrow), FadeIn(double_label), run_time=1.0,
+            )
             self.play(FadeIn(scalar_panel[0]), FadeIn(positive_rule), run_time=0.8)
             self.bring_to_front(u_arrow, u_label)
             self.sync("negative_half", 0.65)

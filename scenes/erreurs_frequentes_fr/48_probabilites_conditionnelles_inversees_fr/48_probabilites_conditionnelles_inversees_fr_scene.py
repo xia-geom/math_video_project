@@ -40,6 +40,8 @@ MathTex.set_default(color=BLACK)
 class ProbabilitesConditionnellesInverseesFR(TeachingScene):
     """Lire la condition avant de choisir le dénominateur."""
 
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
@@ -47,7 +49,9 @@ class ProbabilitesConditionnellesInverseesFR(TeachingScene):
             self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration,
         )
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Comparons les deux groupes de référence dans une même classe.',
+            self, CHAPTERS, 0,
+            'Dans cette capsule, nous allons comparer deux groupes, lire le bon dénominateur, '
+            'appliquer la méthode à un test, puis choisir le groupe nous-mêmes.',
             narration=narration,
         )
         self._question()

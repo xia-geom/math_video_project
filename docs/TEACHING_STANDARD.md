@@ -177,7 +177,7 @@ range check, even when configured, cannot establish the other results.
 
 ## Shared course opening, chapters and closing
 
-### Capsule 31 presentation protocol pilot
+### Presentation protocol pilot
 
 The [capsule protocol](CAPSULE_PROTOCOL.md) implements the revised written
 presentation instructions in **Du cercle unité au sinus** (capsule 31). It opts
@@ -188,11 +188,11 @@ title; body headings are green and left-aligned. The existing practice precedes
 a bulleted recap beginning « En résumé » in speech, then a centered faculty
 signature remains as the silent final card.
 
-This pilot supersedes the default title/objective and black-heading rules below
-for this one lesson. Other lessons retain the default profile until a rollout is
-requested. Preserve the ordinary black content ink and the current voice profile.
-The referenced PowerPoint is not available in the repository; the protocol records
-the chosen transition and logo layouts without claiming to reproduce those slides.
+The pilot now also covers lessons 04, 48 and 59, which opt in at the scene
+level. It supersedes the default title/objective and black-heading rules below
+for these four lessons. Keep ordinary mathematical ink black and introduce the
+purpose in the agenda or the first teaching scene. The PowerPoint comparison
+and official closing-mark confirmation remain pending.
 
 ### Shared format and migration scope
 

@@ -6,6 +6,7 @@ from manim_voiceover import VoiceoverScene
 
 from tools import tts
 from tools.course_timing import seconds
+from tools.teaching_chapters import capsule_heading
 from tools.teaching_voiceover import TeachingAzureService
 
 BODY_WIDTH = 12.0
@@ -40,6 +41,8 @@ def panel(content, *, width=5.45, height=1.6, color=BLACK, padding=0.28):
 class TeachingScene(VoiceoverScene):
     """One heading and sequential reveals; genuine speech or explicit silent preview."""
 
+    capsule_protocol = False
+
     def setup_narration(self):
         import os
         from pathlib import Path
@@ -73,7 +76,11 @@ class TeachingScene(VoiceoverScene):
         if self.page is not None:
             self.play(FadeOut(self.page), run_time=0.35)
             self.remove(*list(self.mobjects))
-        heading = self.words(title, 40, getattr(self, 'teaching_heading_color', BLACK)).move_to([0, 3.12, 0])
+        if self.capsule_protocol:
+            heading = capsule_heading(title, y=3.12)
+        else:
+            color = getattr(self, 'teaching_heading_color', BLACK)
+            heading = self.words(title, 40, color).move_to([0, 3.12, 0])
         body = VGroup(*blocks).arrange(DOWN, buff=gap).move_to([0, 0.0, 0])
         if heading.width > BODY_WIDTH or body.width > BODY_WIDTH or body.height > BODY_HEIGHT:
             raise ValueError(f'Overcrowded page: {title!r}; split it instead of shrinking text.')

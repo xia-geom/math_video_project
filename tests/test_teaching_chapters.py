@@ -187,6 +187,7 @@ def test_title_only_opening_is_opt_in_and_keeps_duplicate_guard(tmp_path, capsul
 
 def test_capsule_plan_lists_and_speaks_all_points_before_title_only_transitions(tmp_path):
     scene = ClockScene()
+    scene.capsule_protocol = True
     titles = ('Le cercle unité', 'La courbe du sinus', 'La période', 'À vous')
     plan = ('Dans cette capsule, nous allons présenter le cercle unité, construire '
             'la courbe du sinus, reconnaître sa période, puis reprendre un exemple.')
@@ -200,8 +201,7 @@ def test_capsule_plan_lists_and_speaks_all_points_before_title_only_transitions(
         scene.renderer.time = max(scene.renderer.time, start + 12)
 
     with tempconfig({'media_dir': str(tmp_path)}):
-        play_chapter_outline(scene, titles, 0, plan, narration=narration,
-                             capsule_protocol=True)
+        play_chapter_outline(scene, titles, 0, plan, narration=narration)
         play_chapter_outline(scene, titles, 1, 'Construisons la courbe du sinus.',
                              narration=narration, capsule_protocol=True)
     outline, transition = scene.presented

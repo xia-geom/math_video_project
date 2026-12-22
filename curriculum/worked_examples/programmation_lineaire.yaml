@@ -18,7 +18,7 @@ examples:
   - math: '3x+2y=2(x+y)+x\le2\times5+4=14'
     narration: 'Chaque point admissible donne une valeur de l’objectif au plus égale à quatorze. Cette borne découle directement des deux contraintes x plus <say-as interpret-as="characters">y</say-as> au plus cinq et x au plus quatre. Elle vaut aussi pour les points à l’intérieur du polygone.'
     reading_seconds: 11
-  - math: 'z=14\Rightarrow x=4,\ x+y=5\Rightarrow(x,y)=(4,1)'
+  - math: '\begin{gathered}z=14\Longrightarrow x=4,\quad x+y=5\\\Longrightarrow (x,y)=(4,1)\end{gathered}'
     narration: 'Atteindre la borne impose l’égalité dans les deux contraintes utilisées, car leurs coefficients dans le calcul sont positifs. Cela fixe x à quatre et <say-as interpret-as="characters">y</say-as> à un. On sait donc non seulement que ce point est optimal, mais aussi qu’ici il est le seul.'
     reading_seconds: 11
 - title: 'Plusieurs solutions optimales'

@@ -836,6 +836,8 @@ class OperationsMatricesFR(BaseScene):
             final_box = SurroundingRectangle(result_matrix, color=RESULT, buff=0.16, stroke_width=3)
             self.play(Create(final_box), run_time=0.8)
             self.wait(1.5)
+        # Give learners time to reread the completed product before the chapter changes.
+        self.wait(2)
         self.clear_page(
             heading,
             product_group,
@@ -928,6 +930,11 @@ class OperationsMatricesFR(BaseScene):
         # 7. Non-commutativity on two separate planes
         # --------------------------------------------------------------
         heading = self.make_heading("L’ordre change généralement le résultat")
+        operands = MathTex(
+            r"A=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad "
+            r"B=\begin{pmatrix}1&0\\0&2\end{pmatrix},\qquad p=(1,2)",
+            font_size=36,
+        ).next_to(heading, DOWN, buff=0.32)
         left_plane = self.make_plane(
             x_range=(0, 6, 1),
             y_range=(0, 5, 1),
@@ -949,7 +956,7 @@ class OperationsMatricesFR(BaseScene):
         lbap = Dot(left_plane.c2p(3, 4), radius=0.09, color=RESULT)
         left_a = Arrow(left_plane.c2p(1, 2), left_plane.c2p(3, 2), buff=0.07, color=ACCENT, stroke_width=5)
         left_b = Arrow(left_plane.c2p(3, 2), left_plane.c2p(3, 4), buff=0.07, color=RESULT, stroke_width=5)
-        left_formula = MathTex(r"BAp=(3,4)", font_size=37, color=RESULT).next_to(left_plane, DOWN, buff=0.28)
+        left_formula = MathTex(r"B(Ap)=(3,4)", font_size=37, color=RESULT).next_to(left_plane, DOWN, buff=0.28)
 
         # Right path: p=(1,2) -> Bp=(1,4) -> ABp=(5,4)
         rp = Dot(right_plane.c2p(1, 2), radius=0.075, color=BLACK)
@@ -957,13 +964,14 @@ class OperationsMatricesFR(BaseScene):
         rabp = Dot(right_plane.c2p(5, 4), radius=0.09, color=WARN)
         right_b = Arrow(right_plane.c2p(1, 2), right_plane.c2p(1, 4), buff=0.07, color=ACCENT, stroke_width=5)
         right_a = Arrow(right_plane.c2p(1, 4), right_plane.c2p(5, 4), buff=0.07, color=WARN, stroke_width=5)
-        right_formula = MathTex(r"ABp=(5,4)", font_size=37, color=WARN).next_to(right_plane, DOWN, buff=0.28)
+        right_formula = MathTex(r"A(Bp)=(5,4)", font_size=37, color=WARN).next_to(right_plane, DOWN, buff=0.28)
 
         neq = MathTex(r"BA\ne AB", font_size=53, color=ACCENT).to_edge(DOWN, buff=0.35)
 
         with self.narrated(SCRIPT[7]):
             self.play(
                 FadeIn(heading),
+                FadeIn(operands),
                 Create(left_plane),
                 Create(right_plane),
                 FadeIn(left_title),
@@ -983,6 +991,7 @@ class OperationsMatricesFR(BaseScene):
             self.wait(1.5)
         self.clear_page(
             heading,
+            operands,
             left_plane,
             right_plane,
             left_title,

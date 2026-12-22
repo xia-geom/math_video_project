@@ -45,12 +45,16 @@ MathTex.set_default(color=BLACK)
 
 
 class CasAmbiguSinusFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Construisons les deux triangles proposés par les mêmes données.',
+            self, CHAPTERS, 0,
+            'Dans cette capsule, nous allons construire les triangles candidats, reconnaître '
+            'les cas limites, puis vérifier chaque candidat et nous exercer.',
             narration=narration,
         )
         self._question()
@@ -132,9 +136,8 @@ class CasAmbiguSinusFR(TeachingScene):
             "différents de A. Le trait plein relie C à B un ; les pointillés "
             "relient C à B deux. Nous obtenons deux triangles. "
             "Le côté opposé à l’angle A garde la même longueur, mais la base change.",
-            dots, candidates,
+            dots, candidates, first_side, second_side,
         )
-        self.play(Create(first_side), Create(second_side), run_time=1.3)
 
     def _two_triangles(self):
         first = self.formula(r"B_1=\arcsin(5/7)\approx45{,}6^\circ", 43)

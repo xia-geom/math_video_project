@@ -2,7 +2,7 @@ version: 1
 lesson_id: equations_droite_plan
 examples:
 - title: 'Le même paramètre partout'
-  premise: '(x,y)=(1,2)+t(2,-1)'
+  premise: '(x,y)=(1,2)+t(2,-1),\qquad C=(5,0),\quad D=(5,1)'
   prompt: 'Un point appartient à la droite si un même réel t donne toutes ses coordonnées. Chercher un paramètre pour x et un autre pour <say-as interpret-as="characters">y</say-as> ne suffit pas. Comparons les points C de coordonnées cinq, zéro et D de coordonnées cinq, un.'
   intro_seconds: 6
   steps:

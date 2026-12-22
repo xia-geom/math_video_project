@@ -1,4 +1,4 @@
-# Protocole de présentation — pilote 31
+# Protocole de présentation — capsules pilotes
 
 Le pilote est **Du cercle unité au sinus** (capsule 31, classe publique
 `SineCurveUnitCircle`). Il donne un exemple concret des nouvelles consignes de
@@ -6,10 +6,10 @@ présentation et un format réutilisable pour les autres capsules.
 Le [compte rendu du pilote](../reports/capsule_protocol/2026-12-16/REVIEW.md)
 distingue les contrôles de code, l'aperçu encodé et la validation audio restante.
 
-Le profil est activé explicitement par `capsule_protocol=True` dans les fonctions
-communes de `tools/teaching_chapters.py`. Le format par défaut des autres capsules
-reste disponible. Les identités du catalogue, les mathématiques et le profil vocal
-MAI existant ne dépendent pas de ce choix de présentation.
+La capsule 31 active le profil dans les appels de `tools/teaching_chapters.py`.
+Les capsules 04, 48 et 59 le testent par l'attribut de scène `capsule_protocol = True`,
+qui règle aussi les titres de contenu des scènes dérivées de `TeachingScene`.
+Le format par défaut reste celui des autres capsules.
 
 ## Composition et narration
 
@@ -23,8 +23,9 @@ MAI existant ne dépendent pas de ce choix de présentation.
 | Résumé | « À retenir », vert et aligné à gauche ; trois idées en liste à puces. | Commencer par « En résumé, … » et reprendre les idées affichées. |
 | Outro | Signature de la Faculté des sciences, centrée, conservée dans la dernière image. | Silence après la fin de la synthèse. |
 
-L'objectif pédagogique peut rester dans les données de conception. Il ne doit
-apparaître ni sur la carte d'introduction du pilote ni dans son audio.
+Conserver l'objectif dans les données de conception. La question de départ, le
+plan ou la première explication doit faire comprendre ce que la personne va
+apprendre dès que le titre a disparu.
 
 ## Texte du pilote
 
@@ -86,7 +87,9 @@ lignes lisibles.
 1. Partir de la source courante dans le catalogue et conserver sa classe publique.
 2. Rédiger les parties réellement présentes et les annoncer toutes dans le plan.
 3. Activer le profil sur l'ouverture, chaque frontière de chapitre et la clôture.
-4. Employer `capsule_heading` pour les titres construits localement dans la scène.
+4. Une scène dérivée de `TeachingScene` peut activer le profil par l'attribut
+   `capsule_protocol = True`. Pour les titres construits localement, employer
+   `capsule_heading` et vérifier leur taille et leurs marges sur le rendu.
 5. Vérifier que l'ouverture ne lit que le titre et que la synthèse commence par
    « En résumé ». Conserver les marqueurs de prononciation des lettres mathématiques.
 6. Examiner un rendu de la capsule entière, notamment les mouvements autour des

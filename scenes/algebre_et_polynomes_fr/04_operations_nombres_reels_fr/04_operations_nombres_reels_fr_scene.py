@@ -48,12 +48,20 @@ def sixths(count):
 LESSON_TITLE = 'Opérations sur les nombres réels'
 LESSON_OBJECTIVE = 'Respecter les priorités, les signes\net les conditions sur les fractions.'
 CHAPTERS = ('Respecter les priorités', 'Lire les signes et les carrés', 'Calculer avec les fractions', 'S’entraîner et vérifier')
-CHAPTER_CUES = ('Commençons par l’ordre des opérations.', 'Distinguons maintenant les signes et les parenthèses.', 'Passons aux opérations sur les fractions.', 'Reprenons les exemples, puis vérifions nos calculs.')
+CHAPTER_CUES = (
+    'Dans cette capsule, nous allons respecter les priorités, lire les signes et les carrés, '
+    'calculer avec les fractions, puis nous entraîner et vérifier nos calculs.',
+    'Distinguons maintenant les signes et les parenthèses.',
+    'Passons aux opérations sur les fractions.',
+    'Reprenons les exemples, puis vérifions nos calculs.',
+)
 RECAP = ('Respecter les parenthèses et les priorités.', 'Distinguer l’opposé d’un carré et le carré d’un négatif.', 'Pour diviser, inverser le diviseur non nul.')
 PRACTICE_TEX = '(-2)^2-\\frac32\\div\\frac34'
 PRACTICE_TASK = 'Calculez en écrivant les étapes\ndans l’ordre des priorités.'
 
 class OperationsNombresReelsFR(TeachingScene):
+    capsule_protocol = True
+
     def _card_narration(self, spoken):
         return nullcontext() if self.silent else self.voiceover(
             text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken))

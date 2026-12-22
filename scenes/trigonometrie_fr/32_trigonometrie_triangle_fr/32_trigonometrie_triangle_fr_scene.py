@@ -1,4 +1,6 @@
 """S08 — right-triangle ratios, with the angle and side roles explicit."""
+import math
+
 from manim import (
     BLACK,
     DOWN,
@@ -32,6 +34,28 @@ MathTex.set_default(color=BLACK)
 class TrigonometrieTriangleFR(TeachingScene):
     def chapter_narration(self, spoken):
         return self.voiceover(text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken))
+
+    def right_triangle(self, width, height, labels, *, angle_label=None):
+        a, b, c = [0, 0, 0], [width, 0, 0], [width, height, 0]
+        base = Line(a, b, color=BLACK, stroke_width=3)
+        opposite = Line(b, c, color=BLACK, stroke_width=3)
+        hypotenuse = Line(a, c, color=BLACK, stroke_width=3)
+        diagram = VGroup(
+            base, opposite, hypotenuse,
+            RightAngle(Line(b, a), opposite, length=0.14, color=BLACK),
+            self.formula(labels[0], 30).next_to(base, DOWN, buff=0.13),
+            self.formula(labels[1], 30).next_to(opposite, RIGHT, buff=0.13),
+            self.formula(labels[2], 30).next_to(hypotenuse.get_center(), UP + LEFT, buff=0.12),
+        )
+        if angle_label is not None:
+            half_angle = math.atan2(height, width) / 2
+            diagram.add(
+                Angle(base, hypotenuse, radius=0.24, color=BLACK),
+                self.formula(angle_label, 30).move_to(
+                    [0.14 + 0.62 * math.cos(half_angle), 0.62 * math.sin(half_angle), 0],
+                ),
+            )
+        return diagram
 
     def construct(self):
         self.setup_narration()
@@ -70,8 +94,12 @@ class TrigonometrieTriangleFR(TeachingScene):
 
         a = panel(self.formula(r'\frac{3}{5}=\frac{6}{10},\qquad\frac45=\frac8{10}', 40))
         b = self.words('Agrandir le triangle conserve les rapports.')
-        self.new_page('Même angle, mêmes rapports', a, b)
-        self.explain('Si l’on multiplie toutes les longueurs par deux, les rapports ne changent pas.', a, hold=4)
+        similar_triangles = VGroup(
+            self.right_triangle(1.08, 0.81, ('4', '3', '5'), angle_label=r'\theta'),
+            self.right_triangle(2.16, 1.62, ('8', '6', '10'), angle_label=r'\theta'),
+        ).arrange(RIGHT, aligned_edge=DOWN, buff=0.95)
+        self.new_page('Même angle, mêmes rapports', similar_triangles, a, b, gap=0.23)
+        self.explain('Si l’on multiplie toutes les longueurs par deux, les rapports ne changent pas.', similar_triangles, a, hold=4)
         self.explain('Des triangles rectangles ayant le même angle aigu sont semblables. Les longueurs changent avec l’échelle, mais pas ces rapports.', b, hold=4)
 
         a = panel(self.formula(r'\sin30^\circ=\frac12,\qquad\frac{\text{opposé}}{10}=\frac12', 38))
@@ -89,7 +117,10 @@ class TrigonometrieTriangleFR(TeachingScene):
 
         a = self.words('Triangle rectangle 3–4–5 :\nangle opposé au côté de longueur 4.')
         b = self.formula(r'\sin\varphi=\frac45,\quad\cos\varphi=\frac35,\quad\tan\varphi=\frac43', 38)
-        self.guided_examples('trigonometrie_triangle')
+        self.guided_examples('trigonometrie_triangle', diagrams={
+            1: self.right_triangle(1.0, math.sqrt(3), ('d', 'h', '5'), angle_label=r'60^\circ'),
+            2: self.right_triangle(1.9, 1.9 / math.sqrt(3), ('6', 'h', 'c'), angle_label=r'30^\circ'),
+        })
         self.new_page('À vous : changer l’angle de référence', a, b)
         self.explain('Dans le triangle rectangle de côtés trois, quatre, cinq, quels sont les trois rapports pour l’angle opposé au côté de longueur quatre ?', a, hold=6, pause_after=6)
         self.explain('Le côté opposé devient quatre et l’adjacent devient trois. L’hypoténuse reste cinq. On obtient quatre cinquièmes, trois cinquièmes et quatre tiers.', b, hold=4)

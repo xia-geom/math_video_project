@@ -119,6 +119,6 @@ class RegleCramerFR(TeachingScene):
         self.guided_examples('regle_cramer')
         self.new_page('À vous : la règle et sa condition', a, b, c)
         self.explain(f'Quelle colonne faut-il remplacer pour calculer {tts.char("y")} ? Et quelle condition doit-on vérifier ?', a, hold=6, pause_after=6)
-        self.explain('On remplace la deuxième colonne de la matrice initiale, et son déterminant doit être non nul.', b, c, hold=4)
+        self.explain(f'Pour calculer {tts.char("y")}, on remplace la deuxième colonne de la matrice initiale. Son déterminant doit être non nul.', b, c, hold=4)
         self.wait(1)
         self._finish_lesson()

@@ -13,6 +13,7 @@ import unittest
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from tools.course_catalog import ROOT, load_catalog, resolve
 
@@ -226,21 +227,18 @@ class DisplayedMathematicsTests(unittest.TestCase):
         import manim
         import manimpango
 
+        from tools import teaching_chapters
+
         lesson_id = 'du_cercle_unite_a_la_fonction_sinus'
         tree = ast.parse(scene_path(lesson_id).read_text(encoding='utf-8'))
         method = next(node for node in ast.walk(tree)
                       if isinstance(node, ast.FunctionDef) and node.name == 'show_intro_static')
-        names = {'title', 'subtitle', 'center', 'circle'}
+        names = {'title', 'center', 'circle'}
         statements = [node for node in method.body if isinstance(node, ast.Assign)
                       and isinstance(node.targets[0], ast.Name) and node.targets[0].id in names]
-        title = statements[0]
-        constructor = next(node for node in ast.walk(title) if isinstance(node, ast.Call)
-                           and isinstance(node.func, ast.Name) and node.func.id == 'Text')
-        self.assertEqual(ast.literal_eval(constructor.args[0]).replace('\n', ' '),
-                         'Comment un cercle dessine-t-il une vague ?')
-        # The same source used wider fallback metrics on the hosted Linux runner.
-        # Exercise its authored geometry with available wide serif/sans families,
-        # as well as the platform default, without rendering a Scene.
+        geometry = compile(ast.Module(body=statements, type_ignores=[]),
+                           '<actual-opening-geometry>', 'exec')
+        # Exercise the scene's actual heading helper with portable font metrics.
         installed = set(manimpango.list_fonts())
         fonts = [''] + [font for font in ('DejaVu Sans', 'DejaVu Serif', 'Verdana') if font in installed]
         with tempfile.TemporaryDirectory(prefix='course-review-c-title-') as temp:
@@ -251,21 +249,22 @@ class DisplayedMathematicsTests(unittest.TestCase):
                         def text_with_metrics(*args, **kwargs):
                             return manim.Text(*args, font=font, **kwargs)
 
-                        namespace = dict(vars(manim), Text=text_with_metrics,
-                                         RADIUS_COLOR=manim.BLUE_D, CIRCLE_COLOR=manim.GREY_D)
-                        exec(compile(ast.Module(body=statements, type_ignores=[]),
-                                     '<actual-opening-geometry>', 'exec'), namespace)
-                        title, subtitle, circle = (namespace[name] for name in ('title', 'subtitle', 'circle'))
+                        namespace = dict(vars(manim), capsule_heading=teaching_chapters.capsule_heading,
+                                         CIRCLE_COLOR=manim.GREY_D)
+                        with patch.object(teaching_chapters, 'Text', text_with_metrics):
+                            exec(geometry, namespace)
+                        title, circle = (namespace[name] for name in ('title', 'circle'))
+                        self.assertEqual(title.original_text.replace('\n', ' '),
+                                         'Comment un cercle dessine-t-il une vague ?')
                         self.assertAlmostEqual(title.font_size, 42)
                         self.assertEqual(title.weight, 'BOLD')
-                        self.assertAlmostEqual(subtitle.font_size, 27)
                         self.assertAlmostEqual(circle.width, 3.1)
-                        for text in (title, subtitle):
-                            self.assertGreaterEqual(text.get_left()[0], -manim.config.frame_width / 2 + 0.5)
-                            self.assertLessEqual(text.get_right()[0], manim.config.frame_width / 2 - 0.5)
-                        self.assertAlmostEqual(title.get_top()[1], 3.5)
-                        self.assertGreater(title.get_bottom()[1] - subtitle.get_top()[1], 0.20)
-                        self.assertGreater(subtitle.get_bottom()[1] - circle.get_top()[1], 0.20)
+                        self.assertAlmostEqual(title.get_left()[0],
+                                               -manim.config.frame_width / 2 + teaching_chapters.CAPSULE_LEFT_MARGIN)
+                        self.assertLessEqual(title.get_right()[0], manim.config.frame_width / 2 - 0.5)
+                        self.assertLessEqual(title.get_top()[1], manim.config.frame_height / 2 - 0.5)
+                        self.assertAlmostEqual(title.get_y(), 2.8)
+                        self.assertGreater(title.get_bottom()[1] - circle.get_top()[1], 0.20)
 
     @unittest.skipUnless(importlib.util.find_spec('manim'), 'Manim required for actual tick/callout clearance')
     def test_subset_callout_clears_ticks_and_lower_number_line(self):

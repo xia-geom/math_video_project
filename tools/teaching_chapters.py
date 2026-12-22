@@ -108,7 +108,11 @@ def _present(scene, card, spoken, narration, hold, record, *, leave_visible=Fals
                                                ensure_ascii=False, indent=2) + '\n')
 
 
-def play_lesson_opening(scene, title, objective, *, narration=None, capsule_protocol=False):
+def _capsule_format(scene, override):
+    return getattr(scene, 'capsule_protocol', False) if override is None else override
+
+
+def play_lesson_opening(scene, title, objective, *, narration=None, capsule_protocol=None):
     from tools.faculty_branding import faculty_signature
 
     if getattr(scene, '_uqam_intro_played', False):
@@ -117,7 +121,7 @@ def play_lesson_opening(scene, title, objective, *, narration=None, capsule_prot
         raise RuntimeError('The lesson title must precede lesson content.')
     scene._uqam_intro_played = True
     scene.camera.background_color = WHITE
-    if capsule_protocol:
+    if _capsule_format(scene, capsule_protocol):
         heading = Text(title, font_size=44, color=CAPSULE_GREEN,
                        weight='BOLD').move_to([0, 0, 0])
         spoken = title.replace('\n', ' ').strip()
@@ -168,7 +172,8 @@ def _chapter_context(scene, preserve_content):
 
 
 def play_chapter_outline(scene, titles, active, transition, *, narration=None,
-                         preserve_content=False, capsule_protocol=False):
+                         preserve_content=False, capsule_protocol=None):
+    capsule_protocol = _capsule_format(scene, capsule_protocol)
     ordered = tuple(titles)
     previous = getattr(scene, '_chapter_titles', ordered)
     if previous != ordered:
@@ -189,7 +194,7 @@ def play_chapter_outline(scene, titles, active, transition, *, narration=None,
 
 
 def play_lesson_closing(scene, title, recap, practice_tex, practice_task, *,
-                        recap_spoken, practice_spoken, narration=None, capsule_protocol=False):
+                        recap_spoken, practice_spoken, narration=None, capsule_protocol=None):
     """End with the shared cards, or the opt-in practice/recap/logo sequence.
 
     The practice reprises an example whose correction appeared in the lesson.
@@ -201,6 +206,7 @@ def play_lesson_closing(scene, title, recap, practice_tex, practice_task, *,
         raise RuntimeError('A lesson has one closing sequence.')
     if len(recap) != 3 or any(not line.strip() for line in recap):
         raise ValueError('The shared closing needs three concise takeaways.')
+    capsule_protocol = _capsule_format(scene, capsule_protocol)
     if capsule_protocol:
         recap_spoken = recap_spoken.strip()
         if not recap_spoken:
