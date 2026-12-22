@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Screen hash-bound narration audio offline; never synthesize or trim.
+"""Screen hash-bound narration audio offline for long silences and sustained tones.
 
 Modes: --videos-root + --provenance-root [--video-glob '*.mp4'];
 --manifest pairs.json; or --provenance provenance.json [--video video.mp4].
@@ -38,10 +38,11 @@ def main(argv=None) -> int:
     parser.add_argument('--video-glob', default='*.mp4', help='Recursive video selection in root mode.')
     parser.add_argument('--output', type=Path, required=True, help='New directory; existing audits are preserved.')
     parser.add_argument('--noise-db', type=float, default=-40.0)
-    parser.add_argument('--min-silence', type=float, default=2.0)
+    parser.add_argument('--min-silence', type=float, default=2.0,
+                        help='Minimum silence in seconds (default 2). The tone screen runs independently.')
     parser.add_argument('--boundary-tolerance', type=float, default=0.25)
     parser.add_argument('--jobs', type=int, default=4)
-    parser.add_argument('--fail-on-review', action='store_true', help='Exit 2 when internal or boundary intervals need review.')
+    parser.add_argument('--fail-on-review', action='store_true', help='Exit 2 when silence or tone intervals need review, including at clip boundaries.')
     args = parser.parse_args(argv)
     if bool(args.videos_root) != bool(args.provenance_root):
         parser.error('--videos-root and --provenance-root must be supplied together')

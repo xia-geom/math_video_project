@@ -30,12 +30,50 @@ def test_mai_voice_alias_resolves_to_published_french_voice(selector, voice) -> 
     assert tts.VOICE_STYLES[voice] is None
 
 
+@pytest.mark.parametrize("selector", [
+    "MAI-Voice-2.1-Flash",
+    "fr-FR-Soleil:MAI-Voice-2.1-Flash",
+    " mai-voice-2.10 ",
+    "MAI-Vocie-2.1",
+    "fr-FR-Soleil:MAI-Voic-2",
+    "fr-FR-Soleil:mai-voice-2.1",
+    "fr-FR-Other:MAI-Voice-2.1",
+])
+def test_unknown_mai_profile_fails_before_credentials_or_cache(monkeypatch, selector) -> None:
+    _clear_azure_environment(monkeypatch)
+    for configure in (tts.resolve_voice, tts.configure_azure_speech_environment,
+                      tts.azure_service_kwargs):
+        with pytest.raises(ValueError, match="Unsupported MAI voice"):
+            configure(selector)
+
+
+def test_unsupported_environment_profile_cannot_load_legacy_defaults() -> None:
+    run = subprocess.run(
+        [sys.executable, "-c", "from tools import tts"],
+        env={**os.environ, "MANIM_VOICE": "fr-FR-Soleil:MAI-Voice-2.1-Flash"},
+        capture_output=True, text=True,
+    )
+    assert run.returncode != 0
+    assert "Unsupported MAI voice" in run.stderr
+    assert tts.MAI_VOICE_2_1 in run.stderr
+
+
+def test_direct_mai_alias_uses_canonical_voice_and_deployment_policy(monkeypatch) -> None:
+    _clear_azure_environment(monkeypatch)
+    selector = " mai-Voice-2.1 "
+    assert tts.azure_service_kwargs(selector)["voice"] == tts.MAI_VOICE_2_1
+    monkeypatch.setenv("SPEECH_REGION", "eastus")
+    with pytest.raises(RuntimeError, match="canadacentral"):
+        tts.azure_service_kwargs(selector)
+
+
 @pytest.mark.parametrize("selector,voice,rate,locale", [
     (None, tts.MAI_VOICE_2_1, "-3%", "fr-FR"),
     ("MAI-Voice-2.1", tts.MAI_VOICE_2_1, "-3%", "fr-FR"),
     (tts.MAI_VOICE_2_1, tts.MAI_VOICE_2_1, "-3%", "fr-FR"),
     ("MAI-Voice-2", tts.MAI_VOICE_2, "-3%", "fr-FR"),
     ("fr-CA-JeanNeural", "fr-CA-JeanNeural", "-14%", "fr-CA"),
+    ("fr-CA-CustomNeural", "fr-CA-CustomNeural", "-14%", "fr-CA"),
 ])
 def test_environment_selector_drives_default_ssml_profile(selector, voice, rate, locale) -> None:
     env = os.environ.copy()
@@ -109,6 +147,7 @@ def test_mai_environment_rejects_a_different_region(
     (tts.MAI_VOICE_2, True),
     (tts.MAI_VOICE_2_1, True),
     ("fr-CA-JeanNeural", False),
+    ("fr-FR-Other:MAI-Voice-2.1", False),
     ("fr-FR-Soleil:MAI-Voice-2.10", False),
     ("fr-FR-Soleil:MAI-Voice-2.1-Flash", False),
 ])

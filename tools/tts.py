@@ -89,13 +89,23 @@ def resolve_voice(selection: str | None = None) -> str:
     """Resolve a friendly selector or an Azure voice ShortName."""
 
     selected = (selection or os.getenv("MANIM_VOICE") or DEFAULT_VOICE).strip()
-    return VOICE_ALIASES.get(selected.casefold(), selected)
+    key = selected.casefold()
+    voice = VOICE_ALIASES.get(key, selected)
+    # Unknown MAI variants must never inherit the legacy fr-CA envelope or
+    # bypass the teaching adapter's pronunciation and bookmark handling.
+    if not is_mai_voice(voice) and (
+        key.startswith(("mai", "fr-fr-soleil")) or ":mai" in key
+    ):
+        raise ValueError(
+            f"Unsupported MAI voice. Choose {MAI_VOICE_2} or {MAI_VOICE_2_1}."
+        )
+    return voice
 
 
 def is_mai_voice(voice_id: str) -> bool:
     """Return whether the resolved voice selects a supported MAI model."""
 
-    return voice_id.endswith((":MAI-Voice-2", ":MAI-Voice-2.1"))
+    return voice_id in VOICE_ALIASES.values()
 
 
 # Resolved at import time from the environment, falling back to the default.
@@ -121,10 +131,12 @@ def configure_azure_speech_environment(
         settings are absent during a cache-only render.
 
     Raises:
+        ValueError: If the selected MAI voice has no project profile.
         RuntimeError: If required credentials are missing, aliases conflict,
             or a MAI model violates this project's Canada Central policy.
     """
 
+    voice_id = resolve_voice(voice_id)
     speech_key = os.getenv("SPEECH_KEY")
     legacy_key = os.getenv("AZURE_SUBSCRIPTION_KEY")
     speech_region = os.getenv("SPEECH_REGION")
@@ -161,6 +173,7 @@ def azure_service_kwargs(voice_id: str = VOICE_ID) -> dict[str, str | None]:
 
     # Bridge settings when present, but keep cached/offline renders working.
     # AzureService itself requires credentials only when a clip is not cached.
+    voice_id = resolve_voice(voice_id)
     configure_azure_speech_environment(voice_id, require_credentials=False)
     return {
         "voice": voice_id,

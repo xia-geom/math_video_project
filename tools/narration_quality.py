@@ -1,4 +1,4 @@
-"""Offline, hash-bound screening of final narration clips for long silences.
+"""Offline, hash-bound screening of final narration clips for long silences and tones.
 
 This module never synthesizes, edits, trims or publishes audio. A clean screen
 does not establish correct pronunciation, natural delivery or release approval.
@@ -15,13 +15,25 @@ import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
+from itertools import groupby
 from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 _SHA = re.compile(r'[0-9a-f]{64}')
 _NUMBER = r'[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?'
 TIMING_TOLERANCE_SECONDS = 0.1  # Container padding and tracker rounding, not pacing slack.
+
+# Conservative screen for steady, nearly sinusoidal sounds in spoken passages.
+# At 12 kHz, non-overlapping 80 ms frames give 12.5 Hz frequency resolution.
+TONE_RATE = 12_000
+TONE_FRAME = 960
+TONE_MIN_FRAMES = 4
+TONE_MIN_HZ = 187.5
+TONE_MIN_DBFS = -47.5
+TONE_MIN_POWER_SHARE = 0.965
 
 
 class AuditError(ValueError):
@@ -218,8 +230,47 @@ def parse_silencedetect(stderr: str, duration: float, config: AuditConfig) -> li
     return intervals
 
 
+def _tone_bins(pcm: bytes):
+    """Yield the dominant FFT bin or zero for each complete mono PCM frame."""
+    if not pcm or len(pcm) % 2:
+        raise AuditError('Missing or incomplete decoded PCM samples')
+    samples = np.frombuffer(pcm, dtype='<i2')
+    window = np.hanning(TONE_FRAME)
+    min_mean_square = 10 ** (TONE_MIN_DBFS / 10)
+    for offset in range(0, len(samples) - TONE_FRAME + 1, TONE_FRAME):
+        frame = samples[offset:offset + TONE_FRAME] / 32768.0
+        if np.mean(frame * frame) <= min_mean_square:
+            yield 0
+            continue
+        power = np.abs(np.fft.rfft(frame * window)) ** 2
+        peak = int(power.argmax())
+        # A tone between bins spreads into its immediate neighbours.
+        if (peak * TONE_RATE / TONE_FRAME >= TONE_MIN_HZ
+                and power[peak - 1:peak + 2].sum() > TONE_MIN_POWER_SHARE * power.sum()):
+            yield peak
+        else:
+            yield 0
+
+
+def _sustained_tones(pcm: bytes, duration: float, config: AuditConfig) -> list[dict]:
+    tones = []
+    offset = 0
+    for peak, run in groupby(_tone_bins(pcm)):
+        count = sum(1 for _ in run)
+        start = offset * TONE_FRAME / TONE_RATE
+        offset += count
+        if peak and count >= TONE_MIN_FRAMES:
+            end = offset * TONE_FRAME / TONE_RATE
+            tones.append({'start_seconds': start, 'end_seconds': end,
+                          'duration_seconds': count * TONE_FRAME / TONE_RATE,
+                          'peak_hz': peak * TONE_RATE / TONE_FRAME,
+                          'boundary': start <= config.boundary_tolerance or end >= duration - config.boundary_tolerance,
+                          'requires_review': True})
+    return tones
+
+
 def detect_silences(path: Path, config: AuditConfig) -> dict:
-    """Decode one audio file to a null sink; no media or cache is written."""
+    """Decode once, retaining separate silence intervals and sustained tones."""
     ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
     if not ffmpeg or not ffprobe:
         raise AuditError('Offline analysis requires ffmpeg and ffprobe on PATH')
@@ -236,12 +287,13 @@ def detect_silences(path: Path, config: AuditConfig) -> dict:
         silence_filter = f'silencedetect=noise={config.noise_db:g}dB:d={config.min_silence:g}'
         run = subprocess.run([ffmpeg, '-nostdin', '-hide_banner', '-nostats', '-xerror', '-threads', '1',
                               '-i', str(path), '-map', '0:a:0', '-af', silence_filter,
-                              '-f', 'null', '-'], stdout=subprocess.DEVNULL,
-                             stderr=subprocess.PIPE, text=True, check=True, timeout=300)
+                              '-ac', '1', '-ar', str(TONE_RATE), '-f', 's16le', 'pipe:1'],
+                             capture_output=True, check=True, timeout=300)
     except (OSError, subprocess.SubprocessError, KeyError, ValueError) as exc:
         raise AuditError(f'Audio decoding/analysis failed for {path}: {exc}') from exc
     return {'duration_seconds': duration,
-            'intervals': parse_silencedetect(run.stderr, duration, config)}
+            'intervals': parse_silencedetect(run.stderr.decode(errors='replace'), duration, config),
+            'tones': _sustained_tones(run.stdout, duration, config)}
 
 
 def _identity(data: dict, status: dict | None, pair: AuditPair, entries: list[dict]) -> dict:
@@ -400,6 +452,7 @@ def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
             clip = audio[occurrence['audio_sha256']]
             if abs(clip['duration_seconds'] - occurrence['tracker_duration_seconds']) > TIMING_TOLERANCE_SECONDS:
                 raise AuditError(f'Probed audio duration disagrees with tracker: {clip["paths"][0]}')
+            events = [(tone, ['sustained_tone']) for tone in clip.get('tones', [])]
             for interval in clip['intervals']:
                 pauses = occurrence['authored_pauses']
                 tags = ['boundary_silence' if interval['boundary'] else 'internal_silence']
@@ -409,6 +462,8 @@ def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
                     tags.append('unquantified_authored_break')
                 if not pauses['has_explicit_long_break'] and not pauses['has_unquantified_break']:
                     tags.append('no_explicit_long_break_explanation')
+                events.append((interval, tags))
+            for interval, tags in events:
                 if interval['requires_review']:
                     affected.add(occurrence['lesson_id'])
                 flags.append({**occurrence, **interval, 'flags': tags,
@@ -426,19 +481,30 @@ def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
             'method': {'binding': 'Actual video SHA-256 matches artifact_binding.video_sha256; every final audio reference is hash-verified.',
                        'selection': 'voiceovers[].final_audio only; decode once per unique verified audio SHA-256.',
                        'filter': f'silencedetect=noise={config.noise_db:g}dB:d={config.min_silence:g}',
+                       'tone_screen': {'mono_sample_rate_hz': TONE_RATE,
+                                       'non_overlapping_hann_window_samples': TONE_FRAME,
+                                       'min_consecutive_frames_same_peak_bin': TONE_MIN_FRAMES,
+                                       'min_peak_hz': TONE_MIN_HZ,
+                                       'rms_above_dbfs': TONE_MIN_DBFS,
+                                       'peak_and_adjacent_bins_power_share_above': TONE_MIN_POWER_SHARE},
                        'boundary': 'Leading/trailing intervals are classified separately and still require review; neither boundary position nor a silent whole clip is an exemption.',
                        'authored_pauses': 'Explicit long or unquantified breaks are evidence, never automatic exemptions. No temporal alignment or listening is claimed.',
                        'video_timestamps': 'Approximate: recorded scene audio start + clip-relative interval; encoded stream offsets are not independently measured.',
                        'timing_tolerance_seconds': TIMING_TOLERANCE_SECONDS,
                        'timing_validation': 'end-start and tracker duration, then probed clip and tracker duration, must agree within the codec/rounding tolerance.'},
             'limitations': ['Signal screening does not validate pronunciation or natural delivery.',
+                            'The tone screen can miss short, changing or speech-like sounds and flag intentional tones. Times cover complete qualifying frames only.',
                             'Intentional scene waits outside final narration audio are not scanned.',
                             'No audio is modified; no automatic trim or release approval.'],
             'summary': {'videos': len(videos), 'provenance_files': len({p for v in videos.values() for p in v['provenance_paths']}),
                         'voiceover_occurrences': sum(len(v['voiceovers']) for v in videos.values()),
                         'unique_final_audio_clips': len(audio), 'verified_audio_paths': sum(len(a['paths']) for a in audio.values()),
                         'clips_with_internal_silence': sum(any(i['requires_review'] and not i['boundary'] for i in a['intervals']) for a in audio.values()),
-                        'unique_internal_intervals': sum(sum(i['requires_review'] and not i['boundary'] for i in a['intervals']) for a in audio.values()),
+                        'unique_tone_intervals': sum(len(a.get('tones', [])) for a in audio.values()),
+                        'tone_occurrence_intervals': sum('sustained_tone' in r['flags'] for r in review),
+                        'unique_internal_intervals': sum(i['requires_review'] and not i['boundary']
+                                                         for a in audio.values()
+                                                         for i in [*a['intervals'], *a.get('tones', [])]),
                         'internal_occurrence_intervals': len(internal),
                         'review_required_occurrence_intervals': len(review),
                         'boundary_occurrence_intervals': sum(r['boundary'] for r in flags),
@@ -449,7 +515,7 @@ def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
 
 CSV_FIELDS = ['lesson_id', 'number', 'video_start_seconds', 'video_end_seconds',
               'voiceover_index', 'start_seconds', 'end_seconds', 'duration_seconds',
-              'clip_duration_seconds', 'requires_review', 'boundary', 'flags',
+              'clip_duration_seconds', 'requires_review', 'boundary', 'flags', 'peak_hz',
               'input_text', 'plain_text', 'authored_pauses', 'video_sha256', 'audio_sha256',
               'video_path', 'audio_paths', 'provenance_paths']
 

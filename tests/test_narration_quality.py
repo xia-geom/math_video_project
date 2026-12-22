@@ -1,5 +1,6 @@
 """Offline quality screening must preserve evidence and fail closed."""
 import csv
+import io
 import json
 import math
 import shutil
@@ -7,12 +8,14 @@ import struct
 import subprocess
 import wave
 
+import numpy as np
 import pytest
 
 from tools.narration_quality import (
     AuditConfig,
     AuditError,
     AuditPair,
+    _sustained_tones,
     audit_pairs,
     detect_silences,
     discover_pairs,
@@ -303,7 +306,61 @@ def test_real_ffmpeg_finds_synthetic_tone_silence_tone(tmp_path):
     assert event['end_seconds'] == pytest.approx(3.6, abs=0.01)
     assert event['duration_seconds'] == pytest.approx(2.6, abs=0.01)
     assert event['requires_review'] and not event['boundary']
+    assert [t['peak_hz'] for t in result['tones']] == [437.5, 437.5]
+    assert all(t['boundary'] and t['requires_review'] for t in result['tones'])
     assert sha256(path) == original
+
+
+def _sine(hz, frames, amplitude=12000):
+    return amplitude * np.sin(2 * np.pi * hz * np.arange(960 * frames) / 12000)
+
+
+def test_tone_screen_requires_consecutive_audible_narrow_band_frames():
+    # Disjoint short runs, a frequency change, a low hum, an inaudible tone,
+    # a second strong harmonic and broadband noise should all be rejected.
+    samples = np.concatenate([_sine(1000, 3), np.zeros(960), _sine(1000, 3),
+                              _sine(262.5, 3), _sine(125, 5), _sine(1000, 5, 100),
+                              _sine(1000, 5) + _sine(2000, 5),
+                              np.random.default_rng(7).normal(0, 3000, 5 * 960)])
+    pcm = samples.astype('<i2').tobytes()
+    assert _sustained_tones(pcm, len(samples) / 12000, AuditConfig()) == []
+
+
+@pytest.mark.parametrize('pcm', [b'', b'\x01'])
+def test_missing_pcm_cannot_report_clean(pcm):
+    with pytest.raises(AuditError, match='PCM samples'):
+        _sustained_tones(pcm, 10, AuditConfig())
+
+
+@pytest.mark.skipif(not shutil.which('ffmpeg') or not shutil.which('ffprobe'), reason='ffmpeg/ffprobe unavailable')
+def test_tone_only_enters_review_on_every_occurrence_without_pause_tags(tmp_path):
+    # Ten seconds of a low hum with two successive tones. No silence is present.
+    samples = np.concatenate([_sine(125, 25), _sine(1000, 4), _sine(262.5, 6), _sine(125, 90)])
+    buffer = io.BytesIO()
+    with wave.open(buffer, 'wb') as wav:
+        wav.setparams((1, 2, 12000, 0, 'NONE', 'not compressed'))
+        wav.writeframes(samples.astype('<i2').tobytes())
+    pairs = [fixture_pair(tmp_path, n, spoken='Avant.<break time="3s"/>Après.',
+                          audio=buffer.getvalue()) for n in (1, 2)]
+    report = audit_pairs(pairs, entries=ENTRIES)
+    assert report['status'] == 'review_required'
+    assert report['summary']['unique_tone_intervals'] == 2
+    assert report['summary']['tone_occurrence_intervals'] == 4
+    assert report['summary']['review_required_occurrence_intervals'] == 4
+    assert report['summary']['affected_lesson_count'] == 2
+    assert report['summary']['clips_with_internal_silence'] == 0
+    assert report['audio'][0]['intervals'] == []
+    assert all(f['flags'] == ['sustained_tone'] and not f['boundary'] for f in report['flags'])
+    first, second = report['flags'][:2]
+    assert (first['video_start_seconds'], first['video_end_seconds']) == pytest.approx((7, 7.32))
+    assert first['duration_seconds'] == pytest.approx(0.32)
+    assert second['start_seconds'] == first['end_seconds']
+    assert report['listening'] == 'not_performed' and not report['release_ready']
+    output = tmp_path / 'tone-review'
+    write_report(report, output)
+    with (output / 'review.csv').open() as stream:
+        rows = list(csv.DictReader(stream))
+    assert sorted(float(row['peak_hz']) for row in rows) == [262.5, 262.5, 1000, 1000]
 
 
 @pytest.mark.skipif(not shutil.which('ffmpeg') or not shutil.which('ffprobe'), reason='ffmpeg/ffprobe unavailable')

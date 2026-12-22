@@ -117,9 +117,23 @@ does not establish a specific cure for generated vowel stutters. Source checks
 prevent the demonstrated wording and markup problems; actual sound quality
 still requires listening to regenerated passages with the selected voice.
 
-### Listening and audio pause review
+### Reusing recorded speech
 
-Before reusing a narrated batch, run the offline audio review tool against the
+Use the two configured Soleil profiles for MAI. An unconfigured variant such
+as Flash raises an error before the adapter can apply a legacy voice profile.
+The default remains MAI-Voice-2.1.
+
+The teaching adapter checks cached audio against `REJECTED_AUDIO`. It examines
+the assembled passage and any available component files. A match stops the
+render and identifies the lesson and digest prefix. Preserve the original
+recording. For an authorized retake, use a separate cache and listen to the
+revised clip in the scene. Only add a digest after confirming a defect in that
+exact recording. Re-encoded audio has a different digest and needs its own
+review.
+
+### Listening, pauses and sustained tones
+
+In the teaching environment with NumPy, run the offline audio review tool against the
 selected MP4s and their archived narration provenance:
 
 ```bash
@@ -131,13 +145,20 @@ python scripts/audit_narration_quality.py \
   --fail-on-review
 ```
 
-The tool binds actual video and utterance hashes before measuring low-signal
-intervals. It produces `report.json` and `review.csv` in a new output directory.
-Its default two-second threshold identifies passages for review, not automatic
-cuts. Explicit SSML breaks and audio-boundary silence are reported separately;
-the presence of a break does not prove it explains a detected interval. Reading
-and reflection holds outside the speech recording remain intentional scene
-timing. A clean automated result does not certify pronunciation or listening.
+The tool verifies video and utterance hashes, then screens each distinct final
+narration clip once. It writes `report.json` and `review.csv` in a new directory.
+Silence lasting at least two seconds by default triggers review, including at
+clip boundaries. An authored SSML break may explain a gap. Listen to confirm
+that they coincide. Reading and reflection holds outside the speech recording
+remain intentional scene timing.
+
+The independent `sustained_tone` flag identifies possible chimes or beeps.
+It requires four consecutive 80 ms windows with the same dominant frequency
+bin at or above 187.5 Hz, RMS above −47.5 dBFS and over 96.5% of spectral power
+in that bin and its two neighbors. Use `peak_hz` and the approximate video times
+to compare the original passage and final mix. The screen can miss short
+noises, inserted syllables and incorrect letters. A clean automated result
+does not certify pronunciation or listening. Neither screen edits audio.
 
 Keep the original recordings. Record listening decisions against the exact audio
 hashes, starting with the longest unexplained gaps and reported word errors.
@@ -188,9 +209,9 @@ title; body headings are green and left-aligned. The existing practice precedes
 a bulleted recap beginning « En résumé » in speech, then a centered faculty
 signature remains as the silent final card.
 
-The pilot now also covers lessons 04, 48 and 59, which opt in at the scene
+The pilot now also covers lessons 01, 04, 48 and 59, which opt in at the scene
 level. It supersedes the default title/objective and black-heading rules below
-for these four lessons. Keep ordinary mathematical ink black and introduce the
+for these five lessons. Keep ordinary mathematical ink black and introduce the
 purpose in the agenda or the first teaching scene. The PowerPoint comparison
 and official closing-mark confirmation remain pending.
 

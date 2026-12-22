@@ -1,6 +1,7 @@
 """Pronunciation requests, cache identity and PCM joins; no cloud synthesis."""
 from __future__ import annotations
 
+import hashlib
 from array import array
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,7 +15,12 @@ from manim_voiceover.tracker import VoiceoverTracker
 from pydub import AudioSegment
 
 from tools import tts
-from tools.teaching_voiceover import SAMPLE_RATE, TeachingAzureService, split_at_bookmarks
+from tools.teaching_voiceover import (
+    REJECTED_AUDIO,
+    SAMPLE_RATE,
+    TeachingAzureService,
+    split_at_bookmarks,
+)
 
 
 def make_service(cache, voice=tts.MAI_VOICE_2_1):
@@ -200,6 +206,41 @@ def test_unchanged_bookmarked_narration_can_reuse_the_previous_aggregate(tmp_pat
     remember(service, old)
     assert service.generate_from_text(text) == old
     assert offline_sdk == []
+
+
+@pytest.mark.parametrize('target', ['original_audio', 'final_audio', 'fragment'])
+def test_known_bad_cache_hit_stops_before_any_retry(tmp_path, offline_sdk, monkeypatch, target):
+    service = make_service(tmp_path)
+    text = tts.ssml("Une phrase.<bookmark mark='next'/> Une autre.")
+    data = legacy_aggregate_data(service, text)
+    cached = {'input_text': text, 'input_data': data,
+              'original_audio': 'joined.mp3', 'final_audio': 'final.mp3',
+              'clips': [{'audio': 'part.mp3'}, {'audio': None, 'authored_silence': True}]}
+    for name in ('joined.mp3', 'final.mp3', 'part.mp3'):
+        (tmp_path / name).write_bytes(b'clean')
+    take = tmp_path / ('part.mp3' if target == 'fragment' else cached[target])
+    take.write_bytes(b'unwanted tone')
+    digest = hashlib.sha256(take.read_bytes()).hexdigest()
+    monkeypatch.setitem(REJECTED_AUDIO, digest, 'fixture')
+    remember(service, cached)
+    with pytest.raises(RuntimeError, match='Rejected cached audio for fixture'):
+        service.generate_from_text(text)
+    assert take.read_bytes() == b'unwanted tone'
+    take.write_bytes(b'new recording')
+    assert service.generate_from_text(text) == cached
+    assert offline_sdk == []
+
+
+def test_single_phrase_cache_hit_is_also_checked(tmp_path, offline_sdk, monkeypatch):
+    service = make_service(tmp_path)
+    text = tts.ssml('Un point du plan.')
+    recording = service.generate_from_text(text)
+    remember(service, recording)
+    take = tmp_path / recording['original_audio']
+    monkeypatch.setitem(REJECTED_AUDIO, hashlib.sha256(take.read_bytes()).hexdigest(), 'fixture')
+    with pytest.raises(RuntimeError, match='Rejected cached audio'):
+        service.generate_from_text(text)
+    assert len(offline_sdk) == 1
 
 
 @pytest.mark.parametrize('voice', [tts.MAI_VOICE_2, tts.MAI_VOICE_2_1])
