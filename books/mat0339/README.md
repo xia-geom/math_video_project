@@ -15,7 +15,7 @@ Les trois PDF locaux sont produits par `make all` dans `dist/` (répertoire igno
 - [Cahier avec réponses](dist/MAT0339_cahier_reponses_2026-11-06.pdf).
 - [Examens révisés et compte rendu de relecture](exams/2026-10-10/README.md).
 - [Correspondance avec les capsules vidéo](curriculum/video-map.md).
-- [Répertoire étudiant des 73 vidéos, source LaTeX autonome](curriculum/catalogue-videos.tex).
+- [De la capsule au cahier, répertoire étudiant des 73 vidéos](curriculum/catalogue-videos.tex).
 
 Les [PDF du 5 septembre](releases/2026-09-05/), l'[audit du 6 septembre](audits/2026-09-06/RAPPORT_AUDIT.md) et la [banque d'examens initiale](exams/2026-09-06/README.md) restent conservés sans modification. Ils ne contiennent pas les corrections d'octobre.
 
@@ -97,6 +97,19 @@ le catalogue et les scènes réels. Un catalogue absent ou invalide fait échoue
 ce contrôle; aucune intégration requise n'est ignorée silencieusement. Ce contrôle
 ne fait pas partie de `make verify` ni de la compilation du livre.
 
+Le répertoire propose une piste de travail pour chacune des 73 capsules.
+Il renvoie à 69 questions de section et à deux problèmes de synthèse du cahier.
+La démonstration de l’aire du disque et la notation sigma ont chacune une activité autonome.
+Le repère vert indique la question à essayer. Les colonnes de droite indiquent
+séparément les lectures du manuel et du cahier. Un même sujet peut donner lieu
+à deux questions différentes ou à deux approches d’une même question.
+
+Le champ `practice` de chaque entrée de `catalogue_references` contient la piste
+et, le cas échéant, une section et une lettre, ou un chapitre et un numéro de
+synthèse. Le contrôle vérifie les questions dans les blocs LaTeX et résout les
+identifiants historiques vers les numéros imprimés. Une relecture du sens de
+la piste reste nécessaire si le contenu d’une question change.
+
 Le répertoire LaTeX propose des repères de révision après le cours, sans lien de lecture,
 chemin de fichier ni code QR. Il distingue les sections du manuel de celles du cahier.
 Ses associations détaillées sont dans `catalogue_references` de la même carte JSON;
@@ -104,7 +117,9 @@ aucun titre ni numéro vidéo n'y est recopié. Une section doit exister dans l'
 et conserver son étiquette dans les sources. Les renvois sont ciblés et ne promettent
 pas une couverture complète. La preuve de l'aire du cercle reste un complément du
 chapitre 14; la notation sigma reste un complément transversal sans section dédiée.
-Voir [la note de correspondance](docs/catalogue-videos-2026-10-15.md).
+Le [suivi pédagogique](docs/pratique-capsules.md) décrit les exemples retravaillés.
+La [note initiale de correspondance](docs/catalogue-videos-2026-10-15.md)
+documente le premier répertoire de 43 capsules.
 
 Pour exporter une copie de travail, depuis la racine du dépôt :
 

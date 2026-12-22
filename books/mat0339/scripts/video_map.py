@@ -32,16 +32,50 @@ def section_indexes(root: Path = ROOT) -> dict:
                 raise ValueError(f'Affichage de section incohérent : {row["id"]}')
             source = (root / row['path']).read_text()
             target = re.escape(row['heading_source']) + r'\s*' + re.escape(f"\\label{{{row['label']}}}")
-            if not re.search(target, source):
+            match = re.search(target, source)
+            if not match:
                 raise ValueError(f"Section ou titre absent des sources : {row['label']}")
+            if area == 'workbook':
+                # The workbook numbers each block independently (A, B, C and S1, S2, S3).
+                section_source = source[match.end():].split(r'\section', 1)[0]
+                row['questions'] = item_count(section_source, 'exerciseblock')
+                row['synthesis'] = item_count(source, 'synthesisbox')
     return indexes
+
+
+def item_count(source: str, environment: str) -> int:
+    block = re.search(r'\\begin\{' + environment + r'\}(.*?)\\end\{' + environment + r'\}',
+                      source, re.DOTALL)
+    return len(re.findall(r'^\s*\\item\b', block[1], re.MULTILINE)) if block else 0
+
+
+def practice_label(ref: dict, index: dict, lesson_id: str) -> str:
+    """Resolve the printed question from the active workbook, including the appendix."""
+    practice = ref.get('practice', {})
+    if not practice.get('hint', '').strip():
+        raise ValueError(f'Consigne de pratique absente : {lesson_id}')
+    section, chapter = practice.get('section'), practice.get('chapter')
+    item = practice.get('item', '')
+    if set(practice) == {'hint'}:
+        return 'En autonomie'
+    if set(practice) == {'section', 'item', 'hint'} and section in ref['workbook']['sections']:
+        row = index[section]
+        if re.fullmatch('[A-Z]', item) and ord(item) - ord('A') < row['questions']:
+            return f"{row.get('display', section)} {item}"
+    if set(practice) == {'chapter', 'item', 'hint'} and chapter in ref['workbook']['chapters']:
+        row = next((r for r in index.values() if r['chapter'] == chapter), None)
+        if row and re.fullmatch('S[1-9][0-9]*', item) and int(item[1:]) <= row['synthesis']:
+            return f'Ch. {chapter}, {item}'
+    raise ValueError(f'Question du cahier absente ou hors des renvois : {lesson_id}')
 
 
 def validate_references(mapping: dict, entries: list[dict], indexes: dict) -> None:
     refs = mapping['catalogue_references']
     if set(refs) != {entry['lesson_id'] for entry in entries}:
         raise ValueError('Les renvois doivent couvrir exactement les identités du catalogue.')
-    for lesson_id, reference in refs.items():
+    for entry in entries:
+        lesson_id = entry['lesson_id']
+        reference = refs[lesson_id]
         if not reference.get('note', '').strip():
             raise ValueError(f'Préciser la portée du renvoi : {lesson_id}')
         for area in ('manual', 'workbook'):
@@ -55,6 +89,14 @@ def validate_references(mapping: dict, entries: list[dict], indexes: dict) -> No
                 raise ValueError(f'Chapitre inconnu : {lesson_id}/{area}')
             if set(chapters) & {indexes[area][section]['chapter'] for section in sections}:
                 raise ValueError(f'Précision ambiguë chapitre/section : {lesson_id}/{area}')
+            for section in sections:
+                display = indexes[area][section].get('display', section)
+                if display != section and any(
+                    re.search(r'(?<![\w.])' + re.escape(section) + r'(?!\d)', text)
+                    for text in entry.get('book_references', ())
+                ):
+                    raise ValueError(f'Numéro historique dans le catalogue : {lesson_id}, utiliser {display}')
+        practice_label(reference, indexes['workbook'], lesson_id)
 
 
 def tex_escape(text: str) -> str:
@@ -93,8 +135,8 @@ def render_catalogue(mapping: dict, entries: list[dict], indexes: dict) -> str:
 \usepackage{microtype}
 \usepackage[table]{xcolor}
 \usepackage{array,longtable,booktabs}
-\definecolor{ink}{HTML}{163F59}
-\definecolor{soft}{HTML}{EFF4F7}
+\definecolor{ink}{HTML}{165339}
+\definecolor{soft}{HTML}{E9F3EC}
 \renewcommand{\familydefault}{\sfdefault}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
@@ -102,29 +144,34 @@ def render_catalogue(mapping: dict, entries: list[dict], indexes: dict) -> str:
 \renewcommand{\arraystretch}{1.18}
 \pagestyle{plain}
 \begin{document}
-{\color{ink}\Huge\bfseries Revoir une notion}\par
-{\Large Capsules vidéo et repères dans les livres}\par
+{\color{ink}\Huge\bfseries De la capsule au cahier}\par
 ''', f'\nManuel et cahier MAT0339 : édition du {edition}.\\par\n',
-        r'''Après le cours, repérez la notion à revoir, puis revenez aux sections du
-manuel et aux exercices du cahier. Le numéro à gauche identifie la vidéo.
-\textbf{Les renvois du manuel et du cahier se lisent séparément.}
+        r'''Choisissez une capsule. Retrouvez la question en vert dans le cahier et
+essayez de la résoudre avant de lire la piste proposée. Vérifiez ensuite votre
+raisonnement dans le manuel et votre résultat dans le cahier avec réponses.
 
-\S\ désigne une section; « Ch. » désigne un chapitre lorsque le rapprochement
-est seulement thématique. Chaque vidéo soutient une partie des sections citées :
-elle ne remplace ni leur étude complète ni la recherche des exercices.
-Ce répertoire n'atteste pas que toutes les vidéos sont disponibles ou validées.
+\textbf{2.1 A} désigne la question A de l’exercice 2.1. \textbf{S} indique un
+problème de synthèse. Les repères \textbf{A.1} à \textbf{A.8} renvoient à
+l’annexe sur le mouvement circulaire. Le chapitre 17 traite des nombres complexes.
+
+Les deux dernières colonnes indiquent séparément les sections (\S) ou le chapitre
+(Ch.) à consulter. Les activités « En autonomie » se font sans exercice dédié.
+Le répertoire indique des pistes de travail, sans garantir la disponibilité des vidéos.
 ''']
     for track, title in [('programme', 'Notions du cours'), ('errors', 'Erreurs fréquentes')]:
         track_rows = [row for row in rows if row['track'] == track]
         if not track_rows:
             continue
+        if track == 'errors':
+            result.append(r'\clearpage')
         result.extend([f'\n\\section*{{{title}}}\n', r'''
 \small
+\raggedright
 \begin{longtable}{@{}p{0.055\textwidth}p{0.525\textwidth}p{0.17\textwidth}p{0.17\textwidth}@{}}
-\rowcolor{soft}\textbf{No} & \textbf{Vidéo et point de révision} & \textbf{Manuel} & \textbf{Cahier} \\
+\rowcolor{soft}\textbf{No} & \textbf{Capsule et piste de travail} & \textbf{Manuel} & \textbf{Cahier} \\
 \midrule
 \endfirsthead
-\rowcolor{soft}\textbf{No} & \textbf{Vidéo et point de révision} & \textbf{Manuel} & \textbf{Cahier} \\
+\rowcolor{soft}\textbf{No} & \textbf{Capsule et piste de travail} & \textbf{Manuel} & \textbf{Cahier} \\
 \midrule
 \endhead
 \midrule
@@ -135,10 +182,13 @@ Ce répertoire n'atteste pas que toutes les vidéos sont disponibles ou validée
 '''])
         for entry in track_rows:
             ref = mapping['catalogue_references'][entry['lesson_id']]
-            title_tex, note_tex = tex_escape(entry['title']), tex_escape(ref['note'])
+            title_tex = tex_escape(entry['title'])
+            question = tex_escape(practice_label(ref, indexes['workbook'], entry['lesson_id']))
+            hint = tex_escape(ref['practice']['hint'])
             result.append(
                 f"{entry['order']:02d} & \\textbf{{{title_tex}}}\\newline "
-                f"{{\\footnotesize {note_tex}}} & {reference_text(ref['manual'], indexes['manual'])} & "
+                f"\\textcolor{{ink}}{{\\textbf{{{question}}}}}~--- {hint} & "
+                f"{reference_text(ref['manual'], indexes['manual'])} & "
                 f"{reference_text(ref['workbook'], indexes['workbook'])} \\\\\n\\addlinespace[7pt]\n")
         result.append('\\end{longtable}\n\\normalsize\n')
     result.append('\\end{document}\n')

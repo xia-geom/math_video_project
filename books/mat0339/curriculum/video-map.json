@@ -242,7 +242,12 @@
         ],
         "chapters": []
       },
-      "note": "Variables, coefficients et structure des polynômes."
+      "note": "Distinguer coefficient réel et exposant entier, calculer le degré total et vérifier une substitution.",
+      "practice": {
+        "section": "2.1",
+        "item": "A",
+        "hint": "Entourez le signe de chaque coefficient. Pour le degré, additionnez les exposants dans un même terme."
+      }
     },
     "inequations_et_nombres_negatifs": {
       "manual": {
@@ -257,7 +262,12 @@
         ],
         "chapters": []
       },
-      "note": "Comprendre pourquoi un facteur négatif inverse le sens de l’inégalité."
+      "note": "Comprendre pourquoi un facteur négatif inverse le sens de l’inégalité.",
+      "practice": {
+        "section": "2.4",
+        "item": "A",
+        "hint": "Regroupez les termes en x à gauche. Quel nombre devrez-vous utiliser pour diviser les deux membres ?"
+      }
     },
     "racine_carree_et_valeur_absolue": {
       "manual": {
@@ -273,7 +283,12 @@
         ],
         "chapters": []
       },
-      "note": "Distinguer une racine carrée, les solutions d’une équation et la valeur absolue."
+      "note": "Distinguer une racine carrée, les solutions d’une équation et la valeur absolue.",
+      "practice": {
+        "section": "1.4",
+        "item": "C",
+        "hint": "Testez la dernière égalité avec un nombre négatif. Quel signe doit avoir une racine carrée réelle ?"
+      }
     },
     "operations_nombres_reels": {
       "manual": {
@@ -290,7 +305,12 @@
         ],
         "chapters": []
       },
-      "note": "Priorités, signes, parenthèses et calcul sur les fractions."
+      "note": "Priorités, signes, parenthèses et calcul sur les fractions.",
+      "practice": {
+        "section": "1.2",
+        "item": "B",
+        "hint": "Encadrez la base de chaque puissance avant de calculer. Le signe moins est-il dans le cadre ?"
+      }
     },
     "domaine_et_image_d_une_fonction": {
       "manual": {
@@ -305,7 +325,12 @@
         ],
         "chapters": []
       },
-      "note": "Distinguer les entrées permises, le codomaine et les sorties atteintes."
+      "note": "Distinguer les entrées permises, le codomaine et les sorties atteintes.",
+      "practice": {
+        "section": "3.1",
+        "item": "B",
+        "hint": "Croisez la condition de la racine avec celle du dénominateur. Quelles entrées devez-vous retirer ?"
+      }
     },
     "modeles_affines_et_quadratiques": {
       "manual": {
@@ -324,7 +349,12 @@
         ],
         "chapters": []
       },
-      "note": "Reconnaître une variation affine ou quadratique."
+      "note": "Reconnaître une variation affine ou quadratique.",
+      "practice": {
+        "section": "4.5",
+        "item": "A",
+        "hint": "À pas constant, comparez les écarts successifs, puis les écarts entre ces écarts."
+      }
     },
     "lire_les_proprietes_d_un_graphe": {
       "manual": {
@@ -341,7 +371,12 @@
         ],
         "chapters": []
       },
-      "note": "Lire croissance, extrema et symétries sur un graphe."
+      "note": "Lire croissance, extrema et symétries sur un graphe.",
+      "practice": {
+        "section": "3.7",
+        "item": "B",
+        "hint": "Sur votre dessin de la partie A, comparez chaque sommet à ses voisins, puis à toute la courbe."
+      }
     },
     "fonction_definie_par_morceaux": {
       "manual": {
@@ -356,7 +391,12 @@
         ],
         "chapters": []
       },
-      "note": "Choisir une règle selon l’intervalle auquel appartient l’entrée."
+      "note": "Choisir une règle selon l’intervalle auquel appartient l’entrée.",
+      "practice": {
+        "section": "3.8",
+        "item": "A",
+        "hint": "Repérez le changement de signe sous la valeur absolue. Vérifiez que les deux règles se raccordent en 2."
+      }
     },
     "operations_sur_les_fonctions": {
       "manual": {
@@ -371,7 +411,12 @@
         ],
         "chapters": []
       },
-      "note": "Accent sur l’addition et la soustraction graphiques; la section étudie aussi d’autres opérations."
+      "note": "Accent sur l’addition et la soustraction graphiques; la section étudie aussi d’autres opérations.",
+      "practice": {
+        "section": "3.4",
+        "item": "A",
+        "hint": "Pour additionner deux hauteurs à la même abscisse, il faut que chacune existe. Où est-ce possible ?"
+      }
     },
     "composition_de_fonctions": {
       "manual": {
@@ -386,7 +431,12 @@
         ],
         "chapters": []
       },
-      "note": "Faire passer une sortie dans une seconde fonction et vérifier son domaine."
+      "note": "Faire passer une sortie dans une seconde fonction et vérifier son domaine.",
+      "practice": {
+        "section": "3.4",
+        "item": "B",
+        "hint": "Suivez la même entrée dans les deux ordres. Quelle sortie devient la seconde entrée ?"
+      }
     },
     "fonction_reciproque": {
       "manual": {
@@ -401,7 +451,12 @@
         ],
         "chapters": []
       },
-      "note": "Retrouver l’entrée et comprendre la réflexion du graphe."
+      "note": "Retrouver l’entrée et comprendre la réflexion du graphe.",
+      "practice": {
+        "section": "3.5",
+        "item": "B",
+        "hint": "Cherchez deux entrées opposées donnant le même carré. Quel demi-axe garder pour inverser la fonction ?"
+      }
     },
     "racines_et_hauteur_zero": {
       "manual": {
@@ -416,7 +471,12 @@
         ],
         "chapters": []
       },
-      "note": "Relier une racine à une intersection avec l’axe horizontal; la section traite les quadratiques."
+      "note": "Relier une racine à une intersection avec l’axe horizontal; la section traite les quadratiques.",
+      "practice": {
+        "section": "4.3",
+        "item": "B",
+        "hint": "Déterminez le signe du discriminant et dessinez la position possible de la parabole par rapport à l’axe."
+      }
     },
     "multiplicite_des_racines": {
       "manual": {
@@ -432,7 +492,12 @@
         ],
         "chapters": []
       },
-      "note": "Expliquer pourquoi la courbe traverse ou touche l’axe."
+      "note": "Expliquer pourquoi la courbe traverse ou touche l’axe.",
+      "practice": {
+        "section": "5.3",
+        "item": "A",
+        "hint": "Testez une valeur de chaque côté de 1. Quelles puissances changent de signe ?"
+      }
     },
     "completer_le_carre": {
       "manual": {
@@ -449,7 +514,12 @@
         ],
         "chapters": []
       },
-      "note": "Passer à la forme canonique et comprendre la formule quadratique."
+      "note": "Passer à la forme canonique et comprendre la formule quadratique.",
+      "practice": {
+        "section": "4.2",
+        "item": "A",
+        "hint": "Mettez le facteur 2 en évidence avant de compléter le carré. Développez pour vérifier la constante."
+      }
     },
     "fonctions_rationnelles": {
       "manual": {
@@ -468,7 +538,12 @@
         ],
         "chapters": []
       },
-      "note": "Conserver le domaine et distinguer un trou des asymptotes."
+      "note": "Conserver le domaine et distinguer un trou des asymptotes.",
+      "practice": {
+        "section": "5.1",
+        "item": "B",
+        "hint": "Avant de simplifier, notez les deux zéros du dénominateur. Lequel correspond à un trou ?"
+      }
     },
     "exponentielles_et_logarithmes": {
       "manual": {
@@ -487,7 +562,12 @@
         ],
         "chapters": []
       },
-      "note": "Relier exponentielle, logarithme et propriétés de calcul."
+      "note": "Relier exponentielle, logarithme et propriétés de calcul.",
+      "practice": {
+        "section": "6.2",
+        "item": "B",
+        "hint": "Cherchez l’exposant qui donne 17 en base 5. Entre quels entiers se trouve-t-il ?"
+      }
     },
     "principe_fondamental_du_denombrement": {
       "manual": {
@@ -502,7 +582,12 @@
         ],
         "chapters": []
       },
-      "note": "Distinguer les étapes successives des cas disjoints."
+      "note": "Distinguer les étapes successives des cas disjoints.",
+      "practice": {
+        "section": "7.1",
+        "item": "C",
+        "hint": "À partir de chaque branche du premier choix, dessinez toutes les possibilités du second."
+      }
     },
     "permutation_arrangement_combinaison": {
       "manual": {
@@ -521,7 +606,12 @@
         ],
         "chapters": []
       },
-      "note": "Choisir une méthode de comptage selon les rôles et l’ordre."
+      "note": "Choisir une méthode de comptage selon les rôles et l’ordre.",
+      "practice": {
+        "section": "7.4",
+        "item": "A",
+        "hint": "Faites d’abord une liste ordonnée de cinq noms. Combien de listes représentent le même groupe ?"
+      }
     },
     "repetitions_en_denombrement": {
       "manual": {
@@ -540,7 +630,12 @@
         ],
         "chapters": []
       },
-      "note": "Distinguer les choix réutilisables des objets identiques à réordonner."
+      "note": "Distinguer les choix réutilisables des objets identiques à réordonner.",
+      "practice": {
+        "section": "7.2",
+        "item": "C",
+        "hint": "Marquez les lettres identiques avec des indices, puis comptez les ordres qui se confondent sans ces indices."
+      }
     },
     "modeles_probabilistes": {
       "manual": {
@@ -557,7 +652,12 @@
         ],
         "chapters": []
       },
-      "note": "Construire un univers et vérifier quand les issues sont équiprobables."
+      "note": "Construire un univers et vérifier quand les issues sont équiprobables.",
+      "practice": {
+        "section": "8.1",
+        "item": "A",
+        "hint": "Distinguez les deux dés par leur couleur. Deux couples différents peuvent-ils donner la même somme ?"
+      }
     },
     "vecteurs_deplacement_et_composantes": {
       "manual": {
@@ -574,7 +674,12 @@
         ],
         "chapters": []
       },
-      "note": "Relier un déplacement, ses composantes et sa longueur."
+      "note": "Relier un déplacement, ses composantes et sa longueur.",
+      "practice": {
+        "section": "9.1",
+        "item": "A",
+        "hint": "Soustrayez les coordonnées du départ de celles de l’arrivée. Que devient le vecteur au retour ?"
+      }
     },
     "operations_sur_les_vecteurs": {
       "manual": {
@@ -589,7 +694,12 @@
         ],
         "chapters": []
       },
-      "note": "Additionner, soustraire et multiplier un vecteur par un scalaire."
+      "note": "Additionner, soustraire et multiplier un vecteur par un scalaire.",
+      "practice": {
+        "section": "9.2",
+        "item": "A",
+        "hint": "Pour calculer une différence, ajoutez le vecteur opposé. Vérifiez séparément le signe de chaque composante."
+      }
     },
     "vecteurs_dans_r2_et_r3": {
       "manual": {
@@ -606,24 +716,37 @@
         ],
         "chapters": []
       },
-      "note": "Calculer un déplacement, une distance et un milieu."
+      "note": "Calculer un déplacement, une distance et un milieu.",
+      "practice": {
+        "section": "9.8",
+        "item": "B",
+        "hint": "Partez du point initial et ajoutez la moitié du déplacement. Comparez avec la moyenne des coordonnées."
+      }
     },
     "equations_droite_plan": {
       "manual": {
         "sections": [
+          "9.4",
           "10.1",
-          "10.4"
+          "10.4",
+          "10.5"
         ],
         "chapters": []
       },
       "workbook": {
         "sections": [
           "10.1",
-          "10.4"
+          "10.4",
+          "10.5"
         ],
         "chapters": []
       },
-      "note": "Passer d’une description géométrique à un test d’appartenance."
+      "note": "Tester l’appartenance et caractériser l’intersection d’une droite et d’un plan.",
+      "practice": {
+        "section": "10.5",
+        "item": "A",
+        "hint": "Remplacez les trois coordonnées par leurs expressions en fonction du même paramètre. Vérifiez le point obtenu."
+      }
     },
     "lire_et_appliquer_une_matrice": {
       "manual": {
@@ -640,24 +763,36 @@
         ],
         "chapters": []
       },
-      "note": "Lire les dimensions et appliquer une matrice à un vecteur."
+      "note": "Lire les dimensions et appliquer une matrice à un vecteur.",
+      "practice": {
+        "section": "11.5",
+        "item": "A",
+        "hint": "Appliquez la matrice à chacun des deux vecteurs de base. Où retrouvez-vous les résultats dans la matrice ?"
+      }
     },
     "operations_sur_les_matrices": {
       "manual": {
         "sections": [
           "11.2",
-          "11.3"
+          "11.3",
+          "11.4"
         ],
         "chapters": []
       },
       "workbook": {
         "sections": [
           "11.2",
-          "11.3"
+          "11.3",
+          "11.4"
         ],
         "chapters": []
       },
-      "note": "Contrôler les dimensions et l’ordre d’un produit."
+      "note": "Contrôler les dimensions et l’ordre d’un produit.",
+      "practice": {
+        "section": "11.3",
+        "item": "A",
+        "hint": "Comparez les deux produits en calculant d’abord leur première colonne. L’ordre change-t-il le résultat ?"
+      }
     },
     "determinant_et_matrice_inverse": {
       "manual": {
@@ -674,7 +809,12 @@
         ],
         "chapters": []
       },
-      "note": "Relier déterminant, aire, orientation et possibilité d’inverser."
+      "note": "Relier déterminant, aire, orientation et possibilité d’inverser.",
+      "practice": {
+        "section": "12.5",
+        "item": "A",
+        "hint": "Calculez le déterminant avant de diviser. Quel produit permet de vérifier votre inverse ?"
+      }
     },
     "elimination_variables": {
       "manual": {
@@ -691,7 +831,12 @@
         ],
         "chapters": []
       },
-      "note": "Éliminer une inconnue tout en conservant un système équivalent."
+      "note": "Éliminer une inconnue tout en conservant un système équivalent.",
+      "practice": {
+        "section": "12.8",
+        "item": "C",
+        "hint": "Éliminez une inconnue, puis recommencez avec l’autre. Le même couple doit vérifier les deux équations."
+      }
     },
     "regle_cramer": {
       "manual": {
@@ -706,7 +851,12 @@
         ],
         "chapters": []
       },
-      "note": "Utiliser les déterminants lorsque celui du système est non nul."
+      "note": "Utiliser les déterminants lorsque celui du système est non nul.",
+      "practice": {
+        "section": "12.6",
+        "item": "A",
+        "hint": "Pour calculer y, remplacez uniquement sa colonne par les seconds membres. Vérifiez les deux équations."
+      }
     },
     "programmation_lineaire": {
       "manual": {
@@ -725,7 +875,12 @@
         ],
         "chapters": []
       },
-      "note": "Distinguer les points admissibles de ceux qui optimisent l’objectif."
+      "note": "Distinguer les points admissibles de ceux qui optimisent l’objectif.",
+      "practice": {
+        "section": "13.3",
+        "item": "C",
+        "hint": "Choisissez une droite de niveau parallèle à une arête. Vérifiez que tous les autres sommets donnent au plus la même valeur."
+      }
     },
     "du_cercle_unite_a_la_fonction_sinus": {
       "manual": {
@@ -742,7 +897,12 @@
         ],
         "chapters": []
       },
-      "note": "Construire le sinus à partir de la hauteur d’un point sur le cercle."
+      "note": "Construire le sinus à partir de la hauteur d’un point sur le cercle.",
+      "practice": {
+        "section": "16.5",
+        "item": "B",
+        "hint": "Passez du cercle à la courbe en conservant la hauteur. Quelle grandeur placez-vous maintenant en abscisse ?"
+      }
     },
     "trigonometrie_triangle": {
       "manual": {
@@ -757,12 +917,18 @@
         ],
         "chapters": []
       },
-      "note": "Choisir un rapport trigonométrique selon l’angle et les côtés."
+      "note": "Choisir un rapport trigonométrique selon l’angle et les côtés.",
+      "practice": {
+        "section": "15.1",
+        "item": "B",
+        "hint": "Tracez le triangle et indiquez la distance horizontale. Quels côtés relie la tangente de l’angle d’élévation ?"
+      }
     },
     "lois_sinus_cosinus": {
       "manual": {
         "sections": [
           "15.2",
+          "15.3",
           "15.4"
         ],
         "chapters": []
@@ -770,11 +936,17 @@
       "workbook": {
         "sections": [
           "15.2",
+          "15.3",
           "15.4"
         ],
         "chapters": []
       },
-      "note": "Associer chaque côté à son angle et choisir une loi adaptée."
+      "note": "Associer chaque côté à son angle et choisir une loi adaptée.",
+      "practice": {
+        "section": "15.2",
+        "item": "A",
+        "hint": "Situez l’angle de 60 degrés entre les deux côtés connus. Quelle loi permet de calculer le troisième côté ?"
+      }
     },
     "fonctions_trigonometriques_inverses": {
       "manual": {
@@ -791,7 +963,12 @@
         ],
         "chapters": []
       },
-      "note": "Distinguer la valeur principale de l’ensemble des solutions."
+      "note": "Distinguer la valeur principale de l’ensemble des solutions.",
+      "practice": {
+        "section": "16.3",
+        "item": "B",
+        "hint": "Placez l’angle sur le cercle. Quel angle de l’intervalle principal a la même ordonnée ?"
+      }
     },
     "aire_du_cercle": {
       "manual": {
@@ -806,7 +983,10 @@
           14
         ]
       },
-      "note": "Complément géométrique au chapitre 14; la preuve de l’aire du disque dépasse les exercices indiqués."
+      "note": "Complément géométrique au chapitre 14; la preuve de l’aire du disque dépasse les exercices indiqués.",
+      "practice": {
+        "hint": "Découpez mentalement un disque en secteurs alternés. Quelle longueur du rectangle limite correspond à un demi-périmètre ?"
+      }
     },
     "pythagore_par_les_aires": {
       "manual": {
@@ -821,7 +1001,12 @@
         ],
         "chapters": []
       },
-      "note": "Preuve par les aires en complément des applications aux triangles rectangles."
+      "note": "Preuve par les aires en complément des applications aux triangles rectangles.",
+      "practice": {
+        "section": "15.1",
+        "item": "A",
+        "hint": "Retrouvez le côté manquant en comparant les aires des carrés. Vérifiez que le plus grand côté reste l’hypoténuse."
+      }
     },
     "notation_sigma": {
       "manual": {
@@ -832,7 +1017,10 @@
         "sections": [],
         "chapters": []
       },
-      "note": "Complément transversal sur la lecture et le développement d’une somme; aucune section dédiée dans ces documents."
+      "note": "Complément transversal sur la lecture et le développement d’une somme; aucune section dédiée dans ces documents.",
+      "practice": {
+        "hint": "Écrivez la somme des carrés de 2 à 5 avec le symbole sigma, puis développez-la. Combien de termes obtenez-vous ?"
+      }
     },
     "implication_et_equivalence": {
       "manual": {
@@ -847,7 +1035,12 @@
         ],
         "chapters": []
       },
-      "note": "Vérifier séparément une implication et sa réciproque."
+      "note": "Vérifier séparément une implication et sa réciproque.",
+      "practice": {
+        "section": "2.7",
+        "item": "A",
+        "hint": "Testez les deux implications séparément. Une solution négative fournit-elle un contre-exemple ?"
+      }
     },
     "racine_d_un_produit": {
       "manual": {
@@ -862,7 +1055,12 @@
         ],
         "chapters": []
       },
-      "note": "Contrôler les hypothèses dans les réels; la parenthèse sur les complexes dépasse cette section."
+      "note": "Contrôler les hypothèses dans les réels; la parenthèse sur les complexes dépasse cette section.",
+      "practice": {
+        "section": "1.6",
+        "item": "B",
+        "hint": "Comparez la racine d’un produit et celle d’une somme. Vérifiez d’abord que les racines existent dans les réels."
+      }
     },
     "egalite_de_fonctions": {
       "manual": {
@@ -877,7 +1075,12 @@
         ],
         "chapters": []
       },
-      "note": "Comparer domaine, codomaine et valeurs; l’exercice du cahier cible le domaine après simplification."
+      "note": "Comparer domaine, codomaine et valeurs; l’exercice du cahier cible le domaine après simplification.",
+      "practice": {
+        "section": "2.2",
+        "item": "C",
+        "hint": "Testez les deux expressions en 1 avant toute simplification. Ont-elles le même domaine ?"
+      }
     },
     "solutions_parasites": {
       "manual": {
@@ -894,7 +1097,12 @@
         ],
         "chapters": []
       },
-      "note": "Vérifier les candidats après une mise au carré."
+      "note": "Vérifier les candidats après une mise au carré.",
+      "practice": {
+        "section": "2.6",
+        "item": "B",
+        "hint": "Reportez chaque candidat dans l’équation initiale. Quel signe doit avoir le membre sans racine ?"
+      }
     },
     "ordre_de_composition": {
       "manual": {
@@ -909,7 +1117,12 @@
         ],
         "chapters": []
       },
-      "note": "Comparer les deux ordres de composition sur une même entrée."
+      "note": "Comparer les deux ordres de composition sur une même entrée.",
+      "practice": {
+        "section": "3.4",
+        "item": "B",
+        "hint": "Calculez les deux compositions en zéro. Un seul désaccord suffit-il pour distinguer les fonctions ?"
+      }
     },
     "annulation_dans_les_fractions": {
       "manual": {
@@ -924,7 +1137,12 @@
         ],
         "chapters": []
       },
-      "note": "Simplifier des facteurs, jamais des termes, et garder les restrictions initiales."
+      "note": "Simplifier des facteurs, jamais des termes, et garder les restrictions initiales.",
+      "practice": {
+        "section": "2.2",
+        "item": "B",
+        "hint": "Factorisez les deux polynômes. Barrez seulement les facteurs communs et conservez les valeurs interdites."
+      }
     },
     "division_par_inconnue": {
       "manual": {
@@ -941,7 +1159,12 @@
         ],
         "chapters": []
       },
-      "note": "Conserver le cas où le diviseur est nul; adaptation de la question 2.6A."
+      "note": "Conserver le cas où le diviseur est nul; adaptation de la question 2.6A.",
+      "practice": {
+        "section": "2.6",
+        "item": "A",
+        "hint": "Étudiez le cas où le multiplicateur est nul. Peut-on toujours revenir à l’équation de départ ?"
+      }
     },
     "inequation_denominateur_signe": {
       "manual": {
@@ -957,7 +1180,12 @@
         ],
         "chapters": []
       },
-      "note": "Contrôler domaine et signes; exercice 2.4C et prolongement par la synthèse S3 du chapitre 2."
+      "note": "Contrôler domaine et signes; exercice 2.4C et prolongement par la synthèse S3 du chapitre 2.",
+      "practice": {
+        "section": "2.4",
+        "item": "C",
+        "hint": "Placez le zéro du numérateur et la valeur interdite sur une droite. Testez le signe sur chaque intervalle."
+      }
     },
     "pourcentages_successifs": {
       "manual": {
@@ -972,7 +1200,12 @@
           1
         ]
       },
-      "note": "Suivre le changement de base des pourcentages; synthèse S2 du chapitre 1."
+      "note": "Suivre le changement de base des pourcentages; synthèse S2 du chapitre 1.",
+      "practice": {
+        "chapter": 1,
+        "item": "S2",
+        "hint": "Sur la facture de 84 dollars, quel montant sert de base à la réduction de 15 % ?"
+      }
     },
     "logarithme_somme": {
       "manual": {
@@ -988,7 +1221,12 @@
         ],
         "chapters": []
       },
-      "note": "Réfuter une fausse identité, puis justifier la loi du produit pour des arguments positifs."
+      "note": "Réfuter une fausse identité, puis justifier la loi du produit pour des arguments positifs.",
+      "practice": {
+        "section": "6.3",
+        "item": "C",
+        "hint": "Essayez deux arguments égaux à 1. Comparez le logarithme de leur somme à la somme de leurs logarithmes."
+      }
     },
     "probabilites_conditionnelles_inversees": {
       "manual": {
@@ -1004,7 +1242,12 @@
         ],
         "chapters": []
       },
-      "note": "Identifier le groupe au dénominateur; effectifs fictifs du manuel 8.8 et exercice 8.3B."
+      "note": "Identifier le groupe au dénominateur; effectifs fictifs du manuel 8.8 et exercice 8.3B.",
+      "practice": {
+        "section": "8.3",
+        "item": "B",
+        "hint": "Dans le tableau des effectifs, entourez le groupe déjà connu. Que devient le dénominateur si vous inversez la condition ?"
+      }
     },
     "independance_incompatibilite": {
       "manual": {
@@ -1020,7 +1263,12 @@
         ],
         "chapters": []
       },
-      "note": "Distinguer intersection vide et indépendance; préciser le cas des probabilités nulles."
+      "note": "Distinguer intersection vide et indépendance; préciser le cas des probabilités nulles.",
+      "practice": {
+        "section": "8.4",
+        "item": "B",
+        "hint": "Comparez la probabilité de l’intersection au produit des probabilités. Pourquoi les suppose-t-on positives ?"
+      }
     },
     "trajet_deplacement_norme": {
       "manual": {
@@ -1036,13 +1284,19 @@
         ],
         "chapters": []
       },
-      "note": "Comparer longueur du trajet et norme du déplacement total; exercice 9.2C."
+      "note": "Comparer longueur du trajet et norme du déplacement total; exercice 9.2C.",
+      "practice": {
+        "section": "9.2",
+        "item": "C",
+        "hint": "Additionnez les trois déplacements avant de prendre la norme. Comparez avec la somme des trois longueurs."
+      }
     },
     "carre_matrice": {
       "manual": {
         "sections": [
           "11.3",
-          "11.4"
+          "11.4",
+          "11.8"
         ],
         "chapters": []
       },
@@ -1052,7 +1306,12 @@
         ],
         "chapters": []
       },
-      "note": "Répéter une transformation par le produit matriciel; exercices 11.4B–C."
+      "note": "Répéter une transformation par le produit matriciel; exercices 11.4B–C.",
+      "practice": {
+        "section": "11.4",
+        "item": "B",
+        "hint": "Appliquez la transformation deux fois au même vecteur. Comparez avec le carré calculé ligne par colonne."
+      }
     },
     "arrondi_optimum_entier": {
       "manual": {
@@ -1068,7 +1327,12 @@
           13
         ]
       },
-      "note": "Vérifier faisabilité et optimalité entière; exemple original pour la synthèse S3 du chapitre 13."
+      "note": "Vérifier faisabilité et optimalité entière; exemple original pour la synthèse S3 du chapitre 13.",
+      "practice": {
+        "chapter": 13,
+        "item": "S3",
+        "hint": "Après un arrondi, testez toutes les contraintes. Comment exclure une meilleure solution entière ?"
+      }
     },
     "amplitude_maximum": {
       "manual": {
@@ -1085,7 +1349,12 @@
         ],
         "chapters": []
       },
-      "note": "Lire amplitude, médiane et extrêmes malgré un coefficient négatif; exercice 16.6B."
+      "note": "Lire amplitude, médiane et extrêmes malgré un coefficient négatif; exercice 16.6B.",
+      "practice": {
+        "section": "16.6",
+        "item": "B",
+        "hint": "Remplacez le cosinus par ses deux valeurs extrêmes. Laquelle donne le maximum avec un coefficient négatif ?"
+      }
     },
     "dephasage_factorisation": {
       "manual": {
@@ -1101,7 +1370,12 @@
         ],
         "chapters": []
       },
-      "note": "Factoriser l’argument avant de lire le déphasage; adaptation de l’exercice 16.2A."
+      "note": "Factoriser l’argument avant de lire le déphasage; adaptation de l’exercice 16.2A.",
+      "practice": {
+        "section": "16.2",
+        "item": "A",
+        "hint": "Développez l’argument du sinus, puis remettez 2 en facteur. Quel nombre représente le déplacement horizontal ?"
+      }
     },
     "frequence_vitesse_angulaire": {
       "manual": {
@@ -1117,7 +1391,12 @@
         ],
         "chapters": []
       },
-      "note": "Convertir les unités et préciser le sens de rotation; exercices A.1A–B."
+      "note": "Convertir les unités et préciser le sens de rotation; exercices A.1A–B.",
+      "practice": {
+        "section": "17.1",
+        "item": "A",
+        "hint": "Convertissez les tours en radians et les minutes en secondes. Contrôlez le signe avec le sens de rotation."
+      }
     },
     "temps_doublement_existence": {
       "manual": {
@@ -1134,7 +1413,12 @@
         ],
         "chapters": []
       },
-      "note": "Vérifier si un doublement futur existe; modèles de croissance et de décroissance, complétés par des cas limites."
+      "note": "Vérifier si un doublement futur existe; modèles de croissance et de décroissance, complétés par des cas limites.",
+      "practice": {
+        "section": "6.6",
+        "item": "C",
+        "hint": "Un facteur de 0,85 fait-il croître la quantité ? Décidez si un doublement futur est possible sans résoudre d’équation."
+      }
     },
     "periode_longueur_onde": {
       "manual": {
@@ -1149,7 +1433,12 @@
         ],
         "chapters": []
       },
-      "note": "Distinguer période temporelle, longueur d’onde et propagation; exercices A.5A–C."
+      "note": "Distinguer période temporelle, longueur d’onde et propagation; exercices A.5A–C.",
+      "practice": {
+        "section": "17.5",
+        "item": "A",
+        "hint": "Fixez d’abord la position, puis le temps. Quelle répétition se mesure en secondes et laquelle en mètres ?"
+      }
     },
     "solutions_trigonometriques_completes": {
       "manual": {
@@ -1167,7 +1456,12 @@
         ],
         "chapters": []
       },
-      "note": "Passer d’une valeur principale à toutes les solutions de l’équation sur l’intervalle demandé."
+      "note": "Passer d’une valeur principale à toutes les solutions de l’équation sur l’intervalle demandé.",
+      "practice": {
+        "section": "16.4",
+        "item": "A",
+        "hint": "Placez les points du cercle qui ont la hauteur demandée. Ajoutez ensuite les tours complets."
+      }
     },
     "cas_ambigu_sinus": {
       "manual": {
@@ -1183,7 +1477,12 @@
         ],
         "chapters": []
       },
-      "note": "Examiner les deux angles candidats de la loi des sinus et vérifier la possibilité d’un triangle non dégénéré."
+      "note": "Examiner les deux angles candidats de la loi des sinus et vérifier la possibilité d’un triangle non dégénéré.",
+      "practice": {
+        "section": "15.5",
+        "item": "B",
+        "hint": "Testez aussi l’angle supplémentaire. Dans chaque cas, reste-t-il un angle strictement positif ?"
+      }
     },
     "determinant_nul_compatibilite": {
       "manual": {
@@ -1201,7 +1500,12 @@
         ],
         "chapters": []
       },
-      "note": "Distinguer absence d’inverse et incompatibilité ; exemple 12.4A et synthèse S1 du chapitre 12."
+      "note": "Distinguer absence d’inverse et incompatibilité ; exemple 12.4A et synthèse S1 du chapitre 12.",
+      "practice": {
+        "section": "12.7",
+        "item": "A",
+        "hint": "Pour des lignes proportionnelles à gauche, comparez aussi les seconds membres avant de conclure."
+      }
     },
     "comite_ou_podium": {
       "manual": {
@@ -1217,7 +1521,12 @@
         ],
         "chapters": []
       },
-      "note": "Décider si l’ordre distingue deux résultats et corriger le comptage multiple d’un même groupe."
+      "note": "Décider si l’ordre distingue deux résultats et corriger le comptage multiple d’un même groupe.",
+      "practice": {
+        "section": "7.8",
+        "item": "A",
+        "hint": "Combien de podiums différents donnent le même groupe de trois personnes ?"
+      }
     },
     "issues_equiprobables": {
       "manual": {
@@ -1234,7 +1543,12 @@
         ],
         "chapters": []
       },
-      "note": "Justifier le poids des issues élémentaires avant d’appliquer un rapport de nombres de cas."
+      "note": "Justifier le poids des issues élémentaires avant d’appliquer un rapport de nombres de cas.",
+      "practice": {
+        "section": "8.2",
+        "item": "B",
+        "hint": "Sur la grille des couples de dés, comparez le nombre de cases associées aux sommes 10, 11 et 12."
+      }
     },
     "tirages_sans_remise": {
       "manual": {
@@ -1250,7 +1564,12 @@
         ],
         "chapters": []
       },
-      "note": "Mettre à jour la composition du sac, multiplier le long des chemins et additionner les cas disjoints."
+      "note": "Mettre à jour la composition du sac, multiplier le long des chemins et additionner les cas disjoints.",
+      "practice": {
+        "section": "8.3",
+        "item": "C",
+        "hint": "Écrivez la règle du produit, puis appliquez-la à deux tirages sans remise. Quel effectif change au second tirage ?"
+      }
     },
     "vecteur_normal_directeur": {
       "manual": {
@@ -1266,7 +1585,12 @@
         ],
         "chapters": []
       },
-      "note": "Lire les coefficients cartésiens et vérifier une direction par le produit scalaire et l’appartenance des points."
+      "note": "Lire les coefficients cartésiens et vérifier une direction par le produit scalaire et l’appartenance des points.",
+      "practice": {
+        "section": "10.2",
+        "item": "A",
+        "hint": "Vérifiez que le produit scalaire de votre direction avec le vecteur normal est nul."
+      }
     },
     "degres_radians_formules": {
       "manual": {
@@ -1284,7 +1608,12 @@
         ],
         "chapters": []
       },
-      "note": "Identifier l’unité exigée par une formule ou un mode de calcul, convertir et vérifier la fraction du cercle."
+      "note": "Identifier l’unité exigée par une formule ou un mode de calcul, convertir et vérifier la fraction du cercle.",
+      "practice": {
+        "section": "14.7",
+        "item": "C",
+        "hint": "Vérifiez le mode de la calculatrice. À quelle fraction d’un tour correspond l’angle donné en radians ?"
+      }
     },
     "domaine_condensation_logarithmes": {
       "manual": {
@@ -1300,7 +1629,12 @@
         ],
         "chapters": []
       },
-      "note": "Conserver les conditions de positivité de chaque argument avant de condenser et filtrer les solutions candidates."
+      "note": "Conserver les conditions de positivité de chaque argument avant de condenser et filtrer les solutions candidates.",
+      "practice": {
+        "section": "6.4",
+        "item": "B",
+        "hint": "Imposez séparément la positivité des deux arguments. Écartez tout candidat qui enfreint une condition."
+      }
     },
     "reciproque_inverse_numerique": {
       "manual": {
@@ -1315,7 +1649,12 @@
         ],
         "chapters": []
       },
-      "note": "Distinguer l’opération qui retrouve une entrée de l’inverse numérique d’une sortie, avec leurs domaines respectifs."
+      "note": "Distinguer l’opération qui retrouve une entrée de l’inverse numérique d’une sortie, avec leurs domaines respectifs.",
+      "practice": {
+        "section": "3.5",
+        "item": "A",
+        "hint": "Pour retrouver une entrée, défaites les opérations dans l’ordre inverse. Vérifiez les deux compositions."
+      }
     },
     "projection_signee_longueur": {
       "manual": {
@@ -1331,7 +1670,12 @@
         ],
         "chapters": []
       },
-      "note": "Distinguer composante signée, projection vectorielle et longueur, puis contrôler le résidu perpendiculaire."
+      "note": "Distinguer composante signée, projection vectorielle et longueur, puis contrôler le résidu perpendiculaire.",
+      "practice": {
+        "section": "9.7",
+        "item": "B",
+        "hint": "Soustrayez la projection du vecteur initial. Le résidu est-il perpendiculaire à la direction choisie ?"
+      }
     },
     "au_moins_un_complement": {
       "manual": {
@@ -1347,7 +1691,12 @@
         ],
         "chapters": []
       },
-      "note": "Détecter le comptage multiple d’une position marquée et compter des chaînes par complément ou par cas disjoints."
+      "note": "Détecter le comptage multiple d’une position marquée et compter des chaînes par complément ou par cas disjoints.",
+      "practice": {
+        "section": "7.6",
+        "item": "A",
+        "hint": "Comptez les chaînes qui ne contiennent aucun 1. Pourquoi marquer une position peut-il compter une chaîne plusieurs fois ?"
+      }
     },
     "esperance_gain_net": {
       "manual": {
@@ -1363,7 +1712,12 @@
         ],
         "chapters": []
       },
-      "note": "Inclure tous les coûts dans la variable aléatoire et distinguer une moyenne théorique d’un résultat garanti."
+      "note": "Inclure tous les coûts dans la variable aléatoire et distinguer une moyenne théorique d’un résultat garanti.",
+      "practice": {
+        "section": "8.6",
+        "item": "B",
+        "hint": "Déduisez le prix du jeu dans les deux issues avant de pondérer les gains nets."
+      }
     },
     "region_non_bornee_optimum": {
       "manual": {
@@ -1379,7 +1733,12 @@
         ],
         "chapters": []
       },
-      "note": "Séparer la géométrie de la région admissible de la direction de l’objectif et prouver l’atteinte ou l’absence d’un optimum."
+      "note": "Séparer la géométrie de la région admissible de la direction de l’objectif et prouver l’atteinte ou l’absence d’un optimum.",
+      "practice": {
+        "section": "13.4",
+        "item": "B",
+        "hint": "Donnez une suite de points admissibles dont la somme des coordonnées augmente sans limite."
+      }
     },
     "extrema_demi_periode": {
       "manual": {
@@ -1395,7 +1754,12 @@
         ],
         "chapters": []
       },
-      "note": "Reconstituer une sinusoïde à partir d’extrema consécutifs et distinguer demi-période, période et informations insuffisantes."
+      "note": "Reconstituer une sinusoïde à partir d’extrema consécutifs et distinguer demi-période, période et informations insuffisantes.",
+      "practice": {
+        "section": "17.7",
+        "item": "A",
+        "hint": "De 2 à 10, passez-vous d’un maximum à un minimum ou au maximum suivant ? Vérifiez votre période avec 18."
+      }
     },
     "refroidissement_ecart_equilibre": {
       "manual": {
@@ -1410,7 +1774,12 @@
         ],
         "chapters": []
       },
-      "note": "Appliquer la décroissance exponentielle à l’écart à la température ambiante et vérifier les seuils accessibles dans le modèle."
+      "note": "Appliquer la décroissance exponentielle à l’écart à la température ambiante et vérifier les seuils accessibles dans le modèle.",
+      "practice": {
+        "section": "6.8",
+        "item": "C",
+        "hint": "Soustrayez la température ambiante. Quelle quantité tend vers zéro lorsque le temps augmente ?"
+      }
     }
   },
   "catalogue_review": {

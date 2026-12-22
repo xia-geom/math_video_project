@@ -14,7 +14,7 @@ entries:
   delivery_slug: variables_et_polynomes
   scene_file: scenes/algebre_et_polynomes_fr/01_variables_et_polynomes_fr/01_variables_et_polynomes_fr_scene.py
   scene_class: VariablesEtPolynomes
-  coverage: Opérations algébriques, variables et structure des polynômes.
+  coverage: Variables, coefficients réels, monômes, degré total et évaluation de polynômes.
   prerequisites: []
   requires_narration: true
   status: existing_review_required
@@ -844,8 +844,8 @@ entries:
   objective: Convertir fréquence, vitesse angulaire et période en conservant leurs unités.
   self_check: Convertir 30 tours par minute en hertz, radians par seconde et période.
   book_references:
-  - Manuel 17.1 et 17.8
-  - Cahier 17.1A–B
+  - Manuel A.1 et A.8
+  - Cahier A.1A–B
 - order: 56
   lesson_id: temps_doublement_existence
   legacy_id: null
@@ -883,8 +883,8 @@ entries:
   objective: Lire les unités de la variable et relier longueur d'onde, période et vitesse de propagation.
   self_check: Lire longueur d'onde, période et vitesse dans y(x,t)=3sin(2πx/5−4πt), avec x en mètres et t en secondes.
   book_references:
-  - Manuel 17.5
-  - Cahier 17.5A–C
+  - Manuel A.5
+  - Cahier A.5A–C
 - order: 58
   lesson_id: solutions_trigonometriques_completes
   legacy_id: null
@@ -924,7 +924,7 @@ entries:
   self_check: Pour A=120 degrés et a=b=6, décider si un triangle existe et justifier avec les angles.
   book_references:
   - Manuel 15.4–15.5
-  - Cahier 15.5B et chapitre15 synthèseS3 — transferts
+  - Cahier 15.5B et chapitre 15, synthèse S3 — transferts
 - order: 60
   lesson_id: determinant_nul_compatibilite
   legacy_id: null
@@ -945,7 +945,7 @@ entries:
   self_check: Pour x+ky=1 et kx+y=1, déterminer les valeurs de k où la matrice est singulière, puis classifier les solutions dans ces cas.
   book_references:
   - Manuel 12.7–12.9
-  - Cahier 12.4A et chapitre12 synthèseS1; 12.7A comme prolongement
+  - Cahier 12.4A et chapitre 12, synthèse S1. Prolongement en 12.7A
 - order: 61
   lesson_id: comite_ou_podium
   legacy_id: null
@@ -1174,7 +1174,7 @@ entries:
   self_check: Pour x≥0, y≥0 et 2x+y≥6, minimiser 3x+2y et justifier l’unicité malgré la région non bornée.
   book_references:
   - Manuel 13.4 et 13.7
-  - Cahier 13.4B et chapitre13 synthèseS2 — transferts
+  - Cahier 13.4B et chapitre 13, synthèse S2 — transferts
 - order: 72
   lesson_id: extrema_demi_periode
   legacy_id: null
@@ -1197,8 +1197,8 @@ entries:
   self_check: 'Des maxima consécutifs aux temps 2, 10 et 18 h valent 15; le minimum vaut 3 : déterminer période,
     amplitude, axe médian et modèle.'
   book_references:
-  - Manuel 17.7–17.8
-  - Cahier 17.7A et chapitre17 synthèseS1; hypothèse de consécutivité explicitée dans la révision en attente
+  - Manuel A.7–A.8
+  - Cahier A.7A et synthèse S1 de l’annexe A
 - order: 73
   lesson_id: refroidissement_ecart_equilibre
   legacy_id: null

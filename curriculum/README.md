@@ -9,6 +9,13 @@ Les films promotionnels et l'identité visuelle sont exclus de cette numérotati
 [Correspondance avec les anciens codes et chemins](LEGACY_NUMBERING.md) ·
 [Index exploitable par les outils](playlist.csv).
 
+Pour prolonger une leçon dans le cahier, consulter le [répertoire de pratique
+MAT0339](../books/mat0339/curriculum/catalogue-videos.tex). Les pistes et les
+questions de départ se modifient dans la [carte du livre](../books/mat0339/curriculum/video-map.json).
+Les références affichées dans ce catalogue utilisent les numéros imprimés de
+l’édition actuelle, par exemple A.7 pour les observations périodiques.
+Le contrôle `make -C books/mat0339 verify-video-map` vérifie les renvois.
+
 Les dix ajouts sont placés dans leurs chapitres, pas ajoutés artificiellement à
 la fin. L'élimination précède Cramer, puis la programmation linéaire. Les deux
 preuves de géométrie et la notation sigma restent à la fin du parcours principal.

@@ -39,6 +39,7 @@ class StudentCatalogueTests(unittest.TestCase):
         self.assertEqual(ref["workbook"]["sections"], ["5.1", "5.2", "5.3"])
         copy_map = copy.deepcopy(self.mapping)
         copy_map["catalogue_references"]["fonctions_rationnelles"]["workbook"]["sections"] = ["2.2"]
+        copy_map["catalogue_references"]["fonctions_rationnelles"]["practice"]["section"] = "2.2"
         content = module.render_catalogue(copy_map, self.entries, self.indexes)
         row = next(line for line in content.splitlines() if line.startswith("15 & "))
         self.assertIn(r"\S\S\ 5.2, 5.3, 5.4 & \S\ 2.2", row)
@@ -78,6 +79,42 @@ class StudentCatalogueTests(unittest.TestCase):
         content = module.render_catalogue(self.mapping, self.entries, self.indexes)
         for forbidden in ("http:", "https:", r"\href", r"\url", "scenes/", ".py", "QR"):
             self.assertNotIn(forbidden, content)
+
+    def test_practice_targets_and_printed_labels(self):
+        refs = self.mapping['catalogue_references']
+        labels = {
+            key: module.practice_label(ref, self.indexes['workbook'], key)
+            for key, ref in refs.items()
+        }
+        self.assertEqual({key for key, label in labels.items() if label == 'En autonomie'},
+                         {'aire_du_cercle', 'notation_sigma'})
+        self.assertEqual(labels['variables_et_polynomes'], '2.1 A')
+        self.assertEqual(labels['equations_droite_plan'], '10.5 A')
+        self.assertEqual(labels['pourcentages_successifs'], 'Ch. 1, S2')
+        self.assertEqual(labels['extrema_demi_periode'], 'A.7 A')
+        self.assertEqual(labels['frequence_vitesse_angulaire'], 'A.1 A')
+        self.assertEqual(labels['periode_longueur_onde'], 'A.5 A')
+
+    def test_practice_rejects_unrelated_or_missing_questions(self):
+        for lesson, edit in (
+            ('regle_cramer', {'section': '12.5'}),
+            ('regle_cramer', {'item': 'D'}),
+            ('regle_cramer', {'chapter': 12}),
+            ('regle_cramer', {'hint': '  '}),
+            ('arrondi_optimum_entier', {'item': 'S4'}),
+            ('extrema_demi_periode', {'section': 'complexes.7'}),
+        ):
+            mapping = copy.deepcopy(self.mapping)
+            mapping['catalogue_references'][lesson]['practice'].update(edit)
+            with self.subTest(lesson=lesson, edit=edit), self.assertRaisesRegex(ValueError, lesson):
+                module.validate_references(mapping, self.entries, self.indexes)
+
+    def test_catalogue_cannot_show_old_motion_numbers(self):
+        entries = copy.deepcopy(self.entries)
+        motion = next(e for e in entries if e['lesson_id'] == 'frequence_vitesse_angulaire')
+        motion['book_references'] = ['Manuel 17.1 et 17.8']
+        with self.assertRaisesRegex(ValueError, 'utiliser A.1'):
+            module.validate_references(self.mapping, entries, self.indexes)
 
     def test_circular_video_targets_survive_chapter_replacement(self):
         ref = self.mapping['catalogue_references']['frequence_vitesse_angulaire']

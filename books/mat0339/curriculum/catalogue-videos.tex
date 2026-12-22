@@ -8,8 +8,8 @@
 \usepackage{microtype}
 \usepackage[table]{xcolor}
 \usepackage{array,longtable,booktabs}
-\definecolor{ink}{HTML}{163F59}
-\definecolor{soft}{HTML}{EFF4F7}
+\definecolor{ink}{HTML}{165339}
+\definecolor{soft}{HTML}{E9F3EC}
 \renewcommand{\familydefault}{\sfdefault}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
@@ -17,31 +17,34 @@
 \renewcommand{\arraystretch}{1.18}
 \pagestyle{plain}
 \begin{document}
-{\color{ink}\Huge\bfseries Revoir une notion}\par
-{\Large Capsules vidéo et repères dans les livres}\par
+{\color{ink}\Huge\bfseries De la capsule au cahier}\par
 
 
 Manuel et cahier MAT0339 : édition du 2026-11-06.\par
 
-Après le cours, repérez la notion à revoir, puis revenez aux sections du
-manuel et aux exercices du cahier. Le numéro à gauche identifie la vidéo.
-\textbf{Les renvois du manuel et du cahier se lisent séparément.}
+Choisissez une capsule. Retrouvez la question en vert dans le cahier et
+essayez de la résoudre avant de lire la piste proposée. Vérifiez ensuite votre
+raisonnement dans le manuel et votre résultat dans le cahier avec réponses.
 
-\S\ désigne une section; « Ch. » désigne un chapitre lorsque le rapprochement
-est seulement thématique. Chaque vidéo soutient une partie des sections citées :
-elle ne remplace ni leur étude complète ni la recherche des exercices.
-Ce répertoire n'atteste pas que toutes les vidéos sont disponibles ou validées.
+\textbf{2.1 A} désigne la question A de l’exercice 2.1. \textbf{S} indique un
+problème de synthèse. Les repères \textbf{A.1} à \textbf{A.8} renvoient à
+l’annexe sur le mouvement circulaire. Le chapitre 17 traite des nombres complexes.
+
+Les deux dernières colonnes indiquent séparément les sections (\S) ou le chapitre
+(Ch.) à consulter. Les activités « En autonomie » se font sans exercice dédié.
+Le répertoire indique des pistes de travail, sans garantir la disponibilité des vidéos.
 
 
 \section*{Notions du cours}
 
 
 \small
+\raggedright
 \begin{longtable}{@{}p{0.055\textwidth}p{0.525\textwidth}p{0.17\textwidth}p{0.17\textwidth}@{}}
-\rowcolor{soft}\textbf{No} & \textbf{Vidéo et point de révision} & \textbf{Manuel} & \textbf{Cahier} \\
+\rowcolor{soft}\textbf{No} & \textbf{Capsule et piste de travail} & \textbf{Manuel} & \textbf{Cahier} \\
 \midrule
 \endfirsthead
-\rowcolor{soft}\textbf{No} & \textbf{Vidéo et point de révision} & \textbf{Manuel} & \textbf{Cahier} \\
+\rowcolor{soft}\textbf{No} & \textbf{Capsule et piste de travail} & \textbf{Manuel} & \textbf{Cahier} \\
 \midrule
 \endhead
 \midrule
@@ -50,130 +53,132 @@ Ce répertoire n'atteste pas que toutes les vidéos sont disponibles ou validée
 \bottomrule
 \endlastfoot
 
-01 & \textbf{Variables et polynômes}\newline {\footnotesize Variables, coefficients et structure des polynômes.} & \S\ 2.1 & \S\ 2.1 \\
+01 & \textbf{Variables et polynômes}\newline \textcolor{ink}{\textbf{2.1 A}}~--- Entourez le signe de chaque coefficient. Pour le degré, additionnez les exposants dans un même terme. & \S\ 2.1 & \S\ 2.1 \\
 \addlinespace[7pt]
 
-02 & \textbf{Inéquations et nombres négatifs}\newline {\footnotesize Comprendre pourquoi un facteur négatif inverse le sens de l’inégalité.} & \S\ 2.4 & \S\ 2.4 \\
+02 & \textbf{Inéquations et nombres négatifs}\newline \textcolor{ink}{\textbf{2.4 A}}~--- Regroupez les termes en x à gauche. Quel nombre devrez-vous utiliser pour diviser les deux membres ? & \S\ 2.4 & \S\ 2.4 \\
 \addlinespace[7pt]
 
-03 & \textbf{Racine carrée et valeur absolue}\newline {\footnotesize Distinguer une racine carrée, les solutions d’une équation et la valeur absolue.} & \S\S\ 1.4, 1.6 & \S\ 1.4 \\
+03 & \textbf{Racine carrée et valeur absolue}\newline \textcolor{ink}{\textbf{1.4 C}}~--- Testez la dernière égalité avec un nombre négatif. Quel signe doit avoir une racine carrée réelle ? & \S\S\ 1.4, 1.6 & \S\ 1.4 \\
 \addlinespace[7pt]
 
-04 & \textbf{Synthèse des opérations sur les nombres réels}\newline {\footnotesize Priorités, signes, parenthèses et calcul sur les fractions.} & \S\S\ 1.2, 1.3 & \S\S\ 1.2, 1.3 \\
+04 & \textbf{Synthèse des opérations sur les nombres réels}\newline \textcolor{ink}{\textbf{1.2 B}}~--- Encadrez la base de chaque puissance avant de calculer. Le signe moins est-il dans le cadre ? & \S\S\ 1.2, 1.3 & \S\S\ 1.2, 1.3 \\
 \addlinespace[7pt]
 
-05 & \textbf{Domaine et image d'une fonction}\newline {\footnotesize Distinguer les entrées permises, le codomaine et les sorties atteintes.} & \S\ 3.1 & \S\ 3.1 \\
+05 & \textbf{Domaine et image d'une fonction}\newline \textcolor{ink}{\textbf{3.1 B}}~--- Croisez la condition de la racine avec celle du dénominateur. Quelles entrées devez-vous retirer ? & \S\ 3.1 & \S\ 3.1 \\
 \addlinespace[7pt]
 
-06 & \textbf{Modèles affines et quadratiques}\newline {\footnotesize Reconnaître une variation affine ou quadratique.} & \S\S\ 4.1, 4.2, 4.5 & \S\S\ 4.1, 4.2, 4.5 \\
+06 & \textbf{Modèles affines et quadratiques}\newline \textcolor{ink}{\textbf{4.5 A}}~--- À pas constant, comparez les écarts successifs, puis les écarts entre ces écarts. & \S\S\ 4.1, 4.2, 4.5 & \S\S\ 4.1, 4.2, 4.5 \\
 \addlinespace[7pt]
 
-07 & \textbf{Lire les propriétés d'un graphe}\newline {\footnotesize Lire croissance, extrema et symétries sur un graphe.} & \S\S\ 3.2, 3.7 & \S\S\ 3.2, 3.7 \\
+07 & \textbf{Lire les propriétés d'un graphe}\newline \textcolor{ink}{\textbf{3.7 B}}~--- Sur votre dessin de la partie A, comparez chaque sommet à ses voisins, puis à toute la courbe. & \S\S\ 3.2, 3.7 & \S\S\ 3.2, 3.7 \\
 \addlinespace[7pt]
 
-08 & \textbf{Fonction définie par morceaux}\newline {\footnotesize Choisir une règle selon l’intervalle auquel appartient l’entrée.} & \S\ 3.8 & \S\ 3.8 \\
+08 & \textbf{Fonction définie par morceaux}\newline \textcolor{ink}{\textbf{3.8 A}}~--- Repérez le changement de signe sous la valeur absolue. Vérifiez que les deux règles se raccordent en 2. & \S\ 3.8 & \S\ 3.8 \\
 \addlinespace[7pt]
 
-09 & \textbf{Opérations sur les fonctions}\newline {\footnotesize Accent sur l’addition et la soustraction graphiques; la section étudie aussi d’autres opérations.} & \S\ 3.4 & \S\ 3.4 \\
+09 & \textbf{Opérations sur les fonctions}\newline \textcolor{ink}{\textbf{3.4 A}}~--- Pour additionner deux hauteurs à la même abscisse, il faut que chacune existe. Où est-ce possible ? & \S\ 3.4 & \S\ 3.4 \\
 \addlinespace[7pt]
 
-10 & \textbf{Composition de fonctions}\newline {\footnotesize Faire passer une sortie dans une seconde fonction et vérifier son domaine.} & \S\ 3.4 & \S\ 3.4 \\
+10 & \textbf{Composition de fonctions}\newline \textcolor{ink}{\textbf{3.4 B}}~--- Suivez la même entrée dans les deux ordres. Quelle sortie devient la seconde entrée ? & \S\ 3.4 & \S\ 3.4 \\
 \addlinespace[7pt]
 
-11 & \textbf{Fonction réciproque}\newline {\footnotesize Retrouver l’entrée et comprendre la réflexion du graphe.} & \S\ 3.5 & \S\ 3.5 \\
+11 & \textbf{Fonction réciproque}\newline \textcolor{ink}{\textbf{3.5 B}}~--- Cherchez deux entrées opposées donnant le même carré. Quel demi-axe garder pour inverser la fonction ? & \S\ 3.5 & \S\ 3.5 \\
 \addlinespace[7pt]
 
-12 & \textbf{Racines et hauteur zéro}\newline {\footnotesize Relier une racine à une intersection avec l’axe horizontal; la section traite les quadratiques.} & \S\ 4.3 & \S\ 4.3 \\
+12 & \textbf{Racines et hauteur zéro}\newline \textcolor{ink}{\textbf{4.3 B}}~--- Déterminez le signe du discriminant et dessinez la position possible de la parabole par rapport à l’axe. & \S\ 4.3 & \S\ 4.3 \\
 \addlinespace[7pt]
 
-13 & \textbf{Multiplicité des racines}\newline {\footnotesize Expliquer pourquoi la courbe traverse ou touche l’axe.} & \S\S\ 5.3, 5.4 & \S\ 5.3 \\
+13 & \textbf{Multiplicité des racines}\newline \textcolor{ink}{\textbf{5.3 A}}~--- Testez une valeur de chaque côté de 1. Quelles puissances changent de signe ? & \S\S\ 5.3, 5.4 & \S\ 5.3 \\
 \addlinespace[7pt]
 
-14 & \textbf{Compléter le carré}\newline {\footnotesize Passer à la forme canonique et comprendre la formule quadratique.} & \S\S\ 4.2, 4.3 & \S\S\ 4.2, 4.3 \\
+14 & \textbf{Compléter le carré}\newline \textcolor{ink}{\textbf{4.2 A}}~--- Mettez le facteur 2 en évidence avant de compléter le carré. Développez pour vérifier la constante. & \S\S\ 4.2, 4.3 & \S\S\ 4.2, 4.3 \\
 \addlinespace[7pt]
 
-15 & \textbf{Fonctions rationnelles et leurs asymptotes}\newline {\footnotesize Conserver le domaine et distinguer un trou des asymptotes.} & \S\S\ 5.2, 5.3, 5.4 & \S\S\ 5.1, 5.2, 5.3 \\
+15 & \textbf{Fonctions rationnelles et leurs asymptotes}\newline \textcolor{ink}{\textbf{5.1 B}}~--- Avant de simplifier, notez les deux zéros du dénominateur. Lequel correspond à un trou ? & \S\S\ 5.2, 5.3, 5.4 & \S\S\ 5.1, 5.2, 5.3 \\
 \addlinespace[7pt]
 
-16 & \textbf{Exponentielles et logarithmes}\newline {\footnotesize Relier exponentielle, logarithme et propriétés de calcul.} & \S\S\ 6.1, 6.2, 6.3 & \S\S\ 6.1, 6.2, 6.3 \\
+16 & \textbf{Exponentielles et logarithmes}\newline \textcolor{ink}{\textbf{6.2 B}}~--- Cherchez l’exposant qui donne 17 en base 5. Entre quels entiers se trouve-t-il ? & \S\S\ 6.1, 6.2, 6.3 & \S\S\ 6.1, 6.2, 6.3 \\
 \addlinespace[7pt]
 
-17 & \textbf{Principe fondamental du dénombrement}\newline {\footnotesize Distinguer les étapes successives des cas disjoints.} & \S\ 7.1 & \S\ 7.1 \\
+17 & \textbf{Principe fondamental du dénombrement}\newline \textcolor{ink}{\textbf{7.1 C}}~--- À partir de chaque branche du premier choix, dessinez toutes les possibilités du second. & \S\ 7.1 & \S\ 7.1 \\
 \addlinespace[7pt]
 
-18 & \textbf{Permutation, arrangement et combinaison}\newline {\footnotesize Choisir une méthode de comptage selon les rôles et l’ordre.} & \S\S\ 7.2, 7.3, 7.4 & \S\S\ 7.2, 7.3, 7.4 \\
+18 & \textbf{Permutation, arrangement et combinaison}\newline \textcolor{ink}{\textbf{7.4 A}}~--- Faites d’abord une liste ordonnée de cinq noms. Combien de listes représentent le même groupe ? & \S\S\ 7.2, 7.3, 7.4 & \S\S\ 7.2, 7.3, 7.4 \\
 \addlinespace[7pt]
 
-19 & \textbf{Répétitions en dénombrement}\newline {\footnotesize Distinguer les choix réutilisables des objets identiques à réordonner.} & \S\S\ 7.1, 7.2, 7.3 & \S\S\ 7.1, 7.2, 7.3 \\
+19 & \textbf{Répétitions en dénombrement}\newline \textcolor{ink}{\textbf{7.2 C}}~--- Marquez les lettres identiques avec des indices, puis comptez les ordres qui se confondent sans ces indices. & \S\S\ 7.1, 7.2, 7.3 & \S\S\ 7.1, 7.2, 7.3 \\
 \addlinespace[7pt]
 
-20 & \textbf{Modèles probabilistes élémentaires}\newline {\footnotesize Construire un univers et vérifier quand les issues sont équiprobables.} & \S\S\ 8.1, 8.2 & \S\S\ 8.1, 8.2 \\
+20 & \textbf{Modèles probabilistes élémentaires}\newline \textcolor{ink}{\textbf{8.1 A}}~--- Distinguez les deux dés par leur couleur. Deux couples différents peuvent-ils donner la même somme ? & \S\S\ 8.1, 8.2 & \S\S\ 8.1, 8.2 \\
 \addlinespace[7pt]
 
-21 & \textbf{Déplacement et composantes}\newline {\footnotesize Relier un déplacement, ses composantes et sa longueur.} & \S\S\ 9.1, 9.3 & \S\S\ 9.1, 9.3 \\
+21 & \textbf{Déplacement et composantes}\newline \textcolor{ink}{\textbf{9.1 A}}~--- Soustrayez les coordonnées du départ de celles de l’arrivée. Que devient le vecteur au retour ? & \S\S\ 9.1, 9.3 & \S\S\ 9.1, 9.3 \\
 \addlinespace[7pt]
 
-22 & \textbf{Opérations sur les vecteurs}\newline {\footnotesize Additionner, soustraire et multiplier un vecteur par un scalaire.} & \S\ 9.2 & \S\ 9.2 \\
+22 & \textbf{Opérations sur les vecteurs}\newline \textcolor{ink}{\textbf{9.2 A}}~--- Pour calculer une différence, ajoutez le vecteur opposé. Vérifiez séparément le signe de chaque composante. & \S\ 9.2 & \S\ 9.2 \\
 \addlinespace[7pt]
 
-23 & \textbf{Vecteurs dans R\textsuperscript{2} et R\textsuperscript{3}}\newline {\footnotesize Calculer un déplacement, une distance et un milieu.} & \S\S\ 9.3, 9.8 & \S\S\ 9.3, 9.8 \\
+23 & \textbf{Vecteurs dans R\textsuperscript{2} et R\textsuperscript{3}}\newline \textcolor{ink}{\textbf{9.8 B}}~--- Partez du point initial et ajoutez la moitié du déplacement. Comparez avec la moyenne des coordonnées. & \S\S\ 9.3, 9.8 & \S\S\ 9.3, 9.8 \\
 \addlinespace[7pt]
 
-24 & \textbf{Équations de la droite et du plan}\newline {\footnotesize Passer d’une description géométrique à un test d’appartenance.} & \S\S\ 10.1, 10.4 & \S\S\ 10.1, 10.4 \\
+24 & \textbf{Équations de la droite et du plan}\newline \textcolor{ink}{\textbf{10.5 A}}~--- Remplacez les trois coordonnées par leurs expressions en fonction du même paramètre. Vérifiez le point obtenu. & \S\S\ 9.4, 10.1, 10.4, 10.5 & \S\S\ 10.1, 10.4, 10.5 \\
 \addlinespace[7pt]
 
-25 & \textbf{Lire et appliquer une matrice}\newline {\footnotesize Lire les dimensions et appliquer une matrice à un vecteur.} & \S\S\ 11.1, 11.5 & \S\S\ 11.1, 11.5 \\
+25 & \textbf{Lire et appliquer une matrice}\newline \textcolor{ink}{\textbf{11.5 A}}~--- Appliquez la matrice à chacun des deux vecteurs de base. Où retrouvez-vous les résultats dans la matrice ? & \S\S\ 11.1, 11.5 & \S\S\ 11.1, 11.5 \\
 \addlinespace[7pt]
 
-26 & \textbf{Opérations sur les matrices}\newline {\footnotesize Contrôler les dimensions et l’ordre d’un produit.} & \S\S\ 11.2, 11.3 & \S\S\ 11.2, 11.3 \\
+26 & \textbf{Opérations sur les matrices}\newline \textcolor{ink}{\textbf{11.3 A}}~--- Comparez les deux produits en calculant d’abord leur première colonne. L’ordre change-t-il le résultat ? & \S\S\ 11.2, 11.3, 11.4 & \S\S\ 11.2, 11.3, 11.4 \\
 \addlinespace[7pt]
 
-27 & \textbf{Déterminant et matrice inverse}\newline {\footnotesize Relier déterminant, aire, orientation et possibilité d’inverser.} & \S\S\ 11.7, 12.5 & \S\S\ 11.7, 12.5 \\
+27 & \textbf{Déterminant et matrice inverse}\newline \textcolor{ink}{\textbf{12.5 A}}~--- Calculez le déterminant avant de diviser. Quel produit permet de vérifier votre inverse ? & \S\S\ 11.7, 12.5 & \S\S\ 11.7, 12.5 \\
 \addlinespace[7pt]
 
-28 & \textbf{Méthode d’élimination de variables}\newline {\footnotesize Éliminer une inconnue tout en conservant un système équivalent.} & \S\S\ 12.2, 12.8 & \S\S\ 12.2, 12.8 \\
+28 & \textbf{Méthode d’élimination de variables}\newline \textcolor{ink}{\textbf{12.8 C}}~--- Éliminez une inconnue, puis recommencez avec l’autre. Le même couple doit vérifier les deux équations. & \S\S\ 12.2, 12.8 & \S\S\ 12.2, 12.8 \\
 \addlinespace[7pt]
 
-29 & \textbf{Règle de Cramer et systèmes par déterminants}\newline {\footnotesize Utiliser les déterminants lorsque celui du système est non nul.} & \S\ 12.6 & \S\ 12.6 \\
+29 & \textbf{Règle de Cramer et systèmes par déterminants}\newline \textcolor{ink}{\textbf{12.6 A}}~--- Pour calculer y, remplacez uniquement sa colonne par les seconds membres. Vérifiez les deux équations. & \S\ 12.6 & \S\ 12.6 \\
 \addlinespace[7pt]
 
-30 & \textbf{Programmation linéaire à deux variables}\newline {\footnotesize Distinguer les points admissibles de ceux qui optimisent l’objectif.} & \S\S\ 13.1, 13.2, 13.3 & \S\S\ 13.1, 13.2, 13.3 \\
+30 & \textbf{Programmation linéaire à deux variables}\newline \textcolor{ink}{\textbf{13.3 C}}~--- Choisissez une droite de niveau parallèle à une arête. Vérifiez que tous les autres sommets donnent au plus la même valeur. & \S\S\ 13.1, 13.2, 13.3 & \S\S\ 13.1, 13.2, 13.3 \\
 \addlinespace[7pt]
 
-31 & \textbf{Du cercle unité à la fonction sinus}\newline {\footnotesize Construire le sinus à partir de la hauteur d’un point sur le cercle.} & \S\S\ 14.2, 16.5 & \S\S\ 14.2, 16.5 \\
+31 & \textbf{Du cercle unité à la fonction sinus}\newline \textcolor{ink}{\textbf{16.5 B}}~--- Passez du cercle à la courbe en conservant la hauteur. Quelle grandeur placez-vous maintenant en abscisse ? & \S\S\ 14.2, 16.5 & \S\S\ 14.2, 16.5 \\
 \addlinespace[7pt]
 
-32 & \textbf{Trigonométrie du triangle}\newline {\footnotesize Choisir un rapport trigonométrique selon l’angle et les côtés.} & \S\ 15.1 & \S\ 15.1 \\
+32 & \textbf{Trigonométrie du triangle}\newline \textcolor{ink}{\textbf{15.1 B}}~--- Tracez le triangle et indiquez la distance horizontale. Quels côtés relie la tangente de l’angle d’élévation ? & \S\ 15.1 & \S\ 15.1 \\
 \addlinespace[7pt]
 
-33 & \textbf{Lois des sinus et des cosinus}\newline {\footnotesize Associer chaque côté à son angle et choisir une loi adaptée.} & \S\S\ 15.2, 15.4 & \S\S\ 15.2, 15.4 \\
+33 & \textbf{Lois des sinus et des cosinus}\newline \textcolor{ink}{\textbf{15.2 A}}~--- Situez l’angle de 60 degrés entre les deux côtés connus. Quelle loi permet de calculer le troisième côté ? & \S\S\ 15.2, 15.3, 15.4 & \S\S\ 15.2, 15.3, 15.4 \\
 \addlinespace[7pt]
 
-34 & \textbf{Fonctions trigonométriques inverses}\newline {\footnotesize Distinguer la valeur principale de l’ensemble des solutions.} & \S\S\ 16.3, 16.4 & \S\S\ 16.3, 16.4 \\
+34 & \textbf{Fonctions trigonométriques inverses}\newline \textcolor{ink}{\textbf{16.3 B}}~--- Placez l’angle sur le cercle. Quel angle de l’intervalle principal a la même ordonnée ? & \S\S\ 16.3, 16.4 & \S\S\ 16.3, 16.4 \\
 \addlinespace[7pt]
 
-35 & \textbf{Aire du cercle}\newline {\footnotesize Complément géométrique au chapitre 14; la preuve de l’aire du disque dépasse les exercices indiqués.} & Ch. 14 & Ch. 14 \\
+35 & \textbf{Aire du cercle}\newline \textcolor{ink}{\textbf{En autonomie}}~--- Découpez mentalement un disque en secteurs alternés. Quelle longueur du rectangle limite correspond à un demi-périmètre ? & Ch. 14 & Ch. 14 \\
 \addlinespace[7pt]
 
-36 & \textbf{Pythagore par les aires}\newline {\footnotesize Preuve par les aires en complément des applications aux triangles rectangles.} & Ch. 15 & \S\ 15.1 \\
+36 & \textbf{Pythagore par les aires}\newline \textcolor{ink}{\textbf{15.1 A}}~--- Retrouvez le côté manquant en comparant les aires des carrés. Vérifiez que le plus grand côté reste l’hypoténuse. & Ch. 15 & \S\ 15.1 \\
 \addlinespace[7pt]
 
-37 & \textbf{Notation sigma}\newline {\footnotesize Complément transversal sur la lecture et le développement d’une somme; aucune section dédiée dans ces documents.} & Complément transversal & Complément transversal \\
+37 & \textbf{Notation sigma}\newline \textcolor{ink}{\textbf{En autonomie}}~--- Écrivez la somme des carrés de 2 à 5 avec le symbole sigma, puis développez-la. Combien de termes obtenez-vous ? & Complément transversal & Complément transversal \\
 \addlinespace[7pt]
 
 \end{longtable}
 \normalsize
 
+\clearpage
 
 \section*{Erreurs fréquentes}
 
 
 \small
+\raggedright
 \begin{longtable}{@{}p{0.055\textwidth}p{0.525\textwidth}p{0.17\textwidth}p{0.17\textwidth}@{}}
-\rowcolor{soft}\textbf{No} & \textbf{Vidéo et point de révision} & \textbf{Manuel} & \textbf{Cahier} \\
+\rowcolor{soft}\textbf{No} & \textbf{Capsule et piste de travail} & \textbf{Manuel} & \textbf{Cahier} \\
 \midrule
 \endfirsthead
-\rowcolor{soft}\textbf{No} & \textbf{Vidéo et point de révision} & \textbf{Manuel} & \textbf{Cahier} \\
+\rowcolor{soft}\textbf{No} & \textbf{Capsule et piste de travail} & \textbf{Manuel} & \textbf{Cahier} \\
 \midrule
 \endhead
 \midrule
@@ -182,112 +187,112 @@ Ce répertoire n'atteste pas que toutes les vidéos sont disponibles ou validée
 \bottomrule
 \endlastfoot
 
-38 & \textbf{Implication et équivalence}\newline {\footnotesize Vérifier séparément une implication et sa réciproque.} & \S\ 2.7 & \S\ 2.7 \\
+38 & \textbf{Implication et équivalence}\newline \textcolor{ink}{\textbf{2.7 A}}~--- Testez les deux implications séparément. Une solution négative fournit-elle un contre-exemple ? & \S\ 2.7 & \S\ 2.7 \\
 \addlinespace[7pt]
 
-39 & \textbf{Racine d'un produit}\newline {\footnotesize Contrôler les hypothèses dans les réels; la parenthèse sur les complexes dépasse cette section.} & \S\ 1.4 & \S\ 1.6 \\
+39 & \textbf{Racine d'un produit}\newline \textcolor{ink}{\textbf{1.6 B}}~--- Comparez la racine d’un produit et celle d’une somme. Vérifiez d’abord que les racines existent dans les réels. & \S\ 1.4 & \S\ 1.6 \\
 \addlinespace[7pt]
 
-40 & \textbf{Égalité de fonctions}\newline {\footnotesize Comparer domaine, codomaine et valeurs; l’exercice du cahier cible le domaine après simplification.} & \S\ 3.1 & \S\ 2.2 \\
+40 & \textbf{Égalité de fonctions}\newline \textcolor{ink}{\textbf{2.2 C}}~--- Testez les deux expressions en 1 avant toute simplification. Ont-elles le même domaine ? & \S\ 3.1 & \S\ 2.2 \\
 \addlinespace[7pt]
 
-41 & \textbf{Solutions parasites}\newline {\footnotesize Vérifier les candidats après une mise au carré.} & \S\S\ 2.5, 2.6 & \S\S\ 2.5, 2.6 \\
+41 & \textbf{Solutions parasites}\newline \textcolor{ink}{\textbf{2.6 B}}~--- Reportez chaque candidat dans l’équation initiale. Quel signe doit avoir le membre sans racine ? & \S\S\ 2.5, 2.6 & \S\S\ 2.5, 2.6 \\
 \addlinespace[7pt]
 
-42 & \textbf{Ordre de composition}\newline {\footnotesize Comparer les deux ordres de composition sur une même entrée.} & \S\ 3.4 & \S\ 3.4 \\
+42 & \textbf{Ordre de composition}\newline \textcolor{ink}{\textbf{3.4 B}}~--- Calculez les deux compositions en zéro. Un seul désaccord suffit-il pour distinguer les fonctions ? & \S\ 3.4 & \S\ 3.4 \\
 \addlinespace[7pt]
 
-43 & \textbf{Annulation dans les fractions}\newline {\footnotesize Simplifier des facteurs, jamais des termes, et garder les restrictions initiales.} & \S\ 2.2 & \S\ 2.2 \\
+43 & \textbf{Annulation dans les fractions}\newline \textcolor{ink}{\textbf{2.2 B}}~--- Factorisez les deux polynômes. Barrez seulement les facteurs communs et conservez les valeurs interdites. & \S\ 2.2 & \S\ 2.2 \\
 \addlinespace[7pt]
 
-44 & \textbf{Diviser par une inconnue : la solution disparue}\newline {\footnotesize Conserver le cas où le diviseur est nul; adaptation de la question 2.6A.} & \S\S\ 2.6, 2.7, 2.8 & \S\ 2.6 \\
+44 & \textbf{Diviser par une inconnue : la solution disparue}\newline \textcolor{ink}{\textbf{2.6 A}}~--- Étudiez le cas où le multiplicateur est nul. Peut-on toujours revenir à l’équation de départ ? & \S\S\ 2.6, 2.7, 2.8 & \S\ 2.6 \\
 \addlinespace[7pt]
 
-45 & \textbf{Un dénominateur peut changer le sens de l’inégalité}\newline {\footnotesize Contrôler domaine et signes; exercice 2.4C et prolongement par la synthèse S3 du chapitre 2.} & \S\S\ 2.4, 2.8 & \S\ 2.4 \\
+45 & \textbf{Un dénominateur peut changer le sens de l’inégalité}\newline \textcolor{ink}{\textbf{2.4 C}}~--- Placez le zéro du numérateur et la valeur interdite sur une droite. Testez le signe sur chaque intervalle. & \S\S\ 2.4, 2.8 & \S\ 2.4 \\
 \addlinespace[7pt]
 
-46 & \textbf{Deux pourcentages opposés ne s’annulent pas}\newline {\footnotesize Suivre le changement de base des pourcentages; synthèse S2 du chapitre 1.} & \S\ 1.7 & Ch. 1 \\
+46 & \textbf{Deux pourcentages opposés ne s’annulent pas}\newline \textcolor{ink}{\textbf{Ch. 1, S2}}~--- Sur la facture de 84 dollars, quel montant sert de base à la réduction de 15 \% ? & \S\ 1.7 & Ch. 1 \\
 \addlinespace[7pt]
 
-47 & \textbf{Le logarithme d’une somme : une fausse règle}\newline {\footnotesize Réfuter une fausse identité, puis justifier la loi du produit pour des arguments positifs.} & \S\S\ 6.3, 6.8 & \S\ 6.3 \\
+47 & \textbf{Le logarithme d’une somme : une fausse règle}\newline \textcolor{ink}{\textbf{6.3 C}}~--- Essayez deux arguments égaux à 1. Comparez le logarithme de leur somme à la somme de leurs logarithmes. & \S\S\ 6.3, 6.8 & \S\ 6.3 \\
 \addlinespace[7pt]
 
-48 & \textbf{Probabilité conditionnelle : le groupe de référence}\newline {\footnotesize Identifier le groupe au dénominateur; effectifs fictifs du manuel 8.8 et exercice 8.3B.} & \S\S\ 8.3, 8.8 & \S\ 8.3 \\
+48 & \textbf{Probabilité conditionnelle : le groupe de référence}\newline \textcolor{ink}{\textbf{8.3 B}}~--- Dans le tableau des effectifs, entourez le groupe déjà connu. Que devient le dénominateur si vous inversez la condition ? & \S\S\ 8.3, 8.8 & \S\ 8.3 \\
 \addlinespace[7pt]
 
-49 & \textbf{Indépendants et incompatibles}\newline {\footnotesize Distinguer intersection vide et indépendance; préciser le cas des probabilités nulles.} & \S\S\ 8.4, 8.9 & \S\ 8.4 \\
+49 & \textbf{Indépendants et incompatibles}\newline \textcolor{ink}{\textbf{8.4 B}}~--- Comparez la probabilité de l’intersection au produit des probabilités. Pourquoi les suppose-t-on positives ? & \S\S\ 8.4, 8.9 & \S\ 8.4 \\
 \addlinespace[7pt]
 
-50 & \textbf{Additionner des déplacements ou des longueurs}\newline {\footnotesize Comparer longueur du trajet et norme du déplacement total; exercice 9.2C.} & \S\S\ 9.2, 9.3 & \S\ 9.2 \\
+50 & \textbf{Additionner des déplacements ou des longueurs}\newline \textcolor{ink}{\textbf{9.2 C}}~--- Additionnez les trois déplacements avant de prendre la norme. Comparez avec la somme des trois longueurs. & \S\S\ 9.2, 9.3 & \S\ 9.2 \\
 \addlinespace[7pt]
 
-51 & \textbf{Le carré d’une matrice ne se calcule pas case par case}\newline {\footnotesize Répéter une transformation par le produit matriciel; exercices 11.4B-C.} & \S\S\ 11.3, 11.4 & \S\ 11.4 \\
+51 & \textbf{Le carré d’une matrice ne se calcule pas case par case}\newline \textcolor{ink}{\textbf{11.4 B}}~--- Appliquez la transformation deux fois au même vecteur. Comparez avec le carré calculé ligne par colonne. & \S\S\ 11.3, 11.4, 11.8 & \S\ 11.4 \\
 \addlinespace[7pt]
 
-52 & \textbf{Arrondir une solution optimale peut la rendre impossible}\newline {\footnotesize Vérifier faisabilité et optimalité entière; exemple original pour la synthèse S3 du chapitre 13.} & \S\S\ 13.3, 13.7 & Ch. 13 \\
+52 & \textbf{Arrondir une solution optimale peut la rendre impossible}\newline \textcolor{ink}{\textbf{Ch. 13, S3}}~--- Après un arrondi, testez toutes les contraintes. Comment exclure une meilleure solution entière ? & \S\S\ 13.3, 13.7 & Ch. 13 \\
 \addlinespace[7pt]
 
-53 & \textbf{L’amplitude et la hauteur maximale}\newline {\footnotesize Lire amplitude, médiane et extrêmes malgré un coefficient négatif; exercice 16.6B.} & \S\S\ 16.2, 16.6, 16.7 & \S\ 16.6 \\
+53 & \textbf{L’amplitude et la hauteur maximale}\newline \textcolor{ink}{\textbf{16.6 B}}~--- Remplacez le cosinus par ses deux valeurs extrêmes. Laquelle donne le maximum avec un coefficient négatif ? & \S\S\ 16.2, 16.6, 16.7 & \S\ 16.6 \\
 \addlinespace[7pt]
 
-54 & \textbf{Le déphasage se lit après factorisation}\newline {\footnotesize Factoriser l’argument avant de lire le déphasage; adaptation de l’exercice 16.2A.} & \S\S\ 16.6, 16.7 & \S\ 16.2 \\
+54 & \textbf{Le déphasage se lit après factorisation}\newline \textcolor{ink}{\textbf{16.2 A}}~--- Développez l’argument du sinus, puis remettez 2 en facteur. Quel nombre représente le déplacement horizontal ? & \S\S\ 16.6, 16.7 & \S\ 16.2 \\
 \addlinespace[7pt]
 
-55 & \textbf{Tours par minute, radians par seconde et période}\newline {\footnotesize Convertir les unités et préciser le sens de rotation; exercices A.1A-B.} & \S\S\ A.1, A.8 & \S\ A.1 \\
+55 & \textbf{Tours par minute, radians par seconde et période}\newline \textcolor{ink}{\textbf{A.1 A}}~--- Convertissez les tours en radians et les minutes en secondes. Contrôlez le signe avec le sens de rotation. & \S\S\ A.1, A.8 & \S\ A.1 \\
 \addlinespace[7pt]
 
-56 & \textbf{Un temps de doublement existe-t-il vraiment ?}\newline {\footnotesize Vérifier si un doublement futur existe; modèles de croissance et de décroissance, complétés par des cas limites.} & \S\S\ 6.6, 6.8 & \S\S\ 6.5, 6.6 \\
+56 & \textbf{Un temps de doublement existe-t-il vraiment ?}\newline \textcolor{ink}{\textbf{6.6 C}}~--- Un facteur de 0,85 fait-il croître la quantité ? Décidez si un doublement futur est possible sans résoudre d’équation. & \S\S\ 6.6, 6.8 & \S\S\ 6.5, 6.6 \\
 \addlinespace[7pt]
 
-57 & \textbf{Période, longueur d'onde et vitesse de propagation}\newline {\footnotesize Distinguer période temporelle, longueur d’onde et propagation; exercices A.5A-C.} & \S\ A.5 & \S\ A.5 \\
+57 & \textbf{Période, longueur d'onde et vitesse de propagation}\newline \textcolor{ink}{\textbf{A.5 A}}~--- Fixez d’abord la position, puis le temps. Quelle répétition se mesure en secondes et laquelle en mètres ? & \S\ A.5 & \S\ A.5 \\
 \addlinespace[7pt]
 
-58 & \textbf{La calculatrice ne donne pas toutes les solutions trigonométriques}\newline {\footnotesize Passer d’une valeur principale à toutes les solutions de l’équation sur l’intervalle demandé.} & \S\S\ 16.3, 16.4, 16.7 & \S\S\ 16.3, 16.4 \\
+58 & \textbf{La calculatrice ne donne pas toutes les solutions trigonométriques}\newline \textcolor{ink}{\textbf{16.4 A}}~--- Placez les points du cercle qui ont la hauteur demandée. Ajoutez ensuite les tours complets. & \S\S\ 16.3, 16.4, 16.7 & \S\S\ 16.3, 16.4 \\
 \addlinespace[7pt]
 
-59 & \textbf{Deux côtés et un angle : zéro, un ou deux triangles}\newline {\footnotesize Examiner les deux angles candidats de la loi des sinus et vérifier la possibilité d’un triangle non dégénéré.} & \S\S\ 15.4, 15.5 & \S\ 15.5 \\
+59 & \textbf{Deux côtés et un angle : zéro, un ou deux triangles}\newline \textcolor{ink}{\textbf{15.5 B}}~--- Testez aussi l’angle supplémentaire. Dans chaque cas, reste-t-il un angle strictement positif ? & \S\S\ 15.4, 15.5 & \S\ 15.5 \\
 \addlinespace[7pt]
 
-60 & \textbf{Déterminant nul : aucune solution ou une infinité ?}\newline {\footnotesize Distinguer absence d’inverse et incompatibilité ; exemple 12.4A et synthèse S1 du chapitre 12.} & \S\S\ 12.7, 12.8, 12.9 & \S\S\ 12.4, 12.7 \\
+60 & \textbf{Déterminant nul : aucune solution ou une infinité ?}\newline \textcolor{ink}{\textbf{12.7 A}}~--- Pour des lignes proportionnelles à gauche, comparez aussi les seconds membres avant de conclure. & \S\S\ 12.7, 12.8, 12.9 & \S\S\ 12.4, 12.7 \\
 \addlinespace[7pt]
 
-61 & \textbf{Un comité n’est pas un podium}\newline {\footnotesize Décider si l’ordre distingue deux résultats et corriger le comptage multiple d’un même groupe.} & \S\S\ 7.8, 7.9 & \S\ 7.8 \\
+61 & \textbf{Un comité n’est pas un podium}\newline \textcolor{ink}{\textbf{7.8 A}}~--- Combien de podiums différents donnent le même groupe de trois personnes ? & \S\S\ 7.8, 7.9 & \S\ 7.8 \\
 \addlinespace[7pt]
 
-62 & \textbf{Des résultats possibles ne sont pas forcément équiprobables}\newline {\footnotesize Justifier le poids des issues élémentaires avant d’appliquer un rapport de nombres de cas.} & \S\S\ 8.2, 8.9 & \S\S\ 8.2, 8.4 \\
+62 & \textbf{Des résultats possibles ne sont pas forcément équiprobables}\newline \textcolor{ink}{\textbf{8.2 B}}~--- Sur la grille des couples de dés, comparez le nombre de cases associées aux sommes 10, 11 et 12. & \S\S\ 8.2, 8.9 & \S\S\ 8.2, 8.4 \\
 \addlinespace[7pt]
 
-63 & \textbf{Sans remise : actualiser les probabilités conditionnelles}\newline {\footnotesize Mettre à jour la composition du sac, multiplier le long des chemins et additionner les cas disjoints.} & \S\S\ 8.3, 8.9 & \S\ 8.3 \\
+63 & \textbf{Sans remise : actualiser les probabilités conditionnelles}\newline \textcolor{ink}{\textbf{8.3 C}}~--- Écrivez la règle du produit, puis appliquez-la à deux tirages sans remise. Quel effectif change au second tirage ? & \S\S\ 8.3, 8.9 & \S\ 8.3 \\
 \addlinespace[7pt]
 
-64 & \textbf{Vecteur normal ou vecteur directeur ?}\newline {\footnotesize Lire les coefficients cartésiens et vérifier une direction par le produit scalaire et l’appartenance des points.} & \S\S\ 10.2, 10.7 & \S\ 10.2 \\
+64 & \textbf{Vecteur normal ou vecteur directeur ?}\newline \textcolor{ink}{\textbf{10.2 A}}~--- Vérifiez que le produit scalaire de votre direction avec le vecteur normal est nul. & \S\S\ 10.2, 10.7 & \S\ 10.2 \\
 \addlinespace[7pt]
 
-65 & \textbf{Degrés dans les formules en radians}\newline {\footnotesize Identifier l’unité exigée par une formule ou un mode de calcul, convertir et vérifier la fraction du cercle.} & \S\S\ 14.1, 14.6, 14.7 & \S\S\ 14.6, 14.7 \\
+65 & \textbf{Degrés dans les formules en radians}\newline \textcolor{ink}{\textbf{14.7 C}}~--- Vérifiez le mode de la calculatrice. À quelle fraction d’un tour correspond l’angle donné en radians ? & \S\S\ 14.1, 14.6, 14.7 & \S\S\ 14.6, 14.7 \\
 \addlinespace[7pt]
 
-66 & \textbf{Condenser des logarithmes ne change pas le domaine}\newline {\footnotesize Conserver les conditions de positivité de chaque argument avant de condenser et filtrer les solutions candidates.} & \S\S\ 6.4, 6.8 & \S\ 6.4 \\
+66 & \textbf{Condenser des logarithmes ne change pas le domaine}\newline \textcolor{ink}{\textbf{6.4 B}}~--- Imposez séparément la positivité des deux arguments. Écartez tout candidat qui enfreint une condition. & \S\S\ 6.4, 6.8 & \S\ 6.4 \\
 \addlinespace[7pt]
 
-67 & \textbf{Fonction réciproque ou inverse d’une valeur ?}\newline {\footnotesize Distinguer l’opération qui retrouve une entrée de l’inverse numérique d’une sortie, avec leurs domaines respectifs.} & \S\ 3.5 & \S\ 3.5 \\
+67 & \textbf{Fonction réciproque ou inverse d’une valeur ?}\newline \textcolor{ink}{\textbf{3.5 A}}~--- Pour retrouver une entrée, défaites les opérations dans l’ordre inverse. Vérifiez les deux compositions. & \S\ 3.5 & \S\ 3.5 \\
 \addlinespace[7pt]
 
-68 & \textbf{Une projection signée n’est pas une longueur}\newline {\footnotesize Distinguer composante signée, projection vectorielle et longueur, puis contrôler le résidu perpendiculaire.} & \S\S\ 9.4, 9.7 & \S\ 9.7 \\
+68 & \textbf{Une projection signée n’est pas une longueur}\newline \textcolor{ink}{\textbf{9.7 B}}~--- Soustrayez la projection du vecteur initial. Le résidu est-il perpendiculaire à la direction choisie ? & \S\S\ 9.4, 9.7 & \S\ 9.7 \\
 \addlinespace[7pt]
 
-69 & \textbf{Au moins un ne signifie pas exactement un}\newline {\footnotesize Détecter le comptage multiple d’une position marquée et compter des chaînes par complément ou par cas disjoints.} & \S\S\ 7.6, 7.9 & \S\ 7.6 \\
+69 & \textbf{Au moins un ne signifie pas exactement un}\newline \textcolor{ink}{\textbf{7.6 A}}~--- Comptez les chaînes qui ne contiennent aucun 1. Pourquoi marquer une position peut-il compter une chaîne plusieurs fois ? & \S\S\ 7.6, 7.9 & \S\ 7.6 \\
 \addlinespace[7pt]
 
-70 & \textbf{Espérance : gain net et résultat incertain}\newline {\footnotesize Inclure tous les coûts dans la variable aléatoire et distinguer une moyenne théorique d’un résultat garanti.} & \S\S\ 8.6, 8.9 & \S\ 8.6 \\
+70 & \textbf{Espérance : gain net et résultat incertain}\newline \textcolor{ink}{\textbf{8.6 B}}~--- Déduisez le prix du jeu dans les deux issues avant de pondérer les gains nets. & \S\S\ 8.6, 8.9 & \S\ 8.6 \\
 \addlinespace[7pt]
 
-71 & \textbf{Région non bornée : l’optimum peut exister}\newline {\footnotesize Séparer la géométrie de la région admissible de la direction de l’objectif et prouver l’atteinte ou l’absence d’un optimum.} & \S\S\ 13.4, 13.7 & \S\ 13.4 \\
+71 & \textbf{Région non bornée : l’optimum peut exister}\newline \textcolor{ink}{\textbf{13.4 B}}~--- Donnez une suite de points admissibles dont la somme des coordonnées augmente sans limite. & \S\S\ 13.4, 13.7 & \S\ 13.4 \\
 \addlinespace[7pt]
 
-72 & \textbf{Du maximum au minimum suivant : une demi-période}\newline {\footnotesize Reconstituer une sinusoïde à partir d’extrema consécutifs et distinguer demi-période, période et informations insuffisantes.} & \S\S\ A.7, A.8 & \S\ A.7 \\
+72 & \textbf{Du maximum au minimum suivant : une demi-période}\newline \textcolor{ink}{\textbf{A.7 A}}~--- De 2 à 10, passez-vous d’un maximum à un minimum ou au maximum suivant ? Vérifiez votre période avec 18. & \S\S\ A.7, A.8 & \S\ A.7 \\
 \addlinespace[7pt]
 
-73 & \textbf{Ce qui décroît, c’est l’écart à l’équilibre}\newline {\footnotesize Appliquer la décroissance exponentielle à l’écart à la température ambiante et vérifier les seuils accessibles dans le modèle.} & \S\ 6.8 & \S\ 6.8 \\
+73 & \textbf{Ce qui décroît, c’est l’écart à l’équilibre}\newline \textcolor{ink}{\textbf{6.8 C}}~--- Soustrayez la température ambiante. Quelle quantité tend vers zéro lorsque le temps augmente ? & \S\ 6.8 & \S\ 6.8 \\
 \addlinespace[7pt]
 
 \end{longtable}
