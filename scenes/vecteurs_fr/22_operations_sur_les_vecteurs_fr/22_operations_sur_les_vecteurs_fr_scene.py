@@ -93,14 +93,12 @@ VOICE_SPEED = 0.86
 # ---------------------------------------------------------------------------
 SCRIPT = [
     {
-        "caption": "Comment les coordonnées décrivent-elles un déplacement ?",
         "ssml": tts.ssml(
             "Comment les opérations sur les coordonnées deviennent-elles des déplacements visibles ? "
             "<break time='350ms'/>Nous allons partir du mouvement, puis écrire la formule."
         ),
     },
     {
-        "caption": "Additionner, c’est enchaîner deux déplacements.",
         "ssml": tts.ssml(
             "Partons de l'origine. "
             f"<bookmark mark='u_move'/>Le vecteur {tts.char('u')} avance de trois unités vers la droite "
@@ -114,7 +112,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Deux ordres, le même point d’arrivée.",
         "ssml": tts.ssml(
             "Plaçons maintenant les deux vecteurs au même point de départ. "
             f"<bookmark mark='u_then_v'/>On peut suivre {tts.char('u')} puis {tts.char('v')}. "
@@ -124,30 +121,27 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Un scalaire étire, réduit ou renverse le sens.",
         "ssml": tts.ssml(
-            f"Prenons le vecteur {tts.char('u')} de composantes deux et un. "
-            f"<bookmark mark='scalar_question'/>Que vaut le produit du scalaire {tts.char('k')} et de ce vecteur ? "
-            f"<bookmark mark='double'/>Le vecteur deux {tts.char('u')} reste sur la même droite, garde le même sens, "
-            "et double la longueur. "
-            f"<bookmark mark='negative_half'/>Moins un demi {tts.char('u')} reste parallèle, "
-            "réduit la longueur de moitié, et prend le sens opposé. "
+            f"Prenons un nouveau vecteur {tts.char('u')} de composantes deux et un. "
+            f"<bookmark mark='scalar_question'/>Choisissons un nombre réel {tts.char('k')}. Que vaut le produit de ce nombre par le vecteur ? "
+            f"<bookmark mark='double'/>Deux fois {tts.char('u')} donne quatre, deux. "
+            "La longueur double et le sens reste le même. "
+            "<bookmark mark='negative_half'/>Multiplions maintenant chaque composante par moins un demi. "
+            "On obtient moins un, moins un demi. La flèche est deux fois plus courte et son sens est inversé. "
             f"<bookmark mark='zero_scalar'/>Zéro fois {tts.char('u')} donne le vecteur nul. "
-            "<bookmark mark='scalar_rule'/>Le scalaire multiplie chaque composante."
+            f"<bookmark mark='scalar_rule'/>Le scalaire multiplie chaque composante. Les doubles barres désignent la longueur du vecteur. Cette longueur est multipliée par la valeur absolue de {tts.char('k')}."
         ),
     },
     {
-        "caption": "Soustraire v, c’est ajouter son opposé.",
         "ssml": tts.ssml(
             f"Pour soustraire {tts.char('v')}, on construit le vecteur opposé. "
-            f"<bookmark mark='opposite'/>Moins {tts.char('v')} a la même longueur que {tts.char('v')}, "
-            "mais le sens contraire. "
+            f"<bookmark mark='opposite'/>Changeons les deux signes. Le vecteur opposé de {tts.char('v')} vaut un, moins deux. "
+            "Sa longueur reste la même et son sens est inversé. "
             f"<bookmark mark='subtract_path'/>On l'ajoute ensuite à {tts.char('u')}. "
             "<bookmark mark='subtract_components'/>Coordonnée par coordonnée, soustraire revient à ajouter l'opposé."
         ),
     },
     {
-        "caption": "Pour AB : arrivée moins départ.",
         "ssml": tts.ssml(
             "Quand un vecteur relie deux points, l'ordre devient essentiel. "
             f"<bookmark mark='ab_arrow'/>Pour aller de {tts.char('A')} vers {tts.char('B')}, on fait arrivée moins départ : {tts.char('B')} moins {tts.char('A')}. "
@@ -156,17 +150,15 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Dans R³, la règle reste coordonnée par coordonnée.",
         "ssml": tts.ssml(
-            "Le passage à trois dimensions ne change pas la règle. "
-            "<bookmark mark='r3_first'/>On additionne les premières coordonnées. "
-            "<bookmark mark='r3_second'/>Puis les deuxièmes. "
-            "<bookmark mark='r3_third'/>Puis les troisièmes. "
-            "<bookmark mark='r3_done'/>Le résultat possède encore trois composantes."
+            "Prenons l’exemple du manuel dans l’espace. Additionnons les composantes de même rang. "
+            "<bookmark mark='r3_first'/>Deux plus le nombre moins quatre donne moins deux. "
+            "<bookmark mark='r3_second'/>Moins un plus cinq donne quatre. "
+            "<bookmark mark='r3_third'/>Trois plus un donne quatre. "
+            "<bookmark mark='r3_done'/>La somme a donc pour composantes moins deux, quatre et quatre."
         ),
     },
     {
-        "caption": "Mouvement, composantes, formule : trois vues d’une même opération.",
         "ssml": tts.ssml(
             "À retenir. "
             "<bookmark mark='recap_add'/>Additionner, c'est enchaîner les déplacements. "
@@ -216,7 +208,7 @@ class OperationsVecteursFR(BaseScene):
     @contextmanager
     def narrated(self, item: dict[str, str]):
         if self._voiceover_enabled:
-            with self.voiceover(text=item["ssml"], subcaption=item["caption"]) as tracker:
+            with self.voiceover(text=item["ssml"], subcaption=tts.strip_ssml(item["ssml"])) as tracker:
                 yield tracker
         else:
             yield _NoVoiceTracker()
@@ -368,16 +360,16 @@ class OperationsVecteursFR(BaseScene):
     # Scene
     # ------------------------------------------------------------------
     def _chapter_narration(self, spoken):
-        return self.narrated({"ssml": tts.ssml(spoken), "caption": tts.strip_ssml(spoken)})
+        return self.narrated({"ssml": tts.ssml(spoken)})
 
     def _finish_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Additionner les composantes correspondantes.', 'Multiplier chaque composante par le scalaire.', 'Soustraire revient à ajouter le vecteur opposé.'),
-            'u=(2,-1,3),\\quad v=(-1,4,2)',
+            'u=(2,-1,3),\\quad v=(-4,5,1)',
             'Calculez u + v dans l’espace.\nVérifiez les trois composantes.',
             recap_spoken='Additionner les composantes correspondantes. Multiplier chaque composante par le scalaire. Soustraire revient à ajouter le vecteur opposé.',
-            practice_spoken='Reprenez les deux vecteurs de l’espace, u et v. Calculez leur somme en associant les composantes correspondantes, puis vérifiez chaque signe.',
+            practice_spoken='Reprenez les vecteurs de composantes deux, moins un, trois et moins quatre, cinq, un. Calculez leur somme en associant les composantes correspondantes, puis vérifiez chaque signe.',
             narration=self._chapter_narration,
         )
 
@@ -552,7 +544,7 @@ class OperationsVecteursFR(BaseScene):
 
         # 3. Scalar multiplication
         # --------------------------------------------------------------
-        heading = self.make_heading("Multiplier par un scalaire")
+        heading = self.make_heading("Multiplier un vecteur par un réel")
         plane = self.make_plane(
             x_range=(-3, 6, 1),
             y_range=(-3, 4, 1),
@@ -592,20 +584,16 @@ class OperationsVecteursFR(BaseScene):
             offset=DOWN * 0.7,
         )
 
-        positive_rule = VGroup(
-            MathTex(r"k>0", font_size=34, color=RESULT),
-            Text("même direction et même sens", font_size=25),
-        ).arrange(RIGHT, buff=0.28)
-        negative_rule = VGroup(
-            MathTex(r"k<0", font_size=34, color=WARN),
-            Text("même direction, sens opposé", font_size=25),
-        ).arrange(RIGHT, buff=0.28)
-        zero_rule = VGroup(
-            MathTex(r"k=0", font_size=34),
-            MathTex(r"0\vec u=\vec 0", font_size=34),
-        ).arrange(RIGHT, buff=0.35)
-        scalar_formula = MathTex(r"k(x,y)=(kx,ky)", font_size=46, color=ACCENT)
+        given_vector = MathTex(r"\vec u=(2,1),\quad k\in\mathbb R", font_size=38)
+        positive_rule = MathTex(r"2\vec u=(4,2)", font_size=39)
+        negative_rule = MathTex(r"-\tfrac12\vec u=(-1,-\tfrac12)", font_size=39)
+        zero_rule = MathTex(r"0\vec u=(0,0)=\vec 0", font_size=39)
+        scalar_formula = VGroup(
+            MathTex(r"k(x,y)=(kx,ky)", font_size=39),
+            MathTex(r"\|k\vec u\|=|k|\,\|\vec u\|", font_size=39),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
         scalar_panel = self.formula_panel(
+            given_vector,
             positive_rule,
             negative_rule,
             zero_rule,
@@ -616,14 +604,14 @@ class OperationsVecteursFR(BaseScene):
 
         with self.narrated(SCRIPT[3]):
             self.play(FadeIn(heading), Create(plane), Create(support_line), run_time=1.0)
-            self.play(GrowArrow(u_arrow), FadeIn(u_label), run_time=0.9)
+            self.play(GrowArrow(u_arrow), FadeIn(u_label), FadeIn(scalar_panel[0]), FadeIn(given_vector), run_time=0.9)
             self.sync("scalar_question")
             self.play(FadeIn(scalar_question), run_time=0.55)
             self.sync("double", 1.8)
             self.play(
                 FadeOut(scalar_question), GrowArrow(double_arrow), FadeIn(double_label), run_time=1.0,
             )
-            self.play(FadeIn(scalar_panel[0]), FadeIn(positive_rule), run_time=0.8)
+            self.play(FadeIn(positive_rule), run_time=0.8)
             self.bring_to_front(u_arrow, u_label)
             self.sync("negative_half", 0.65)
             self.play(GrowArrow(negative_half_arrow), FadeIn(negative_label), run_time=1.0)
@@ -776,9 +764,9 @@ class OperationsVecteursFR(BaseScene):
 
         # 6. Extension to R^3 with hidden result entries
         # --------------------------------------------------------------
-        heading = self.make_heading("Même règle dans ℝ³")
+        heading = self.make_heading("Manuel 9.2 — Additionner dans ℝ³")
         vector_u = Matrix([[2], [-1], [3]], element_to_mobject_config={"font_size": 43})
-        vector_v = Matrix([[-1], [4], [2]], element_to_mobject_config={"font_size": 43})
+        vector_v = Matrix([[-4], [5], [1]], element_to_mobject_config={"font_size": 43})
         result_vector = Matrix([["?"], ["?"], ["?"]], element_to_mobject_config={"font_size": 43})
         plus = MathTex("+", font_size=52)
         equals = MathTex("=", font_size=52)
@@ -789,9 +777,9 @@ class OperationsVecteursFR(BaseScene):
         entries_v = vector_v.get_entries()
         result_entries = result_vector.get_entries()
         calculations = [
-            (r"2+(-1)=1", "1", "r3_first"),
-            (r"-1+4=3", "3", "r3_second"),
-            (r"3+2=5", "5", "r3_third"),
+            (r"2+(-4)=-2", "-2", "r3_first"),
+            (r"-1+5=4", "4", "r3_second"),
+            (r"3+1=4", "4", "r3_third"),
         ]
         current_highlight: VGroup | None = None
         current_calc: MathTex | None = None
@@ -805,7 +793,8 @@ class OperationsVecteursFR(BaseScene):
                     SurroundingRectangle(entries_v[index], color=SECONDARY, buff=0.1, stroke_width=3),
                 )
                 calc = MathTex(calculation, font_size=39, color=RESULT).move_to(DOWN * 2.42)
-                new_entry = MathTex(value, font_size=43, color=RESULT).move_to(result_entries[index])
+                new_entry = MathTex(value, font_size=43, color=RESULT)
+                new_entry.match_height(entries_u[index]).move_to(result_entries[index])
                 if current_highlight is None:
                     self.play(Create(highlight), Write(calc), run_time=0.8)
                 else:

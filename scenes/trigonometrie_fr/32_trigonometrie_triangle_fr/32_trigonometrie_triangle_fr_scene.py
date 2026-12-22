@@ -102,11 +102,32 @@ class TrigonometrieTriangleFR(TeachingScene):
         self.explain('Si l’on multiplie toutes les longueurs par deux, les rapports ne changent pas.', similar_triangles, a, hold=4)
         self.explain('Des triangles rectangles ayant le même angle aigu sont semblables. Les longueurs changent avec l’échelle, mais pas ces rapports.', b, hold=4)
 
-        a = panel(self.formula(r'\sin30^\circ=\frac12,\qquad\frac{\text{opposé}}{10}=\frac12', 38))
-        b = self.formula(r'\text{opposé}=10\times\frac12=5', 40)
-        self.new_page('Retrouver une longueur', a, b)
-        self.explain('Dans un autre triangle rectangle, l’angle choisi vaut trente degrés et l’hypoténuse mesure dix. Cherchons le côté opposé.', a, hold=4)
-        self.explain('Le sinus de trente degrés vaut une moitié. Le côté opposé mesure donc cinq. Sur une calculatrice, le mode degrés doit correspondre à l’unité de l’angle.', b, hold=4)
+        # MAT0339, exercice 15.1. The angle is measured at ground level.
+        building = self.right_triangle(
+            1.8, 1.8 * math.tan(math.radians(52)),
+            (r'40\,\mathrm{m}', 'h', r'\text{visée}'), angle_label=r'52^\circ',
+        )
+        relation = panel(self.formula(r'\tan52^\circ=\frac{h}{40}', 38))
+        height = panel(self.formula(r'h=40\tan52^\circ\approx51{,}20\,\mathrm{m}', 38))
+        calculation = VGroup(relation, height).arrange(DOWN, buff=0.32)
+        self.new_page('Cahier 15.1 • La hauteur d’un bâtiment',
+                      VGroup(building, calculation).arrange(RIGHT, buff=0.9))
+        self.explain(
+            'À quarante mètres du pied d’un bâtiment, on voit le sommet sous un angle de '
+            'cinquante-deux degrés. Le sol est horizontal et l’instrument est au sol. '
+            'Comment trouver la hauteur sans mesurer la ligne de visée ?',
+            building, hold=6,
+        )
+        self.explain(
+            'On connaît le côté adjacent et on cherche le côté opposé. '
+            'La tangente relie ces deux côtés sans faire intervenir l’hypoténuse.',
+            relation, hold=5,
+        )
+        self.explain(
+            'En mode degrés, on obtient environ cinquante et un mètres et vingt centimètres. '
+            'L’angle dépasse quarante-cinq degrés. La hauteur doit donc dépasser quarante mètres.',
+            height, hold=6,
+        )
 
         play_chapter_outline(self, CHAPTERS, 2, 'Relions les rapports à Pythagore, puis changeons d’angle.', narration=narration)
         a = panel(self.formula(r'\sin^2\theta+\cos^2\theta=\frac9{25}+\frac{16}{25}=1', 36))

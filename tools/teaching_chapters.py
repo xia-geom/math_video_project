@@ -112,6 +112,24 @@ def _capsule_format(scene, override):
     return getattr(scene, 'capsule_protocol', False) if override is None else override
 
 
+def play_formula_steps(scene, heading, rows, *, narration):
+    """Keep earlier lines visible while each new line is explained."""
+    title = (capsule_heading(heading) if _capsule_format(scene, None) else
+             Text(heading, font_size=38, color=INK).move_to([0, 2.75, 0]))
+    body = VGroup(*(MathTex(formula, font_size=41, color=INK) for formula, _, _ in rows))
+    body.arrange(DOWN, buff=0.46).move_to(DOWN * 0.35)
+    card = VGroup(title, body)
+    assert_card_fits(card)
+    if body.get_top()[1] > title.get_bottom()[1] - 0.35:
+        raise ValueError("Split the worked example before the title overlaps.")
+    scene.play(FadeIn(title), run_time=0.5)
+    for line, (_, explanation, hold) in zip(body, rows, strict=True):
+        scene.play(FadeIn(line), run_time=0.5)
+        with narration(explanation):
+            scene.wait(hold)
+    scene.play(FadeOut(card), run_time=0.5)
+
+
 def play_lesson_opening(scene, title, objective, *, narration=None, capsule_protocol=None):
     from tools.faculty_branding import faculty_signature
 

@@ -39,6 +39,7 @@ from manim_voiceover import VoiceoverScene
 import tools.tts as tts
 from tools.teaching_chapters import (
     play_chapter_outline,
+    play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
@@ -65,7 +66,6 @@ VOICE_SPEED = 0.82
 SCRIPT_SEGMENTS = [
     {
         "name": "intro",
-        "caption": "Pourquoi une droite ici, et une courbe là ?",
         "ssml": tts.ssml(
             "Pourquoi certains tableaux de valeurs produisent-ils une droite, tandis que d'autres produisent une courbe ? "
             "<bookmark mark='bk_intro_title'/> "
@@ -80,7 +80,6 @@ SCRIPT_SEGMENTS = [
     },
     {
         "name": "affine",
-        "caption": "Affine : un même gain à chaque pas donne une droite.",
         "ssml": tts.ssml(
             "Commençons par le cas le plus régulier. "
             "<bookmark mark='bk_affine_table'/> "
@@ -94,12 +93,12 @@ SCRIPT_SEGMENTS = [
             "<bookmark mark='bk_affine_formula'/> "
             "Dans notre exemple, la règle est f de x égale deux x plus un. "
             "<bookmark mark='bk_affine_general'/> "
-            f"Plus généralement, une fonction affine s'écrit {tts.char('a')} multiplié par x, plus b. Le nombre {tts.char('a')} représente le gain pour un pas de un, et b la valeur de départ."
+            f"Dans une fonction affine, les coefficients {tts.char('a')} et {tts.char('b')} sont réels. "
+            f"Le premier mesure la variation pour un pas de un. Le second donne la valeur en zéro."
         ),
     },
     {
         "name": "transition",
-        "caption": "Et si le gain lui-même changeait ?",
         "ssml": tts.ssml(
             "Le modèle affine fonctionne parce que le gain reste constant. "
             "<bookmark mark='bk_transition_constant'/> "
@@ -112,7 +111,6 @@ SCRIPT_SEGMENTS = [
     },
     {
         "name": "quadratique",
-        "caption": "Quadratique : les premiers écarts changent régulièrement.",
         "ssml": tts.ssml(
             "Prenons un carré dont le côté grandit d'une unité à la fois. "
             "<bookmark mark='bk_quad_square1'/> "
@@ -134,25 +132,25 @@ SCRIPT_SEGMENTS = [
             "<bookmark mark='bk_quad_example_formula'/> "
             "Ici, la règle est simplement g de x égale x carré. "
             "<bookmark mark='bk_quad_general_form'/> "
-            f"La famille quadratique générale s'écrit {tts.char('a')} multiplié par x au carré, plus b multiplié par x, plus c, avec {tts.char('a')} non nul. Le sommet et l'ouverture seront étudiés séparément."
+            "Une fonction quadratique réelle a trois coefficients réels. "
+            f"Le coefficient {tts.char('a')} du carré doit être non nul. S’il vaut zéro, "
+            "le terme du second degré disparaît et on retrouve une fonction affine."
         ),
     },
     {
         "name": "comparaison",
-        "caption": "Affine ou quadratique : quel niveau d'écart est constant ?",
         "ssml": tts.ssml(
             "Nous pouvons maintenant comparer les deux modèles sans apprendre une liste de faits isolés. "
             "<bookmark mark='bk_compare_affine'/> "
             "Dans un modèle affine, les premiers écarts sont constants, et le graphe est une droite. "
             "<bookmark mark='bk_compare_quadratic'/> "
-            "Dans un modèle quadratique, les premiers écarts changent, mais les deuxièmes écarts sont constants, et le graphe est une parabole. "
+            "Dans un modèle quadratique, les premiers écarts changent, les deuxièmes écarts sont constants et non nuls. Le graphe est une parabole. "
             "<bookmark mark='bk_compare_condition'/> "
             "Attention : ce test par les écarts suppose que les valeurs de x sont espacées régulièrement."
         ),
     },
     {
         "name": "quiz",
-        "caption": "Mini-quiz : affine, quadratique, ou ni l'un ni l'autre.",
         "ssml": tts.ssml(
             "Mini-quiz. "
             "<bookmark mark='bk_quiz_intro'/> "
@@ -165,7 +163,6 @@ SCRIPT_SEGMENTS = [
     },
     {
         "name": "conclusion",
-        "caption": "À retenir : premiers écarts ou deuxièmes écarts.",
         "ssml": tts.ssml(
             "Retenons l'idée centrale. "
             "<bookmark mark='bk_recap_affine'/> "
@@ -226,7 +223,7 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
     @contextmanager
     def narrated(self, item: dict[str, str]):
         if self._voiceover_enabled:
-            with self.voiceover(text=item["ssml"], subcaption=item["caption"]) as tracker:
+            with self.voiceover(text=item["ssml"], subcaption=tts.strip_ssml(item["ssml"])) as tracker:
                 yield tracker
         else:
             yield _NoVoiceTracker()
@@ -236,7 +233,7 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
             super().wait_until_bookmark(mark)
 
     def _card_narration(self, spoken):
-        return self.narrated({"ssml": tts.ssml(spoken), "caption": spoken})
+        return self.narrated({"ssml": tts.ssml(spoken)})
 
     def _chapter(self, active, *, preserve_content=False):
         play_chapter_outline(self, CHAPTERS, active, CHAPTER_CUES[active],
@@ -266,6 +263,7 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
         self._chapter(2)
         self.comparaison_segment()
         self._chapter(3)
+        self._workbook_model()
         self.quiz_segment()
         self.conclusion_segment()
 
@@ -555,7 +553,7 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
         heading = self._title("1. Même gain à chaque pas", "le modèle affine")
         demo = self.build_affine_demo()
         formula = MathTex(r"f(x)=2x+1", font_size=49).next_to(heading, DOWN, buff=0.25)
-        general_formula = MathTex(r"f(x)=ax+b", font_size=49).move_to(formula)
+        general_formula = MathTex(r"f(x)=ax+b,\quad a,b\in\mathbb{R}", font_size=46).move_to(formula)
         rule = self._pill("premiers écarts constants", ACCENT, font_size=24).to_edge(DOWN, buff=0.35)
 
         with self.narrated(SCRIPT_SEGMENTS[1]):
@@ -681,7 +679,8 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
 
             graph = self.build_quadratic_graph()
             example_formula = MathTex(r"g(x)=x^2", font_size=50).next_to(heading, DOWN, buff=0.22)
-            general_formula = MathTex(r"g(x)=ax^2+bx+c,\quad a\neq0", font_size=46).move_to(example_formula)
+            general_formula = MathTex(r"g(x)=ax^2+bx+c,\quad a,b,c\in\mathbb{R},\quad a\neq0",
+                                      font_size=46).move_to(example_formula)
             family_note = Text("une famille de paraboles", font_size=25, color=QUAD).next_to(example_formula, DOWN, buff=0.12)
 
             self.play(FadeOut(VGroup(square, panel["group"])), run_time=0.7)
@@ -703,7 +702,7 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
     def comparaison_segment(self) -> None:
         heading = self._title("Comparer les deux modèles", "chercher le niveau où l'écart devient constant")
         affine_card = self._model_card("Affine", r"f(x)=ax+b", "1ers écarts constants", quadratic=False)
-        quadratic_card = self._model_card("Quadratique", r"g(x)=ax^2+bx+c", "2es écarts constants", quadratic=True)
+        quadratic_card = self._model_card("Quadratique", r"g(x)=ax^2+bx+c,\ a\ne0", "2es écarts constants non nuls", quadratic=True)
         cards = VGroup(affine_card, quadratic_card).arrange(RIGHT, buff=0.55).next_to(heading, DOWN, buff=0.4)
         condition = VGroup(
             Text("Condition du test :", font_size=27, color=WARN),
@@ -720,6 +719,24 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
             self.wait(0.7)
 
         self.play(FadeOut(VGroup(heading, cards, condition)), run_time=0.75)
+
+    def _workbook_model(self):
+        play_formula_steps(self, "Cahier 4.5 A · Quel modèle convient ?", (
+            (r"\begin{array}{c|rrrrr}x&0&1&2&3&4\\f(x)&2&7&14&23&34\end{array}",
+             "Le pas vaut un. À partir de la ligne du bas, calculez les écarts successifs, "
+             "puis les écarts entre ces écarts.", 6),
+            (r"\Delta f:\quad 5,\ 7,\ 9,\ 11\qquad\Delta^2 f:\quad 2,\ 2,\ 2",
+             "Les premiers écarts augmentent de deux à chaque pas. Les seconds sont donc "
+             "constants et non nuls. Essayons un modèle quadratique.", 4),
+            (r"f(x)-x^2:\quad 2,\ 6,\ 10,\ 14,\ 18",
+             "Le carré a lui aussi des seconds écarts égaux à deux. Retirons le carré de "
+             "chaque entrée à la sortie correspondante. Il reste une suite de premier terme "
+             "deux qui augmente de quatre à chaque pas.", 5),
+            (r"f(x)=x^2+4x+2,\qquad f(4)=16+16+2=34",
+             "Ajoutons le carré au modèle affine trouvé. Vérifions en quatre. On retrouve "
+             "bien trente-quatre. Le modèle convient aux cinq points. Ces données seules "
+             "ne garantissent pas son comportement au-delà du tableau.", 5),
+        ), narration=self._card_narration)
 
     def quiz_segment(self) -> None:
         heading = self._title("Mini-quiz", "classer sans deviner")

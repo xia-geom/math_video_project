@@ -101,24 +101,52 @@ class EquationsDroitePlanFR(TeachingScene):
         self.explain('Un seul paramètre suffit pour parcourir cette droite. Une seule équation cartésienne non triviale dans l’espace décrit plutôt un plan.', b, hold=4)
 
         play_chapter_outline(self, CHAPTERS, 2,
-                             'Définir et tester un plan. Une normale définit le plan et son équation teste les points.',
+                             'Définir et tester un plan. Un point et une normale non nulle déterminent un plan.',
                              narration=self._chapter_narration)
 
+        # MAT0339 §9.8. The preceding videos have not introduced the dot product.
+        a = self.formula(r'\vec u\cdot\vec v=u_1v_1+u_2v_2+u_3v_3', 38)
+        b = self.formula(r'(1,2,-1)\cdot(2,-1,0)=1\cdot2+2\cdot(-1)+(-1)\cdot0=0', 34)
+        self.new_page('Reconnaître deux directions perpendiculaires', a, b)
+        self.explain('Dans un repère orthonormé, multiplions les composantes de même rang, puis additionnons les produits. Le nombre obtenu est le produit scalaire.', a, hold=5)
+        self.explain('Ici, deux moins deux plus zéro donne zéro. Pour deux vecteurs non nuls, le produit scalaire est nul exactement quand leurs directions sont perpendiculaires.', b, hold=5)
+
         a = self.panel(self.formula(r'A=(1,0,2),\quad\vec n=(1,2,-1)', 38))
-        b = self.panel(self.formula(r'\vec n\cdot\overrightarrow{AM}=0\quad\Longleftrightarrow\quad x+2y-z+1=0', 34))
+        b = self.panel(self.formula(
+            r'\begin{gathered}\vec n\cdot\overrightarrow{AM}=(x-1)+2y-(z-2)\\'
+            r'M\in\Pi\quad\Longleftrightarrow\quad x+2y-z+1=0\end{gathered}', 36))
         self.new_page('Un plan : un point et une normale', a, b)
         self.explain('Pour décrire un plan, choisissons un point et un vecteur normal non nul. Ce vecteur est perpendiculaire à tous les déplacements dans le plan.', a, hold=4)
         self.explain(f'Pour un point M de coordonnées x, {tts.char("y")}, z, on développe le produit scalaire : x moins un, plus deux {tts.char("y")}, moins z plus deux. Il doit être nul, ce qui donne cette équation.', b, hold=5)
 
-        a = self.panel(self.formula(r'M=(3,0,4):\quad3+2\times0-4+1=0', 36))
-        b = self.panel(self.formula(r'N=(3,0,3):\quad3+2\times0-3+1=1\ne0', 36))
-        self.new_page('Tester l’appartenance au plan', a, b)
-        self.explain('Le point trois, zéro, quatre appartient au plan : ses coordonnées donnent zéro.', a, hold=3)
-        self.explain('Le point trois, zéro, trois n’y appartient pas. L’équation est un test d’appartenance, pas seulement une formule à mémoriser.', b, hold=4)
+        equation = self.formula(r'\Pi:x+2y-z+1=0', 38)
+        a = self.formula(r'M=(3,0,4):\quad3+2\times0-4+1=0', 36)
+        b = self.formula(r'N=(3,0,3):\quad3+2\times0-3+1=1\ne0', 36)
+        self.new_page('Tester l’appartenance au plan', equation, a, b)
+        self.explain('Remplaçons les coordonnées du point M. Trois moins quatre plus un donne zéro. Le point est donc dans le plan.', equation, a, hold=4)
+        self.explain('Pour le point N, seule la dernière coordonnée change. Trois plus deux fois zéro, moins trois, plus un donne un. Comme il fallait obtenir zéro, ce point est hors du plan.', b, hold=5)
 
         play_chapter_outline(self, CHAPTERS, 3,
                              'S’entraîner et vérifier. Vérifions les méthodes sur des exemples corrigés.',
                              narration=self._chapter_narration)
+
+        # MAT0339 §10.5. Reuse the line, changing only the plane between the
+        # manual example and the workbook's first exercise.
+        line = self.formula(r'd:(x,y,z)=(1,0,2)+t(2,1,-1),\qquad t\in\mathbb R', 34)
+        a = self.formula(r'x+y+z=4\quad\Longrightarrow\quad(1+2t)+t+(2-t)=4', 34)
+        b = self.formula(r'3+2t=4\quad\Longrightarrow\quad t=\tfrac12,\qquad P=(2,\tfrac12,\tfrac32)', 36)
+        self.new_page('Où la droite coupe-t-elle le plan ?', line, a, b)
+        self.explain('Reprenons notre droite dans l’espace. Cette fois, cherchons son intersection avec un autre plan.', line, hold=4)
+        self.explain(f'Dans le manuel, la somme des trois coordonnées doit valoir quatre. Remplaçons {tts.char("x")}, {tts.char("y")} et {tts.char("z")} par leurs expressions en fonction du même paramètre.', a, hold=5)
+        self.explain('Trois plus deux fois le paramètre vaut quatre. La seule solution est un demi. Les coordonnées du point obtenu sont deux, un demi et trois demis. Leur somme vaut bien quatre.', b, hold=5)
+
+        line = self.formula(r'd:(x,y,z)=(1,0,2)+t(2,1,-1),\qquad x+y+z=6', 34)
+        a = self.formula(r'3+2t=6\quad\Longrightarrow\quad t=\tfrac32,\qquad R=(4,\tfrac32,\tfrac12)', 36)
+        b = self.formula(r'4+\tfrac32+\tfrac12=6', 38)
+        self.new_page('Cahier 10.5 — Si la somme vaut six ?', line, a, b)
+        self.explain('Dans le premier exercice de la section dix point cinq du cahier, la droite reste la même. La somme passe de quatre à six. Avancer d’un pas dans la direction de la droite ajoute deux, puis un, puis retranche un. La somme augmente donc de deux.', line, hold=6)
+        self.explain('Il suffit ainsi d’augmenter le paramètre d’une unité. Il passe d’un demi à trois demis. Sur la droite, cela donne quatre, trois demis et un demi.', a, hold=5)
+        self.explain('Vérifions dans l’équation du plan. Trois demis et un demi font deux. Avec quatre, on obtient bien six.', b, hold=4)
 
         a = self.panel(self.formula(
             r'\begin{gathered}\Pi:x+2y-z+1=0\\'

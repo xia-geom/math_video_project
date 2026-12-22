@@ -148,7 +148,9 @@ SCRIPT = {
         "et de deux factorielle pour les N. <bookmark mark='banana_calculation'/> Le résultat est "
         "cent quatre-vingts. <bookmark mark='general_banana'/> En général, si les types "
         "d'objets ont les multiplicités n indice un jusqu'à n indice k, on divise N factorielle par le "
-        "produit de leurs factorielles. <bookmark mark='end_banana_formula'/>"
+        "produit de leurs factorielles. Chaque mot visible correspond au même nombre "
+        "d’ordres étiquetés. Le quotient compte ces groupes de même taille. "
+        "C’est donc un entier, sans arrondi. <bookmark mark='end_banana_formula'/>"
     ),
     "transfer": (
         "Vérifions. <bookmark mark='pin_example'/> Quatre positions avec dix chiffres "
@@ -692,11 +694,11 @@ class RepetitionsDenombrementFR(VoiceoverScene if VoiceoverScene is not None els
         general_formula = self.make_panel(
             VGroup(
                 MathTex(
-                    r"\boxed{\frac{N!}{n_1!\,n_2!\cdots n_k!}}",
+                    r"\boxed{\frac{N!}{n_1!\,n_2!\cdots n_k!}\in\mathbb N}",
                     font_size=52,
                     color=ACCENT,
                 ),
-                MathTex(r"n_1+n_2+\cdots+n_k=N", font_size=34),
+                MathTex(r"n_1,\ldots,n_k\in\mathbb N,\qquad n_1+n_2+\cdots+n_k=N", font_size=34),
                 Text(
                     "Chaque facteur du dénominateur corrige des échanges invisibles.",
                     font_size=24,

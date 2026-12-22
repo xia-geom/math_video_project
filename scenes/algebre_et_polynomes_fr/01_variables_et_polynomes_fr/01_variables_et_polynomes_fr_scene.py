@@ -17,6 +17,7 @@ CONSISTENCY RULE
 """
 
 import os
+import re
 from contextlib import contextmanager
 from dataclasses import dataclass
 
@@ -53,6 +54,7 @@ from manim import (
 import tools.tts as tts
 from tools.teaching_chapters import (
     play_chapter_outline,
+    play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
@@ -167,19 +169,16 @@ SSML_2B = ssml(
 )
 
 SSML_3A = ssml(
-    "Un polynôme se construit en additionnant des termes."
+    "Un polynôme est une somme finie de monômes."
     "<break time='130ms'/>"
     "On commence par une constante,"
     "<break time='100ms'/>"
-    f"puis on ajoute {_fr(EXPR_A)} {X}."
+    f"ici {_fr(POLY_C)}, puis on ajoute {_fr(POLY_B)} {X}."
 )
 
 SSML_3B = ssml(
-    f"On peut continuer avec {X} au carré,"
-    "<break time='100ms'/>"
-    f"{X} au cube,"
-    "<break time='100ms'/>"
-    "et ainsi de suite."
+    f"Ajoutons {X} au carré. Son coefficient vaut un, même si on ne l’écrit pas. "
+    "Le plus grand exposant est maintenant deux."
 )
 
 SSML_3C = ssml(
@@ -195,15 +194,15 @@ SSML_3C = ssml(
 )
 
 SSML_3D = ssml(
-    "Ces coefficients sont des constantes."
+    "Ces coefficients sont des constantes réelles."
     "<break time='120ms'/>"
     f"Leurs valeurs restent fixées lorsque {X} varie."
 )
 
 SSML_3E = ssml(
-    f"Mais {X}, lui, reste la variable."
-    "<break time='130ms'/>"
-    f"C'est lui qui peut changer."
+    "Après réduction, le degré est le plus grand exposant dont le coefficient "
+    "est non nul. Si tous les coefficients sont nuls, on ne donne pas de degré "
+    "au polynôme nul dans ce cours."
 )
 
 # Beat 4: POLY_LABEL_TEX is already derived from constants
@@ -227,13 +226,33 @@ class _NoVoiceTracker:
 # Authored lesson navigation; stable catalogue identity: variables_et_polynomes.
 LESSON_TITLE = 'Variables et polynômes'
 LESSON_OBJECTIVE = 'Distinguer variables et constantes,\npuis lire un polynôme.'
-CHAPTERS = ('Variable et constantes', 'Évaluer une expression', 'Construire un polynôme', 'Relier formule et graphe')
-CHAPTER_CUES = ('Distinguons la variable des quantités fixées.', 'Évaluons maintenant une même expression.', 'Construisons un polynôme à partir de ses termes.', 'Relions enfin le polynôme à sa courbe.')
-RECAP = ('La variable peut changer ; les constantes sont fixées.', 'Un polynôme est une somme de monômes.', 'Une entrée détermine une valeur sur la courbe.')
-PRACTICE_TEX = rf'{EXPR_A}x+{EXPR_B}\quad(x={EVAL_POINTS[-1][0]})'
-PRACTICE_TASK = 'Calculez la valeur de l’expression.\nDistinguez variable et constantes.'
+CHAPTERS = ('Variable et constantes', 'Évaluer une expression', 'Des monômes au polynôme',
+            'Le degré total', 'Relier formule et graphe')
+CHAPTER_CUES = (
+    'Dans cette capsule, nous allons distinguer variable et constantes, évaluer une expression, '
+    'construire un polynôme à partir de monômes, déterminer son degré total et relier '
+    'une formule à son graphe.',
+    'Évaluons maintenant une même expression.',
+    'Quels termes peut-on utiliser pour construire un polynôme ?',
+    'Comment déterminer le degré quand il y a deux variables ?',
+    'Revenons au polynôme à une variable pour tracer sa courbe.',
+)
+RECAP = ('Le coefficient est réel. Les exposants sont\nentiers, positifs ou nuls.',
+         'Additionnez les exposants dans chaque monôme non nul.',
+         'Après réduction, gardez le plus grand de ces degrés.')
+# MAT0339, cahier 2.1 A. Q distinguishes this example from the plotted P(x).
+WORKBOOK_POLY = r'Q(x,y)=3x^2y-5xy^2+7'
+WORKBOOK_POINT = (2, -1)
+PRACTICE_TEX = rf'{WORKBOOK_POLY},\quad (x,y)=({WORKBOOK_POINT[0]},{WORKBOOK_POINT[1]})'
+PRACTICE_TASK = 'Déterminez le degré total et calculez la valeur de Q.'
+
+
+def spoken_caption(markup):
+    """Keep the written variables and the spaces between consecutive phrases."""
+    return tts.strip_ssml(re.sub(r"<break\b[^>]*/>", " ", markup))
 
 class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Scene):
+    capsule_protocol = True
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -315,10 +334,61 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=' '.join(RECAP),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
+            recap_spoken='En résumé, le coefficient de chaque monôme est réel et ses exposants '
+                         'sont des entiers positifs ou nuls. Additionnez-les dans chaque monôme '
+                         'non nul. Après réduction, gardez le plus grand de ces degrés.',
+            practice_spoken='Reprenez la question A de l’exercice deux point un. '
+                            'Déterminez le degré total, puis évaluez le polynôme au point '
+                            'de coordonnées deux et moins un.',
             narration=self._card_narration,
         )
+
+    def _steps(self, heading, rows):
+        def explain(text):
+            return self.narrated(tts.strip_ssml(text), ssml=ssml(text))
+
+        play_formula_steps(self, heading, rows, narration=explain)
+
+    def _monomials(self):
+        self._steps("Qu’est-ce qu’un monôme ?", (
+            (r"ax^k,\qquad a\in\mathbb{R},\quad k\in\{0,1,2,\ldots\}",
+             f"Dans un monôme en {X}, le coefficient {char('a')} est réel et l’exposant "
+             f"{char('k')} est un entier positif ou nul.", 3),
+            (r"\text{Monômes :}\qquad -\tfrac12 x^3 \qquad 2x \qquad 3",
+             "Un coefficient peut donc être une fraction négative. Les exposants de ces "
+             "trois monômes sont trois, un et zéro. La constante est un monôme elle aussi.", 4),
+            (r"\text{Contre-exemples :}\quad\frac{1}{x}=x^{-1}\quad(x\ne0),"
+             r"\qquad \sqrt{x}=x^{1/2}\quad(x\geq0)",
+             f"En revanche, un sur {X} et la racine carrée de {X} ne sont pas des monômes "
+             f"en {X}. Le premier exposant est négatif et le second n’est pas entier.", 4),
+        ))
+
+    def _total_degree(self):
+        x, y = WORKBOOK_POINT
+        first, second = 3 * x**2 * y, -5 * x * y**2
+        self._steps("Cahier 2.1 A · Deux variables", (
+            (WORKBOOK_POLY,
+             f"Dans l’exercice du cahier, on note ici le polynôme {char('Q')}. "
+             f"Quels sont les coefficients des trois termes ? Quel est son degré total ?", 5),
+            (r"\begin{array}{c|ccc}\text{Monôme}&3x^2y&-5xy^2&7\\"
+             r"\text{Coefficient}&3&-5&7\\\text{Degré}&2+1=3&1+2=3&0\end{array}",
+             f"Les coefficients sont trois, moins cinq et sept. Dans chaque monôme non nul, "
+             f"additionnez les exposants de {X} et de {char('y')}. Les deux premiers termes "
+             "sont de degré trois. La constante est de degré zéro.", 5),
+            (r"\deg Q=\max(3,3,0)=3",
+             "Les termes ne sont pas semblables. On garde le plus grand degré, trois. "
+             "On n’additionne pas les degrés de termes différents.", 3),
+        ))
+        self._steps("Cahier 2.1 A · Vérifier les signes", (
+            (PRACTICE_TEX,
+             f"Remplacez {X} par deux et {char('y')} par moins un. "
+             "Quel terme contient le carré de moins un ?", 5),
+            (rf"Q({x},{y})=3\cdot {x}^2\cdot({y})-5\cdot {x}\cdot({y})^2+7",
+             f"Le premier terme contient {char('y')} sans carré. Dans le deuxième, "
+             "le carré de moins un vaut un, mais le coefficient reste négatif.", 4),
+            (rf"Q({x},{y})={first}{second:+d}+7={first + second + 7}",
+             "On obtient moins douze, moins dix, plus sept. Le résultat vaut moins quinze.", 3),
+        ))
 
     def construct(self):
         self.camera.background_color = WHITE
@@ -351,7 +421,7 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             ).next_to(nl, UP, buff=0.55)
         )
 
-        with self.narrated("x peut changer.", ssml=SSML_1A) as tr:
+        with self.narrated(spoken_caption(SSML_1A), ssml=SSML_1A) as tr:
             t0 = self.time
             cap1 = self._show_caption("x peut changer.")
             self.play(Write(x_sym), Create(x_box), FadeIn(var_tag), run_time=1.6)
@@ -378,7 +448,7 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
         rel_var_box = SurroundingRectangle(rel_expr[1], color=accent, buff=0.12, stroke_width=2.5)
         rel_var_lbl = Text("variable", font_size=28, color=accent).next_to(rel_var_box, UP, buff=0.16)
 
-        with self.narrated("On fixe certaines quantités.", ssml=SSML_1B) as tr:
+        with self.narrated(spoken_caption(SSML_1B), ssml=SSML_1B) as tr:
             t0 = self.time
             cap2 = self._show_caption("On fixe les constantes dans la formule.")
             self.play(FadeIn(rel_expr, shift=UP * 0.1), run_time=0.8)
@@ -394,7 +464,7 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
         ).move_to(DOWN * 1.7)
         key_rect = SurroundingRectangle(key_line, color=accent, buff=0.2, stroke_width=2.5)
 
-        with self.narrated("La variable est la quantité qui change.", ssml=SSML_1C) as tr:
+        with self.narrated(spoken_caption(SSML_1C), ssml=SSML_1C) as tr:
             t0 = self.time
             cap3 = self._show_caption("Variable = quantité qui change.")
             self.play(Create(rel_var_box), FadeIn(rel_var_lbl), run_time=0.8)
@@ -437,7 +507,7 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
 
         rows = VGroup()
 
-        with self.narrated("Changer x change le résultat.", ssml=SSML_2A) as tr:
+        with self.narrated(spoken_caption(SSML_2A), ssml=SSML_2A) as tr:
             t0 = self.time
             cap4 = self._show_caption("Changer x change le résultat.")
             self.play(Write(expr), run_time=1.4)
@@ -465,7 +535,7 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             VGroup(box_a, box_b), UP, buff=0.18
         )
 
-        with self.narrated("2 et 1 sont fixes.", ssml=SSML_2B) as tr:
+        with self.narrated(spoken_caption(SSML_2B), ssml=SSML_2B) as tr:
             t0 = self.time
             cap5 = self._show_caption(f"{EXPR_A} et {EXPR_B} sont fixes.")
             self.play(Create(box_a), Create(box_b), FadeIn(const_lbl), run_time=0.9)
@@ -483,14 +553,15 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
         self._chapter(2)
         # ACT 3 — Polynôme
         # ==============================================================
-        p0 = MathTex("3", font_size=64).move_to(UP * 2.0)
+        self._monomials()
+        p0 = MathTex(str(POLY_C), font_size=64).move_to(UP * 2.0)
 
-        with self.narrated("On additionne des termes.", ssml=SSML_3A) as tr:
+        with self.narrated(spoken_caption(SSML_3A), ssml=SSML_3A) as tr:
             t0 = self.time
             cap6 = self._show_caption("On additionne des termes.")
             self.play(Write(p0), run_time=0.9)
             self.wait(1.0)
-            p1 = MathTex("3", "+", f"{EXPR_A}x", font_size=64).move_to(UP * 2.0)
+            p1 = MathTex(str(POLY_C), "+", f"{POLY_B}x", font_size=64).move_to(UP * 2.0)
             p1[2].set_color(accent)
             self.play(TransformMatchingTex(p0, p1), run_time=1.1)
             self.wait(0.7)
@@ -498,10 +569,10 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             self._wait_for_voice_end(tr, t0)
             self._hide_caption(cap6)
 
-        with self.narrated("x, x², x³…", ssml=SSML_3B) as tr:
+        with self.narrated(spoken_caption(SSML_3B), ssml=SSML_3B) as tr:
             t0 = self.time
-            cap7 = self._show_caption("x, x², x³…")
-            p2 = MathTex("3", "+", f"{EXPR_A}x", "+", "x^2", font_size=64).move_to(UP * 2.0)
+            cap7 = self._show_caption("Le coefficient de x² vaut 1.")
+            p2 = MathTex(str(POLY_C), "+", f"{POLY_B}x", "+", "x^2", font_size=64).move_to(UP * 2.0)
             p2[4].set_color(accent)
             self.play(TransformMatchingTex(p1, p2), run_time=1.1)
             self.wait(1.0)
@@ -515,7 +586,7 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             font_size=44,
         ).move_to(DOWN * 0.1)
 
-        with self.narrated("Un polynôme = somme de monômes.", ssml=SSML_3C) as tr:
+        with self.narrated(spoken_caption(SSML_3C), ssml=SSML_3C) as tr:
             t0 = self.time
             cap8 = self._show_caption("Un polynôme = somme de monômes.")
             self.play(p2.animate.shift(UP * 0.5).scale(0.78), run_time=0.7)
@@ -529,11 +600,11 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             *(SurroundingRectangle(part, color=accent, buff=0.05, stroke_width=2)
               for part in coeff_parts)
         )
-        coeff_lbl = Text("coefficients constants", font_size=26, color=accent).next_to(
+        coeff_lbl = MathTex(r"a_0,\ldots,a_n\in\mathbb R", font_size=38, color=accent).next_to(
             coeff_box, DOWN, buff=0.22
         )
 
-        with self.narrated("Les coefficients sont constants.", ssml=SSML_3D) as tr:
+        with self.narrated(spoken_caption(SSML_3D), ssml=SSML_3D) as tr:
             t0 = self.time
             cap9 = self._show_caption("Les coefficients sont constants.")
             self.play(coeff_parts.animate.set_color(accent), Create(coeff_box), run_time=0.9)
@@ -542,25 +613,27 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             self._wait_for_voice_end(tr, t0)
             self._hide_caption(cap9)
 
-        x_parts = VGroup(general[4], general[6], general[8])
-
-        with self.narrated("x reste la variable.", ssml=SSML_3E) as tr:
+        degree = MathTex(r"\deg(3+2x+x^2)=2",
+                         font_size=38).next_to(general, DOWN, buff=0.5)
+        with self.narrated(spoken_caption(SSML_3E), ssml=SSML_3E) as tr:
             t0 = self.time
-            cap10 = self._show_caption("x reste la variable.")
+            cap10 = self._show_caption("On écarte les termes de coefficient nul.")
             self.play(
                 FadeOut(coeff_box), FadeOut(coeff_lbl),
                 coeff_parts.animate.set_color(BLACK),
-                x_parts.animate.set_color(accent),
                 run_time=0.9,
             )
+            self.play(FadeIn(degree), run_time=0.5)
             self.wait(1.8)
             self._wait_for_voice_end(tr, t0)
             self._hide_caption(cap10)
 
-        self.play(FadeOut(VGroup(p2, general)), run_time=1.0)
+        self.play(FadeOut(VGroup(p2, general, degree)), run_time=1.0)
 
         # ==============================================================
         self._chapter(3)
+        self._total_degree()
+        self._chapter(4)
         # ACT 4 — Graph
         # ==============================================================
         axes = Axes(
@@ -593,7 +666,7 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             lambda d: d.move_to(axes.c2p(x_t3.get_value(), POLY_FUNC(x_t3.get_value())))
         )
 
-        with self.narrated("P(x) décrit une courbe.", ssml=SSML_4) as tr:
+        with self.narrated(spoken_caption(SSML_4), ssml=SSML_4) as tr:
             t0 = self.time
             cap11 = self._show_caption("P(x) décrit une courbe.")
             self.play(Create(axes), Write(ax_labels), run_time=1.5)

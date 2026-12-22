@@ -100,14 +100,45 @@ class LoisSinusCosinusFR(TeachingScene):
         self.explain('La loi des cosinus relie deux côtés et leur angle compris au troisième côté.', a, hold=4)
         self.explain('Si C vaut quatre-vingt-dix degrés, son cosinus vaut zéro. On retrouve le théorème de Pythagore. Sinon, le terme supplémentaire corrige la relation.', b, hold=4)
 
-        a = panel(self.formula(r'a=3,\quad b=4,\quad C=60^\circ', 40))
-        b = self.formula(r'c^2=9+16-24\times\frac12=13', 40)
-        c = self.formula(r'c=\sqrt{13}', 42)
-        self.new_page('Deux côtés et l’angle compris', a, b, gap=0.35)
-        self.explain('Prenons deux côtés de longueurs trois et quatre, séparés par un angle de soixante degrés.', a, hold=4)
-        self.explain('Le cosinus de soixante degrés vaut une moitié. Le carré du côté opposé à cet angle vaut donc treize.', b, hold=4)
-        self.new_page('Retenir la longueur positive', c)
-        self.explain('Une longueur est positive : on retient la racine positive de treize.', c, hold=3)
+        # MAT0339, exercices 15.2 et 15.3. The included angle lies at C.
+        pc, pa = [0, 0, 0], [3.6, 0, 0]
+        pb = [1.4, 1.4 * math.sqrt(3), 0]
+        base = Line(pc, pa, color=BLACK)
+        side_a = Line(pc, pb, color=BLACK)
+        side_c = Line(pa, pb, color=BLACK)
+        diagram = VGroup(
+            base, side_a, side_c,
+            Angle(base, side_a, radius=0.38, color=BLACK),
+            self.formula('C', 30).next_to(pc, LEFT, buff=0.12),
+            self.formula('A', 30).next_to(pa, RIGHT, buff=0.12),
+            self.formula('B', 30).next_to(pb, UP, buff=0.12),
+            self.formula('a=7', 30).next_to(side_a.get_center(), LEFT, buff=0.2),
+            self.formula('b=9', 30).next_to(base, DOWN, buff=0.13),
+            self.formula('c=?', 30).next_to(side_c.get_center(), RIGHT, buff=0.23),
+            self.formula(r'60^\circ', 30).move_to([0.95, 0.52, 0]),
+        )
+        square = panel(self.formula(r'c^2=49+81-126\times\frac12=67', 38))
+        length = panel(self.formula(r'c=\sqrt{67},\qquad 2<\sqrt{67}<16', 38))
+        calculation = VGroup(square, length).arrange(DOWN, buff=0.32)
+        self.new_page('Cahier 15.2 • Deux côtés et l’angle compris',
+                      VGroup(diagram, calculation).arrange(RIGHT, buff=0.65))
+        self.explain(
+            'Dans la figure du cahier, les côtés de longueurs sept et neuf forment '
+            'un angle de soixante degrés. On cherche le côté opposé à cet angle.',
+            diagram, hold=5,
+        )
+        self.explain(
+            'On applique la loi des cosinus. Le double produit vaut cent vingt-six. '
+            'Le cosinus de soixante degrés vaut un demi. On soustrait donc soixante-trois '
+            'de cent trente. On obtient soixante-sept pour le carré de la longueur.',
+            square, hold=6,
+        )
+        self.explain(
+            'Une longueur est positive. On retient la racine carrée de soixante-sept. '
+            'Elle est bien comprise entre la différence et la somme des deux autres côtés, '
+            'soit entre deux et seize.',
+            length, hold=5,
+        )
 
         play_chapter_outline(self, CHAPTERS, 2, 'Vérifions les ambiguïtés, puis choisissons la loi utile.', narration=narration)
         a = panel(self.formula(r'\sin30^\circ=\sin150^\circ=\frac12', 40))

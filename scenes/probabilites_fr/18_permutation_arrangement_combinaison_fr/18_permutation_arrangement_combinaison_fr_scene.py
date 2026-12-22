@@ -85,7 +85,6 @@ R_SPOKEN = tts.char("r")
 SCRIPT_SEGMENTS: list[dict[str, str]] = [
     {
         "name": "intro",
-        "caption": "Trois personnes parmi cinq : 60 ou 10 selon le rôle de l'ordre.",
         "ssml": tts.ssml(
             "On choisit trois personnes parmi cinq. Combien de résultats sont possibles ? "
             "<bookmark mark='intro_cards'/> "
@@ -100,7 +99,6 @@ SCRIPT_SEGMENTS: list[dict[str, str]] = [
     },
     {
         "name": "arrangement",
-        "caption": "Arrangement : on choisit r éléments parmi n et leurs positions comptent.",
         "ssml": tts.ssml(
             "Commençons par un podium. Il faut attribuer la première, la deuxième et la troisième place. "
             "<bookmark mark='arr_two_podiums'/> "
@@ -114,12 +112,12 @@ SCRIPT_SEGMENTS: list[dict[str, str]] = [
             f"En général, pour ordonner {R_SPOKEN} éléments choisis parmi {N_SPOKEN}, on multiplie "
             f"{N_SPOKEN}, puis {N_SPOKEN} moins un, et ainsi de suite. Cela donne "
             f"{N_SPOKEN} factorielle, divisé par la factorielle de la différence {N_SPOKEN} moins {R_SPOKEN}. "
-            "C'est un arrangement."
+            "Ce quotient est un entier car il compte des choix successifs. "
+            "Si on ne choisit personne, il y a une seule liste vide."
         ),
     },
     {
         "name": "combination",
-        "caption": "Combinaison : les mêmes r éléments forment un seul groupe, quel que soit leur ordre.",
         "ssml": tts.ssml(
             "Formons maintenant un comité de trois personnes. Il n'y a ni première, ni deuxième, ni troisième place. "
             "<bookmark mark='comb_same_group'/> "
@@ -132,12 +130,13 @@ SCRIPT_SEGMENTS: list[dict[str, str]] = [
             "<bookmark mark='comb_general_formula'/> "
             f"En général, une combinaison vaut l'arrangement divisé par {R_SPOKEN} factorielle. "
             f"On obtient {N_SPOKEN} factorielle, divisé par le produit de {R_SPOKEN} factorielle "
-            f"et de la factorielle de la différence {N_SPOKEN} moins {R_SPOKEN}."
+            f"et de la factorielle de la différence {N_SPOKEN} moins {R_SPOKEN}. "
+            "Chaque comité correspond au même nombre de listes. Le quotient est donc "
+            "un entier, sans arrondi. Dans le manuel, le coefficient binomial désigne ce même nombre."
         ),
     },
     {
         "name": "permutation",
-        "caption": "Permutation : tous les n éléments sont utilisés et l'ordre compte.",
         "ssml": tts.ssml(
             "Troisième situation : ranger les cinq personnes dans une file. Cette fois, tout le monde est utilisé. "
             "<bookmark mark='perm_fill_slots'/> "
@@ -151,7 +150,6 @@ SCRIPT_SEGMENTS: list[dict[str, str]] = [
     },
     {
         "name": "common_error",
-        "caption": "Erreur fréquente : ne pas diviser par r! lorsque les rôles sont distincts.",
         "ssml": tts.ssml(
             "Voici une erreur fréquente. Pour trois médailles parmi douze finalistes, "
             "<bookmark mark='error_wrong_formula'/> "
@@ -166,7 +164,6 @@ SCRIPT_SEGMENTS: list[dict[str, str]] = [
     },
     {
         "name": "decision",
-        "caption": "Décision : ordre d'abord, puis utilisation de tous les éléments.",
         "ssml": tts.ssml(
             "Pour choisir le bon modèle, posez deux questions dans cet ordre. "
             "<bookmark mark='tree_first_question'/> "
@@ -179,7 +176,6 @@ SCRIPT_SEGMENTS: list[dict[str, str]] = [
     },
     {
         "name": "quiz",
-        "caption": "Mini-quiz : classer la situation avant de calculer.",
         "ssml": tts.ssml(
             "À vous de classer trois situations. "
             "<bookmark mark='quiz_one'/> "
@@ -196,7 +192,6 @@ SCRIPT_SEGMENTS: list[dict[str, str]] = [
     },
     {
         "name": "conclusion",
-        "caption": "Résumé sans répétition : arrangement, combinaison, permutation.",
         "ssml": tts.ssml(
             f"Dans les formules, {N_SPOKEN} est le nombre d'éléments disponibles, et {R_SPOKEN} le nombre d'éléments choisis. "
             "<bookmark mark='recap_definitions'/> "
@@ -245,7 +240,7 @@ class PermutationArrangementCombinaisonFR(BaseScene):
     @contextmanager
     def narrated(self, item: dict[str, str]):
         if self._voiceover_enabled:
-            with self.voiceover(text=item["ssml"], subcaption=item["caption"]) as tracker:
+            with self.voiceover(text=item["ssml"], subcaption=tts.strip_ssml(item["ssml"])) as tracker:
                 yield tracker
         else:
             yield _NoVoiceTracker()
@@ -255,7 +250,7 @@ class PermutationArrangementCombinaisonFR(BaseScene):
             super().wait_until_bookmark(mark)
 
     def _chapter_narration(self, spoken):
-        return self.narrated({"ssml": tts.ssml(spoken), "caption": tts.strip_ssml(spoken)})
+        return self.narrated({"ssml": tts.ssml(spoken)})
 
     def _finish_lesson(self):
         play_lesson_closing(
@@ -519,7 +514,7 @@ class PermutationArrangementCombinaisonFR(BaseScene):
         ).move_to(DOWN * 2.2)
         general = self._formula_card(
             r"A_n^r=n(n-1)\cdots(n-r+1)=\frac{n!}{(n-r)!}",
-            "pour 0 ≤ r ≤ n",
+            "n et r entiers, 1 ≤ r ≤ n. Pour r = 0, une seule liste vide.",
             width=10.8,
             formula_size=43,
         ).move_to(DOWN * 2.05)
@@ -558,8 +553,6 @@ class PermutationArrangementCombinaisonFR(BaseScene):
             self.play(
                 FadeOut(candidates),
                 FadeOut(slots),
-                FadeOut(choice_numbers),
-                FadeOut(choice_notes),
                 FadeOut(specific),
                 run_time=0.55,
             )
@@ -598,13 +591,13 @@ class PermutationArrangementCombinaisonFR(BaseScene):
 
         specific = self._formula_card(
             r"C_5^3=\frac{A_5^3}{3!}=\frac{60}{6}=10",
-            "on retire les 6 ordres du même groupe",
+            "6 listes par comité, donc 60 ÷ 6 comités",
             width=8.9,
             formula_size=46,
         ).move_to(DOWN * 2.15)
         general = self._formula_card(
-            r"C_n^r=\frac{A_n^r}{r!}=\frac{n!}{r!(n-r)!}",
-            "chaque groupe possède r! écritures ordonnées",
+            r"C_n^r=\binom nr=\frac{A_n^r}{r!}=\frac{n!}{r!(n-r)!}\in\mathbb N",
+            "n et r entiers, 0 ≤ r ≤ n. Chaque groupe donne r! listes.",
             width=9.9,
             formula_size=44,
         ).move_to(DOWN * 2.05)

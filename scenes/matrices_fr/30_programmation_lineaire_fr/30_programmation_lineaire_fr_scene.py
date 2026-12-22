@@ -1,6 +1,7 @@
 """S07 — two-variable linear programming on a bounded feasible polygon."""
 from manim import (
     BLACK,
+    DOWN,
     RIGHT,
     WHITE,
     Axes,
@@ -37,9 +38,9 @@ def objective_value(x, y):
     return 3 * x + 2 * y
 
 
-def shade_feasible_polygon(axes):
+def shade_feasible_polygon(axes, vertices=VERTICES):
     return Polygon(
-        *(axes.c2p(x, y) for x, y in VERTICES),
+        *(axes.c2p(x, y) for x, y in vertices),
         stroke_color=BLACK,
         stroke_width=3,
         fill_color=BLACK,
@@ -86,11 +87,11 @@ class ProgrammationLineaireFR(TeachingScene):
         self.explain('En déplaçant cette droite parallèlement pour augmenter l’objectif, le dernier contact avec la zone admissible est le sommet quatre, un.', optimum, label, hold=4)
         self.page.add(optimum, label)
 
-        a = self.words('Région polygonale non vide et bornée.')
+        a = self.words('Polygone convexe fermé, borné et non vide.')
         b = self.words('Un objectif linéaire atteint un maximum à un sommet.')
         c = self.words('Il peut aussi être constant le long d’un côté optimal.')
         self.new_page('Pourquoi regarder les sommets ?', a, b, c)
-        self.explain('Dans cet exemple, la région admissible est un polygone non vide et borné.', a, hold=3)
+        self.explain('Les demi-plans imposés par les contraintes ont une intersection non vide. Ils incluent leurs frontières. La région réalisable est ici un polygone convexe fermé et borné.', a, hold=3)
         self.explain('Un objectif linéaire y atteint un maximum à au moins un sommet. Cela permet de comparer un nombre fini de candidats.', b, hold=4)
         self.explain('Attention : le maximum n’est pas toujours unique. Si une droite de niveau suit un côté optimal, tous les points de ce côté conviennent.', c, hold=4)
 
@@ -126,6 +127,7 @@ class ProgrammationLineaireFR(TeachingScene):
             vertex_axes.get_axis_labels(self.formula('x', 28), self.formula('y', 28)),
         )
         self.guided_examples('programmation_lineaire', diagrams={1: vertex_diagram})
+        self.compare_workbook_region()
         a = panel(self.formula(
             r'\begin{gathered}z=3x+2y,\quad(x,y)=(4,3)\\'
             r'0\le x\le4,\quad0\le y\le3,\quad x+y\le5\end{gathered}', 36))
@@ -137,4 +139,48 @@ class ProgrammationLineaireFR(TeachingScene):
             self, 'Programmation linéaire', ('Vérifier toutes les contraintes.', 'Comparer l’objectif aux sommets admissibles.', 'Une grande valeur ne suffit pas à être admissible.'),
             '\\begin{gathered}z=3x+2y,\\quad(x,y)=(4,3)\\\\0\\le x\\le4,\\quad0\\le y\\le3,\\quad x+y\\le5\\end{gathered}', 'Calculez l’objectif, puis vérifiez chaque contrainte.',
             recap_spoken='Vérifier toutes les contraintes. Comparer l’objectif aux sommets admissibles. Une grande valeur ne suffit pas à être admissible.', practice_spoken='Reprenez le point quatre, trois. Calculez la valeur de l’objectif et vérifiez toutes les contraintes.', narration=narration,
+        )
+
+    def compare_workbook_region(self):
+        # MAT0339, exercices 13.2–13.3. Same objective value, different optimizer.
+        axes = Axes(
+            x_range=[0, 5, 1], y_range=[0, 7, 1],
+            x_length=2.5, y_length=3.5, tips=False,
+            axis_config={
+                'color': BLACK, 'include_numbers': True, 'font_size': 24,
+                'decimal_number_config': {'color': BLACK, 'num_decimal_places': 0},
+            },
+            x_axis_config={'numbers_to_include': [2, 4]},
+            y_axis_config={'numbers_to_include': [4, 6]},
+        )
+        vertices = ((0, 0), (4, 0), (2, 4), (0, 6))
+        diagram = VGroup(
+            axes, shade_feasible_polygon(axes, vertices),
+            *(Dot(axes.c2p(x, y), radius=0.055, color=BLACK) for x, y in vertices),
+            axes.get_axis_labels(self.formula('x', 28), self.formula('y', 28)),
+        )
+        data = panel(self.formula(
+            r'\begin{gathered}\max P=3x+2y,\quad x,y\ge0\\'
+            r'x+y\le6,\quad 2x+y\le8\end{gathered}', 36))
+        result = panel(self.formula(
+            r'\begin{gathered}P=(x+y)+(2x+y)\le6+8=14\\'
+            r'P(2,4)=14\end{gathered}', 36))
+        column = VGroup(data, result).arrange(DOWN, buff=0.35)
+        body = VGroup(column, diagram).arrange(RIGHT, buff=0.6)
+        self.new_page('Cahier 13.2 et 13.3 • De nouvelles contraintes', body)
+        self.explain(
+            'Gardons le même objectif et changeons les contraintes. '
+            'Testons notre ancien sommet, quatre, un. '
+            'Repérons ensuite le point où les deux frontières obliques se coupent.',
+            data, diagram, hold=7,
+        )
+        optimum = self.formula('(2,4)', 30).next_to(axes.c2p(2, 4), RIGHT, buff=0.25)
+        self.page.add(optimum)
+        self.explain(
+            f'Au point quatre, un, deux x plus {tts.char("y")} vaut neuf et dépasse huit. '
+            'Additionnons les deux inégalités. L’objectif ne dépasse pas quatorze. '
+            'Pour atteindre cette borne, les deux contraintes doivent être des égalités. '
+            f'Par soustraction, on trouve x égal à deux, puis {tts.char("y")} égal à quatre. '
+            'La valeur maximale reste quatorze, mais le sommet qui la réalise a changé.',
+            result, optimum, hold=8,
         )

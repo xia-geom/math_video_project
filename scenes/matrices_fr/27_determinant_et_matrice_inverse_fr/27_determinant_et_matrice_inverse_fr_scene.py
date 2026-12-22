@@ -131,7 +131,6 @@ _validate_examples()
 # ---------------------------------------------------------------------------
 SCRIPT = [
     {
-        "caption": "Quand peut-on revenir exactement en arrière ?",
         "ssml": tts.ssml(
             "Une matrice peut étirer, incliner, réfléchir, ou même écraser le plan. "
             "La question centrale est simple : après la transformation, "
@@ -141,7 +140,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Le carré unité permet de voir le facteur d’aire.",
         "ssml": tts.ssml(
             "Partons du carré unité, dont l'aire vaut un. "
             "<bookmark mark='show_basis'/>Ses côtés suivent les vecteurs de base. "
@@ -156,7 +154,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Le signe du déterminant repère un retournement.",
         "ssml": tts.ssml(
             "La taille du déterminant ne suffit pas. "
             "Considérons maintenant une réflexion par rapport à l'axe vertical. "
@@ -168,7 +165,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Déterminant zéro : une surface est écrasée sur une ligne.",
         "ssml": tts.ssml(
             "Voici le cas décisif. "
             "Les deux colonnes de cette matrice sont colinéaires : "
@@ -182,7 +178,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Une sortie commune ne permet pas de retrouver deux entrées.",
         "ssml": tts.ssml(
             f"Les points {tts.char('P')} et {tts.char('Q')} sont différents, "
             f"mais {tts.char('C')} de {tts.char('P')} est égal à "
@@ -194,7 +189,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Une vraie inverse défait effectivement la transformation.",
         "ssml": tts.ssml(
             f"Reprenons la matrice {tts.char('A')}, dont le déterminant vaut deux. "
             "<bookmark mark='deform'/>La matrice déforme le quadrillage. "
@@ -206,7 +200,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Pour une matrice 2 × 2, det(M) = ad − bc.",
         "ssml": tts.ssml(
             "La géométrie étant visible, calculons maintenant le déterminant. "
             "<bookmark mark='first_product'/>On multiplie les coefficients de la diagonale "
@@ -218,7 +211,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "La formule de l’inverse vient d’un produit qui se simplifie.",
         "ssml": tts.ssml(
             "Pourquoi échanger les deux coefficients diagonaux et changer deux signes ? "
             "<bookmark mark='candidate'/>Formons d'abord cette matrice auxiliaire. "
@@ -231,7 +223,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Aire, orientation, information et inversibilité.",
         "ssml": tts.ssml(
             "À retenir. "
             "<bookmark mark='recap_area'/>La valeur absolue du déterminant est le facteur d'aire. "
@@ -284,7 +275,7 @@ class DeterminantEtMatriceInverseFR(BaseScene):
         if self._voiceover_enabled:
             with self.voiceover(
                 text=item["ssml"],
-                subcaption=item["caption"],
+                subcaption=tts.strip_ssml(item["ssml"]),
             ) as tracker:
                 yield tracker
         else:
@@ -453,7 +444,38 @@ class DeterminantEtMatriceInverseFR(BaseScene):
     # Scene
     # ------------------------------------------------------------------
     def _chapter_narration(self, spoken):
-        return self.narrated({"ssml": tts.ssml(spoken), "caption": tts.strip_ssml(spoken)})
+        return self.narrated({"ssml": tts.ssml(spoken)})
+
+    def _solve_with_inverse(self):
+        """MAT0339 §12.5. Solve, then verify with the original matrix."""
+        heading = self.make_heading("Manuel 12.5 — Retrouver le vecteur de départ")
+        given = MathTex(
+            r"A=\begin{pmatrix}2&1\\1&-1\end{pmatrix},\qquad A\vec x=\binom51",
+            font_size=40,
+        )
+        inverse = MathTex(
+            r"\det A=2(-1)-1=-3,\qquad A^{-1}=\tfrac13\begin{pmatrix}1&1\\1&-2\end{pmatrix}",
+            font_size=38,
+        )
+        solve = MathTex(r"\vec x=A^{-1}\binom51=\tfrac13\binom{5+1}{5-2}=\binom21", font_size=38)
+        check = MathTex(r"A\binom21=\binom{2\cdot2+1}{2-1}=\binom51", font_size=38)
+        body = VGroup(given, inverse, solve, check).arrange(DOWN, buff=0.33).move_to(DOWN * 0.12)
+        spoken = (
+            f"Dans cet exemple du manuel, quelle entrée donne la sortie cinq, un avec la nouvelle matrice {tts.char('A')} ? "
+            "<bookmark mark='invert'/>Le déterminant vaut moins trois. On peut donc calculer l’inverse. "
+            "Diviser par moins trois revient à changer les signes de la matrice auxiliaire et à prendre le tiers de chaque coefficient. "
+            f"<bookmark mark='solve'/>Multiplions les deux membres à gauche par l’inverse de {tts.char('A')}. "
+            f"À gauche, l’identité laisse le vecteur {tts.char('x')} inchangé. À droite, six et trois divisés par trois donnent deux et un. "
+            "<bookmark mark='check'/>Vérifions avec la matrice de départ. Deux fois deux plus un donne cinq. Deux moins un donne un. On retrouve bien la sortie demandée."
+        )
+        with self._chapter_narration(spoken):
+            self.play(FadeIn(heading), FadeIn(given), run_time=0.8)
+            for mark, formula in (("invert", inverse), ("solve", solve), ("check", check)):
+                self.wait_until_bookmark(mark)
+                self.play(Write(formula), run_time=1.05)
+                self.wait(0.75)
+            self.wait(1.2)
+        self.clear_page(heading, body)
 
     def _finish_lesson(self):
         play_lesson_closing(
@@ -1217,4 +1239,5 @@ class DeterminantEtMatriceInverseFR(BaseScene):
         )
 
         # ==============================================================
+        self._solve_with_inverse()
         self._finish_lesson()

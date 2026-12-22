@@ -37,10 +37,10 @@ class EliminationVariablesFR(TeachingScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Éliminer une inconnue simplifie une équation.', 'Conserver un système équivalent à chaque étape.', 'Vérifier la solution dans les équations initiales.'),
-            '\\begin{cases}x+y=7\\\\x-y=1\\end{cases}',
-            'Résolvez le système par élimination.\nVérifiez les deux égalités.',
+            r'\begin{cases}3x+2y=13\\5x-2y=11\end{cases}',
+            'Éliminez d’abord y, puis recommencez avec x.\nVérifiez la solution commune.',
             recap_spoken='Éliminer une inconnue simplifie une équation. Conserver un système équivalent à chaque étape. Vérifier la solution dans les équations initiales.',
-            practice_spoken=f'Reprenez le système x plus {tts.char("y")} égal à sept et x moins {tts.char("y")} égal à un. Éliminez une inconnue, retrouvez l’autre, puis vérifiez les deux équations.',
+            practice_spoken=f'Reprenez le système du cahier. Éliminez d’abord {tts.char("y")}, puis repartez du système initial et éliminez x. Vérifiez la solution dans les deux équations.',
             narration=self._chapter_narration,
         )
 
@@ -110,11 +110,41 @@ class EliminationVariablesFR(TeachingScene):
                              'S’entraîner et vérifier. Résolvons et vérifions des systèmes corrigés.',
                              narration=self._chapter_narration)
 
-        a = self.panel(self.formula(r'\begin{cases}x+y=7\\x-y=1\end{cases}', 40))
-        b = self.formula(r'2x=8,\quad x=4,\quad y=3', 40)
         self.guided_examples('elimination_variables')
-        self.new_page('À vous : additionner les équations', a, b)
-        self.explain(f'Additionnez les deux équations pour éliminer {tts.char("y")}. Gardez aussi une des équations initiales.', a, hold=6, pause_after=6)
-        self.explain(f'On obtient deux x égal à huit, donc x égal à quatre. La première équation donne ensuite {tts.char("y")} égal à trois. Vérifiez les deux égalités.', b, hold=4)
+        problem = r'\begin{cases}3x+2y=13\quad(L_1)\\5x-2y=11\quad(L_2)\end{cases}'
+        a = self.panel(self.formula(problem, 38))
+        b = self.formula(r'L_1+L_2:\quad 8x=24\ \Longrightarrow\ x=3', 38)
+        self.new_page('Cahier 12.2 • Comment éliminer y ?', a, b)
+        self.explain(
+            f'Quel calcul permet d’éliminer {tts.char("y")} en une étape ? '
+            'Gardez aussi la première équation pour retrouver l’autre inconnue.',
+            a, hold=6, pause_after=6,
+        )
+        self.explain(
+            f'Les coefficients de {tts.char("y")} sont opposés. La somme des lignes donne '
+            f'huit x égal à vingt-quatre. On trouve x égal à trois. '
+            f'Dans la première équation, neuf plus deux {tts.char("y")} vaut treize, '
+            f'donc {tts.char("y")} vaut deux.',
+            b, hold=6,
+        )
+        a = self.panel(self.formula(problem, 38))
+        b = self.formula(r'5L_1-3L_2:\quad 16y=65-33=32\ \Longrightarrow\ y=2', 38)
+        self.new_page('Cahier 12.8 • Et si on éliminait x ?', a, b)
+        self.explain(
+            'Repartons des mêmes données. Pour éliminer x, cherchons un multiple commun '
+            'de trois et de cinq. Prenons quinze.',
+            a, hold=4,
+        )
+        self.explain(
+            'Multiplions la première ligne par cinq et la seconde par trois, puis soustrayons. '
+            f'Les termes en x disparaissent. On retrouve {tts.char("y")} égal à deux. '
+            'La première équation donne alors x égal à trois.',
+            b, hold=6,
+        )
+        a = self.panel(self.formula(r'(x,y)=(3,2)', 40))
+        b = self.formula(r'3(3)+2(2)=13,\qquad 5(3)-2(2)=11', 38)
+        self.new_page('Deux chemins, une même solution', a, b)
+        self.explain('L’addition directe demandait moins de calculs. Les deux chemins donnent le même couple.', a, hold=4)
+        self.explain('Vérifions dans les deux équations initiales. On retrouve bien treize et onze.', b, hold=4)
         self.wait(1)
         self._finish_lesson()

@@ -105,17 +105,23 @@ SCRIPT = {
         "L'angle thêta mesure la rotation depuis la direction horizontale."
     ),
     "P2_sinus": (
-        "Regardons maintenant une seule information : la hauteur du point par rapport au centre. "
+        "L’abscisse du point donne le cosinus. Son ordonnée donne le sinus. "
+        "Cette hauteur est signée. Elle devient négative sous l’axe horizontal. "
         f"Elle varie entre moins un{ET}un. "
-        "Par définition, le sinus de l'angle thêta est précisément cette hauteur, "
-        f"autrement dit la coordonnée {Y} du point. "
+        f"Repérons cette seconde coordonnée, que nous appelons {Y}. "
         "En haut du cercle, le sinus vaut un. Sur l'axe horizontal, il vaut zéro. "
         "Et en bas du cercle, il vaut moins un."
     ),
+    "P2_workbook": (
+        "Prenons le point de l’exercice quatorze point deux du cahier. "
+        "Il se trouve à gauche de l’axe vertical et au-dessus de l’axe horizontal, "
+        "dans le deuxième quadrant. Le cosinus vaut moins trois cinquièmes. "
+        "Le sinus vaut quatre cinquièmes. Le signe de chaque coordonnée compte."
+    ),
     "P3_angle": (
-        "Pour construire un graphique, il faut aussi une position horizontale. "
-        "On utilise l'angle thêta, mesuré en radians. "
-        "La longueur d'un arc vérifie la formule s égale r fois thêta. "
+        "Sur le graphe du sinus, l’abscisse change de rôle. "
+        "On place l’angle thêta en radians sur l’axe horizontal, et non son cosinus. "
+        "Pour une rotation dans le sens positif, la longueur de l’arc vaut le rayon multiplié par cet angle. "
         "Ici, le rayon r vaut un, donc la longueur parcourue s est égale à thêta. "
         "On peut alors dérouler cet arc sur une ligne droite : "
         "plus le point tourne, plus on avance vers la droite."
@@ -379,7 +385,7 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
             stroke_width=2,
         )
         unit_label = MathTex(r"r=1", color=RADIUS_COLOR).scale(0.62)
-        unit_label.next_to(circle, UP, buff=0.12).shift(LEFT * 0.28)
+        unit_label.next_to(circle, UP, buff=0.2).shift(LEFT * 0.52)
 
         moving_dot = always_redraw(
             lambda: Dot(
@@ -445,10 +451,10 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
 
         height_scale = VGroup(
             MathTex(r"1", color=HEIGHT_COLOR).scale(0.50).next_to(
-                circle_y_axis.get_end(), RIGHT, buff=0.10
+                circle_y_axis.get_end(), UP + RIGHT, buff=0.14
             ),
             MathTex(r"-1", color=HEIGHT_COLOR).scale(0.50).next_to(
-                circle_y_axis.get_start(), RIGHT, buff=0.10
+                circle_y_axis.get_start(), DOWN + RIGHT, buff=0.14
             ),
         )
 
@@ -599,8 +605,8 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
         # P2 — Height defines sine
         # ------------------------------------------------------------------
         theta.set_value(0.0)  # same visible position as 2π
-        next_caption = self._phase_caption("Le sinus est la hauteur du point")
-        sine_definition = MathTex(r"\sin(\theta)=y", color=HEIGHT_COLOR).scale(1.05)
+        next_caption = self._phase_caption("Le sinus est l’ordonnée, une hauteur signée")
+        sine_definition = MathTex(r"x=\cos\theta,\qquad y=\sin\theta", color=HEIGHT_COLOR).scale(1.05)
         sine_definition.move_to(np.array([1.45, 2.55, 0.0]))
 
         with self.narrated(SCRIPT["P2_sinus"], fallback_duration=12.0) as tracker:
@@ -615,6 +621,24 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
             )
             self.wait(0.8)
 
+        # Workbook 14.2. Keep the signed projection and the radius at the same angle.
+        caption = self._replace_phase_caption(caption, self._phase_caption("Cahier 14.2 • Lire les deux coordonnées"))
+        example = MathTex(
+            r"P=\left(-\frac35,\frac45\right)", color=INK,
+        ).move_to([1.45, 0.9, 0.0])
+        readings = MathTex(
+            r"\cos\theta=-\frac35,\qquad\sin\theta=\frac45", color=INK,
+        ).move_to([1.45, -0.7, 0.0])
+        theta.set_value(0.0)  # Same point as 2π. Keep the new rotation counterclockwise.
+        self.play(theta.animate.set_value(np.arctan2(4, -3)), FadeIn(example), run_time=1.5)
+        with self.narrated(SCRIPT["P2_workbook"], fallback_duration=8.0) as tracker:
+            self.wait(3)
+            self.play(FadeIn(readings), run_time=0.6)
+            self.wait(self._duration(tracker, 8.0) - 3.6)
+        self.play(FadeOut(example), FadeOut(readings), run_time=0.5)
+        # Finish the turn before restoring the circle for the next chapter.
+        self.play(theta.animate.set_value(TAU), FadeOut(caption), run_time=1.6)
+
         # ------------------------------------------------------------------
         # P3 — Angle becomes horizontal position
         # ------------------------------------------------------------------
@@ -624,7 +648,7 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
             narration=self.narrated, preserve_content=True, capsule_protocol=True,
         )
         theta.set_value(0.0)
-        next_caption = self._phase_caption("L'angle devient la position horizontale")
+        caption = self._phase_caption("L'angle devient la position horizontale")
         arc_formula = MathTex(r"s=r\theta", color=ANGLE_COLOR).scale(0.92)
         arc_formula.move_to(np.array([1.35, 2.48, 0.0]))
         unit_arc_formula = MathTex(
@@ -635,7 +659,7 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
 
         with self.narrated(SCRIPT["P3_angle"], fallback_duration=11.0) as tracker:
             duration = self._duration(tracker, 11.0)
-            caption = self._replace_phase_caption(caption, next_caption)
+            self.play(FadeIn(caption), run_time=0.6)
             self.play(
                 FadeOut(sine_definition),
                 FadeOut(height_projection),

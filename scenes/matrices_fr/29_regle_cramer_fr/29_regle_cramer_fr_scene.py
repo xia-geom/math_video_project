@@ -113,12 +113,31 @@ class RegleCramerFR(TeachingScene):
                              'S’entraîner et vérifier. Réutilisons la règle et sa condition.',
                              narration=self._chapter_narration)
 
-        a = self.words('Pour calculer y, quelle colonne remplace-t-on ?')
-        b = self.words('La deuxième, dans la matrice initiale.')
-        c = self.formula(r'D\ne0', 42)
         self.guided_examples('regle_cramer')
-        self.new_page('À vous : la règle et sa condition', a, b, c)
-        self.explain(f'Quelle colonne faut-il remplacer pour calculer {tts.char("y")} ? Et quelle condition doit-on vérifier ?', a, hold=6, pause_after=6)
-        self.explain(f'Pour calculer {tts.char("y")}, on remplace la deuxième colonne de la matrice initiale. Son déterminant doit être non nul.', b, c, hold=4)
+        problem = r'\begin{cases}2x-y=1\\3x+4y=18\end{cases}'
+        a = self.panel(self.formula(problem + r'\qquad D=2(4)-(-1)(3)=11', 38))
+        b = self.formula(r'D_y=\begin{vmatrix}2&1\\3&18\end{vmatrix}=36-3=33,\quad y=\frac{33}{11}=3', 38)
+        self.new_page('Cahier 12.6 • Pour y, quelle colonne remplacer ?', a, b)
+        self.explain(
+            'Le déterminant initial vaut onze. Quelle condition de la règle de Cramer vérifie-t-il ? '
+            f'Quelle colonne faut-il remplacer pour calculer {tts.char("y")} ?',
+            a, hold=6, pause_after=6,
+        )
+        self.explain(
+            'Onze est non nul, donc on peut diviser par ce déterminant. '
+            f'Pour calculer {tts.char("y")}, on garde la première colonne et on remplace la deuxième '
+            'par les nombres un et dix-huit, dans cet ordre. Le nouveau déterminant vaut trente-trois. '
+            f'En divisant par onze, on trouve {tts.char("y")} égal à trois.',
+            b, hold=7,
+        )
+        a = self.panel(self.formula(problem + r'\qquad D=11,\quad y=3', 38))
+        b = self.formula(r'D_x=\begin{vmatrix}1&-1\\18&4\end{vmatrix}=4+18=22,\quad x=\frac{22}{11}=2', 38)
+        self.new_page('Pour x, repartir de la matrice initiale', a, b)
+        self.explain('Revenons aux coefficients de départ. La deuxième colonne reprend ses valeurs, moins un et quatre.', a, hold=4)
+        self.explain(
+            'Remplaçons cette fois la première colonne. Vingt-deux divisé par onze donne deux. '
+            'Vérifions le couple deux, trois. Quatre moins trois donne un et six plus douze donne dix-huit.',
+            b, hold=7,
+        )
         self.wait(1)
         self._finish_lesson()

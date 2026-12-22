@@ -7,9 +7,14 @@ Le [compte rendu du pilote](../reports/capsule_protocol/2026-12-16/REVIEW.md)
 distingue les contrôles de code, l'aperçu encodé et la validation audio restante.
 
 La capsule 31 active le profil dans les appels de `tools/teaching_chapters.py`.
-Les capsules 04, 48 et 59 le testent par l'attribut de scène `capsule_protocol = True`,
+Les capsules 01, 04, 48 et 59 le testent par l'attribut de scène `capsule_protocol = True`,
 qui règle aussi les titres de contenu des scènes dérivées de `TeachingScene`.
 Le format par défaut reste celui des autres capsules.
+
+La capsule 01 montre comment relier le plan à un exercice du cahier. La définition
+du monôme précède les exemples et les contre-exemples. Les deux pages de
+l’exercice 2.1 A séparent le degré total et l’évaluation au point donné.
+La question finale invite à refaire les deux étapes sans la correction.
 
 ## Composition et narration
 

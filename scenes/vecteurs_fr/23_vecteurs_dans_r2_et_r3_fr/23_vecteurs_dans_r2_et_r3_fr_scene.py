@@ -86,16 +86,15 @@ Z_SPOKEN = tts.char("z")
 
 SCRIPT = {
     "intro": (
-        "Deux positions sont connues. Comment trouver la distance directe entre elles, "
-        "et le point exactement à mi-chemin? "
+        "Un trajet comporte deux étapes à angle droit. Quelle distance gagnerait-on en prenant un raccourci en ligne droite ? "
         "<bookmark mark='intro_points'/> "
         f"Voici le départ {A_SPOKEN} et l'arrivée {B_SPOKEN}. "
         "<bookmark mark='intro_route'/> "
         f"Pour aller de {A_SPOKEN} vers {B_SPOKEN} en suivant les axes, "
         "on parcourt quatre unités, puis trois. "
         "Le trajet mesure donc sept unités. "
-        "<bookmark mark='intro_direct'/> Mais la distance directe est plus courte. "
-        "Nous allons construire une méthode qui fonctionne dans le plan, puis dans l'espace."
+        "<bookmark mark='intro_direct'/> La distance directe est la longueur de l’hypoténuse. "
+        "Calculons cette longueur, puis cherchons le point à mi-chemin."
     ),
     "r2": (
         "Commençons dans le plan. "
@@ -107,15 +106,16 @@ SCRIPT = {
         "<bookmark mark='r2_route'/> Le trajet en deux étapes mesure quatre plus trois, donc sept. "
         "<bookmark mark='r2_distance'/> La distance directe est plutôt la longueur du vecteur. "
         "Le triangle rectangle donne la racine de quatre au carré plus trois au carré. "
-        "<bookmark mark='r2_result'/> La distance directe vaut donc cinq. "
+        "<bookmark mark='r2_result'/> La distance directe vaut donc cinq. Le raccourci fait gagner deux unités. "
         "<bookmark mark='r2_warning'/> Il ne faut pas confondre la longueur d'un trajet "
         "avec la distance directe entre ses extrémités."
     ),
     "midpoint_r2": (
         "Cherchons maintenant le point à mi-chemin. "
-        "<bookmark mark='mid_dot'/> Il doit se trouver sur le segment qui relie les deux positions. "
-        "<bookmark mark='mid_formula'/> On moyenne séparément les coordonnées de départ et d'arrivée. "
-        "Ici, le milieu est zéro, un demi. "
+        f"<bookmark mark='mid_dot'/> Partons de {A_SPOKEN} et parcourons la moitié du déplacement vers {B_SPOKEN}. "
+        "<bookmark mark='mid_formula'/> À la position de départ, ajoutons la moitié de la différence entre les deux positions. "
+        "Cela revient à faire la moyenne des deux abscisses, puis celle des deux ordonnées. "
+        "Ici, le milieu a pour coordonnées zéro et un demi. "
         f"<bookmark mark='mid_equal'/> Il est à la même distance de {A_SPOKEN} et de {B_SPOKEN}."
     ),
     "r3": (
@@ -311,7 +311,7 @@ class VecteursR2R3FR(VoiceoverScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Déplacement et distance. Distinguons un chemin parcouru de la distance directe.',
+                             'Déplacement et distance. Comparons deux trajets qui relient les mêmes points.',
                              narration=self._chapter_narration)
 
         self._show_intro()
@@ -552,18 +552,17 @@ class VecteursR2R3FR(VoiceoverScene):
             self.wait(1.25)
 
         # Keep the geometric context and replace the right column by the midpoint step.
-        midpoint_label = Text("3  Point milieu", font_size=26, weight="SEMIBOLD")
-        self._place_left(midpoint_label, x=1.15, y=1.92)
+        # Cahier MAT0339 §9.8, exercice B. Derive the average from a half-step.
+        midpoint_label = Text("3  Milieu du segment", font_size=28, weight="SEMIBOLD")
+        self._place_left(midpoint_label, x=1.15, y=2.22)
         midpoint_formula = VGroup(
-            MathTex(r"M=\frac{A+B}{2}").scale(0.90),
-            MathTex(
-                r"=\left(\frac{-2+2}{2},\frac{-1+2}{2}\right)"
-            ).scale(0.77),
-            MathTex(r"=\left(0,\frac12\right)", color=ACCENT).scale(1.03),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.27).scale(0.72)
-        self._place_left(midpoint_formula, x=1.32, y=0.35)
-        equal_distance = MathTex(r"d(A,M)=d(M,B)=\frac52").scale(0.78)
-        self._place_left(equal_distance, x=1.32, y=-1.45)
+            MathTex(r"\overrightarrow{AM}=\tfrac12\overrightarrow{AB}", font_size=38),
+            MathTex(r"M=A+\tfrac12(B-A)=\tfrac{A+B}{2}", font_size=36),
+            MathTex(r"M=\left(\tfrac{-2+2}{2},\tfrac{-1+2}{2}\right)=\left(0,\tfrac12\right)", font_size=36),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.36)
+        self._place_left(midpoint_formula, x=1.32, y=0.40)
+        equal_distance = MathTex(r"d(A,M)=d(M,B)=\tfrac52", font_size=38)
+        self._place_left(equal_distance, x=1.32, y=-1.58)
 
         dot_m = Dot(midpoint, color=ACCENT, radius=0.085)
         label_m = MathTex(r"M\left(0,\frac12\right)", color=ACCENT).scale(0.70)
@@ -614,14 +613,13 @@ class VecteursR2R3FR(VoiceoverScene):
             )
             self.wait_until_bookmark("mid_dot")
             self.play(FadeIn(dot_m), Write(label_m), run_time=0.65)
-            self.play(Create(first_half), Create(second_half), run_time=0.75)
-            self.wait_until_bookmark("mid_formula")
             self.play(Write(midpoint_label), run_time=0.55)
-            self.play(Write(midpoint_formula[0]), run_time=0.7)
+            self.play(Create(first_half), Write(midpoint_formula[0]), run_time=0.75)
+            self.wait_until_bookmark("mid_formula")
             self.play(Write(midpoint_formula[1]), run_time=0.8)
             self.play(Write(midpoint_formula[2]), run_time=0.65)
             self.wait_until_bookmark("mid_equal")
-            self.play(Write(equal_distance), run_time=0.7)
+            self.play(Create(second_half), Write(equal_distance), run_time=0.7)
             self.wait(1.3)
 
         self._clear_stage(run_time=0.72, blank_hold=0.22)

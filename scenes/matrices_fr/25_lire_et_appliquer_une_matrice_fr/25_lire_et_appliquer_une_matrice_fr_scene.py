@@ -120,6 +120,39 @@ class MatricesLireEtAppliquerFR(BaseScene):
     def _chapter_narration(self, spoken):
         return self.narrated(spoken, tts.strip_ssml(spoken))
 
+    def _read_entry(self):
+        """MAT0339 §11.1. Show why the order of the two indices matters."""
+        title = Text("Cahier 11.1 — Quelle est l’entrée demandée ?", font_size=38, weight="BOLD")
+        title.to_edge(UP, buff=0.6)
+        matrix = Matrix([[1, 2, 3], [4, 5, 6]], left_bracket="(", right_bracket=")")
+        question = VGroup(MathTex("A="), matrix, MathTex(r"\qquad a_{23}=\ ?")).arrange(RIGHT, buff=0.25)
+        question.move_to(UP * 1.05)
+        row = SurroundingRectangle(matrix.get_rows()[1], color=BLACK, buff=0.14)
+        entry = SurroundingRectangle(matrix.get_entries()[5], color=BLACK, buff=0.10, stroke_width=4)
+        size = MathTex(r"2\ \text{lignes}\times3\ \text{colonnes}", font_size=40)
+        answer = MathTex(r"a_{23}=6\qquad\text{Ligne 2, colonne 3}", font_size=40)
+        warning = Text("Pas de troisième ligne, donc pas d’entrée à la position (3, 2).", font_size=28)
+        notes = VGroup(size, answer, warning).arrange(DOWN, buff=0.35).move_to(DOWN * 1.37)
+        spoken = (
+            f"Voici la matrice du premier exercice de la section onze point un. Que vaut {tts.char('a')} indice deux, trois ? "
+            "<bookmark mark='size'/>Comptons deux lignes et trois colonnes. "
+            "<bookmark mark='row'/>Le premier indice indique la deuxième ligne. "
+            "<bookmark mark='entry'/>Sur cette ligne, le deuxième indice indique la troisième colonne. On lit six. "
+            "<bookmark mark='reverse'/>Inverser les indices demanderait une troisième ligne. Cette ligne n’existe pas."
+        )
+        with self.narrated(spoken, tts.strip_ssml(spoken)) as tracker:
+            self.play(FadeIn(title), FadeIn(question), run_time=0.8)
+            tracker.wait_until_bookmark("size")
+            self.play(FadeIn(size), run_time=0.55)
+            tracker.wait_until_bookmark("row")
+            self.play(Create(row), run_time=0.6)
+            tracker.wait_until_bookmark("entry")
+            self.play(FadeOut(row), Create(entry), Write(answer), run_time=0.85)
+            tracker.wait_until_bookmark("reverse")
+            self.play(FadeIn(warning), run_time=0.55)
+        self.wait(1.25)
+        self.play(FadeOut(title, question, entry, notes), run_time=0.55)
+
     def _finish_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE,
@@ -167,6 +200,7 @@ class MatricesLireEtAppliquerFR(BaseScene):
             self.play(question.animate.set_color(ACCENT), run_time=0.45)
         self.wait(0.65)
         self.play(FadeOut(title_group), run_time=0.55)
+        self._read_entry()
 
         # ------------------------------------------------------------------
         # 2. Matrix as an organized table
@@ -563,8 +597,8 @@ class MatricesLireEtAppliquerFR(BaseScene):
             "et produit un vecteur de sortie y."
         )
         spoken = (
-            f"On résume le produit ainsi. Une matrice {A} agit sur un vecteur d'entrée "
-            "et produit un vecteur de sortie."
+            f"On résume le produit ainsi. Une matrice {A} agit sur un vecteur d'entrée {tts.char('x')} "
+            f"et produit un vecteur de sortie {tts.char('y')}."
         )
         with self.narrated(spoken, caption):
             self.play(

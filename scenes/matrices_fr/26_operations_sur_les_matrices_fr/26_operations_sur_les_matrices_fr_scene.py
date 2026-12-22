@@ -88,7 +88,6 @@ VOICE_SPEED = 0.86
 # ---------------------------------------------------------------------------
 SCRIPT = [
     {
-        "caption": "Pourquoi l’addition et le produit suivent-ils des règles différentes ?",
         "ssml": tts.ssml(
             "Pourquoi additionne-t-on les matrices case par case, "
             "mais les multiplie-t-on ligne par colonne ? "
@@ -96,7 +95,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Additionner, c’est combiner les mêmes positions.",
         "ssml": tts.ssml(
             "Dans deux matrices de mêmes dimensions, une même position représente une même catégorie. "
             "<bookmark mark='sum_11'/>La première entrée combine donc les deux premières entrées. "
@@ -106,7 +104,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Un scalaire multiplie toutes les entrées.",
         "ssml": tts.ssml(
             "Multiplier une matrice par un nombre reste une opération entrée par entrée. "
             "<bookmark mark='scalar_first'/>Trois fois deux donne six. "
@@ -115,7 +112,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Une matrice transforme un vecteur.",
         "ssml": tts.ssml(
             "Pour comprendre le produit matriciel, commençons par une matrice qui agit sur un vecteur. "
             f"<bookmark mark='show_p'/>Le vecteur {tts.char('p')} vaut un, deux. "
@@ -126,7 +122,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Appliquer A puis B donne la transformation BA.",
         "ssml": tts.ssml(
             f"Appliquons maintenant {tts.char('A')}, puis {tts.char('B')}. "
             f"<bookmark mark='first_action'/>Après {tts.char('A')}, le point arrive en trois, deux. "
@@ -136,9 +131,8 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Le produit transforme les colonnes de la matrice de droite.",
         "ssml": tts.ssml(
-            "Une matrice est déterminée par ce qu'elle fait aux deux directions de base. "
+            "Dans le plan, une matrice est déterminée par les images des deux vecteurs de base. "
             "Ses colonnes enregistrent précisément ces deux images. "
             f"<bookmark mark='first_column'/>Pour la première colonne du produit, {tts.char('B')} agit sur la première colonne de {tts.char('A')}. "
             f"<bookmark mark='second_column'/>Pour la deuxième, {tts.char('B')} agit sur la deuxième colonne de {tts.char('A')}. "
@@ -147,7 +141,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Les dimensions intérieures doivent coïncider.",
         "ssml": tts.ssml(
             "La règle ligne par colonne impose une condition de taille. "
             "<bookmark mark='matching_grid'/>Une ligne de trois nombres peut rencontrer une colonne de trois nombres. "
@@ -156,16 +149,14 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Changer l’ordre change généralement le résultat.",
         "ssml": tts.ssml(
             "Comparons maintenant les deux ordres sur le même point de départ. "
-            f"<bookmark mark='left_path'/>À gauche, {tts.char('A')} puis {tts.char('B')} conduit à trois, quatre. "
-            f"<bookmark mark='right_path'/>À droite, {tts.char('B')} puis {tts.char('A')} conduit à cinq, quatre. "
-            f"<bookmark mark='neq'/>Les deux points finaux sont différents : le produit {tts.char('B')} {tts.char('A')} diffère du produit {tts.char('A')} {tts.char('B')}."
+            f"<bookmark mark='left_path'/>À gauche, {tts.char('A')} ajoute la hauteur deux à l’abscisse. Puis {tts.char('B')} double la hauteur. On arrive en trois, quatre. "
+            f"<bookmark mark='right_path'/>À droite, {tts.char('B')} double d’abord la hauteur. La matrice {tts.char('A')} ajoute donc quatre à l’abscisse. On arrive en cinq, quatre. "
+            f"<bookmark mark='neq'/>Un seul point dont les images diffèrent suffit à prouver que les produits {tts.chars('B','A')} et {tts.chars('A','B')} sont différents."
         ),
     },
     {
-        "caption": "Mêmes cases, même scalaire, ou composition de transformations.",
         "ssml": tts.ssml(
             "À retenir. "
             "<bookmark mark='recap_add'/>Addition et soustraction : mêmes positions et mêmes dimensions. "
@@ -213,7 +204,7 @@ class OperationsMatricesFR(BaseScene):
     @contextmanager
     def narrated(self, item: dict[str, str]):
         if self._voiceover_enabled:
-            with self.voiceover(text=item["ssml"], subcaption=item["caption"]) as tracker:
+            with self.voiceover(text=item["ssml"], subcaption=tts.strip_ssml(item["ssml"])) as tracker:
                 yield tracker
         else:
             yield _NoVoiceTracker()
@@ -379,7 +370,31 @@ class OperationsMatricesFR(BaseScene):
     # Scene
     # ------------------------------------------------------------------
     def _chapter_narration(self, spoken):
-        return self.narrated({"ssml": tts.ssml(spoken), "caption": tts.strip_ssml(spoken)})
+        return self.narrated({"ssml": tts.ssml(spoken)})
+
+    def _repeat_shear(self):
+        """Cahier MAT0339 §11.4, exercice B. Keep A from the comparison."""
+        heading = self.make_heading("Cahier 11.4 — Appliquer deux fois la même matrice")
+        given = MathTex(r"A=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad A(x,y)=(x+y,y)", font_size=40)
+        twice = MathTex(r"A^2(x,y)=A(x+y,y)=(x+2y,y)", font_size=40)
+        powers = MathTex(r"A^2=\begin{pmatrix}1&2\\0&1\end{pmatrix},\qquad "
+                         r"A^3=\begin{pmatrix}1&3\\0&1\end{pmatrix}", font_size=40)
+        rule = MathTex(r"A^n(x,y)=(x+ny,y),\qquad n=1,2,3,\ldots", font_size=40)
+        body = VGroup(given, twice, powers, rule).arrange(DOWN, buff=0.38).move_to(DOWN * 0.1)
+        spoken = (
+            f"Gardons la matrice {tts.char('A')}. Chaque application ajoute l’ordonnée à l’abscisse et conserve l’ordonnée. "
+            f"<bookmark mark='twice'/>Pour calculer le carré de {tts.char('A')}, appliquons cette règle deux fois. "
+            f"L’abscisse devient {tts.char('x')} plus deux fois {tts.char('y')}. "
+            "<bookmark mark='powers'/>Après deux applications, le coefficient en haut à droite vaut deux. Après trois, il vaut trois. "
+            f"<bookmark mark='repeat'/>Puisque l’ordonnée reste la même, après {tts.char('n')} applications, on l’a ajoutée exactement {tts.char('n')} fois."
+        )
+        with self._chapter_narration(spoken):
+            self.play(FadeIn(heading), FadeIn(given), run_time=0.8)
+            for mark, formula in (("twice", twice), ("powers", powers), ("repeat", rule)):
+                self.sync(mark, 0.7)
+                self.play(Write(formula), run_time=1.0)
+            self.wait(1.5)
+        self.clear_page(heading, body)
 
     def _finish_lesson(self):
         play_lesson_closing(
@@ -966,7 +981,7 @@ class OperationsMatricesFR(BaseScene):
         right_a = Arrow(right_plane.c2p(1, 4), right_plane.c2p(5, 4), buff=0.07, color=WARN, stroke_width=5)
         right_formula = MathTex(r"A(Bp)=(5,4)", font_size=37, color=WARN).next_to(right_plane, DOWN, buff=0.28)
 
-        neq = MathTex(r"BA\ne AB", font_size=53, color=ACCENT).to_edge(DOWN, buff=0.35)
+        neq = MathTex(r"BA\ne AB", font_size=48, color=ACCENT).move_to(DOWN * 2.62)
 
         with self.narrated(SCRIPT[7]):
             self.play(
@@ -1012,4 +1027,5 @@ class OperationsMatricesFR(BaseScene):
         )
 
         # --------------------------------------------------------------
+        self._repeat_shear()
         self._finish_lesson()

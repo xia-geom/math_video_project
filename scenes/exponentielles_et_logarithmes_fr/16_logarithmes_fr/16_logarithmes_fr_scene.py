@@ -59,6 +59,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import tools.tts as tts
 from tools.teaching_chapters import (
     play_chapter_outline,
+    play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
@@ -270,31 +271,61 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
             self.wait_paced(0.5)
 
         with self.narrated(
-            "Aux heures entières, la population suit la formule N de t égal deux puissance t. "
-            "Nous prolongeons cette formule aux temps réels pour obtenir un modèle continu."
+            "Aux heures entières, le nombre de bactéries est deux à la puissance du nombre "
+            "d’heures. Mais quel sens donner à cette formule après une demi-heure ?"
         ) as _:
             self.play_paced(Write(formula), run_time=0.9)
             self.wait_paced(0.8)
 
-        # ~10s mark: fade tree out, show analysis centred
         tree_objects = VGroup(
             title, legend, d0, *d1, *d2,
             *arrows_01, *arrows_12,
             lbl_g0, lbl_g1, lbl_g2,
             formula,
         )
+        self.play_paced(FadeOut(tree_objects), run_time=0.8)
+        self._real_exponents()
         with self.narrated(
-            "Mais si on connaît la population, comment retrouver le numéro de génération ? "
-            "C'est exactement la question que répond le logarithme : "
-            "t égal logarithme en base deux de N. "
-            "À quel exposant faut-il élever deux pour obtenir N ?"
+            f"Posons la question inverse. Pour atteindre une valeur {tts.char('N')} strictement "
+            f"positive dans le modèle, à quel exposant faut-il élever deux ? Cet exposant "
+            f"est le logarithme en base deux de {tts.char('N')}."
         ) as _:
-            self.play_paced(FadeOut(tree_objects), run_time=0.8)
             self.play_paced(Write(log_answer), run_time=1.0)
             self.play_paced(FadeIn(log_meaning, shift=0.1 * UP), run_time=0.9)
             self.wait_paced(1.8)
 
         self.play_paced(FadeOut(VGroup(log_answer, log_meaning)), run_time=1.0)
+
+    def _real_exponents(self):
+        # MAT0339 §6.1. Explicitly state the modelling assumption and the admitted extension.
+        play_formula_steps(self, "Que vaut le facteur d’une demi-heure ?", (
+            (r"1\xrightarrow{\ \times u\ }u\xrightarrow{\ \times u\ }2,\qquad u>0",
+             "Supposons que chaque demi-heure multiplie la quantité par le même facteur "
+             "positif. Deux demi-heures doivent alors produire un doublement.", 4),
+            (r"u^2=2\quad\Longrightarrow\quad u=\sqrt{2}=2^{1/2}",
+             "Le carré du facteur vaut deux. On choisit la racine positive. "
+             "C’est le sens de deux puissance un demi.", 4),
+            (r"N(1/2)=\sqrt 2\approx1{,}414\qquad\text{(modèle continu)}",
+             "Cette valeur décrit la croissance dans un modèle continu. Un comptage "
+             "de bactéries à cet instant donnerait nécessairement un entier.", 4),
+        ), narration=self.narrated)
+        play_formula_steps(self, "Des fractions aux exposants réels", (
+            (r"b>0,\ p\in\mathbb Z,\ q\in\{1,2,\ldots\}\qquad b^{p/q}=\sqrt[q]{b^p}",
+             "Pour une base positive et un exposant fractionnaire, le numérateur donne "
+             "la puissance et le dénominateur donne l’indice de la racine positive.", 4),
+            (r"8^{2/3}=\sqrt[3]{64}=4,\qquad 8^{-2/3}=\frac14",
+             "Huit au carré vaut soixante-quatre. Sa racine cubique vaut quatre. "
+             "Changer le signe de l’exposant donne l’inverse, un quart.", 4),
+            (r"1{,}4142<\sqrt2<1{,}4143\quad\Rightarrow\quad"
+             r"2^{1{,}4142}<2^{\sqrt2}<2^{1{,}4143}",
+             "Pour un exposant irrationnel comme racine de deux, approchons-le par des "
+             "rationnels. La base deux étant supérieure à un, les puissances gardent le même "
+             "ordre. On admet que les approximations convergent vers une valeur unique.", 6),
+            (r"b>0,\quad b\ne1,\qquad x\in\mathbb R\longmapsto b^x\in{]}0,+\infty{[}",
+             f"On définit ainsi la puissance pour tout exposant réel. On exclut la base un "
+             f"pour pouvoir retrouver {tts.char('x')}. Avec cette base, tous les exposants "
+             "donneraient la même valeur.", 5),
+        ), narration=self.narrated)
 
     # ------------------------------------------------------------------
     # SCENE 2 - A table makes the inverse correspondence explicit
