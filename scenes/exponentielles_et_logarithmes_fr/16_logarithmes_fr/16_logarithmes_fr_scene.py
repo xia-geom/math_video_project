@@ -58,6 +58,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import tools.tts as tts
 from tools.teaching_chapters import (
+    capsule_heading,
     play_chapter_outline,
     play_formula_steps,
     play_lesson_closing,
@@ -90,6 +91,8 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
       5  – Changement de base    log_a(c) = log_a(b) · log_b(c)
       6  – Synthèse + réponse à la question initiale
     """
+    capsule_protocol = True
+
 
     # ------------------------------------------------------------------
     # Infrastructure (mirrors logarithme_scene.py conventions)
@@ -155,7 +158,7 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Exponentielle et question inverse. Partons de la croissance pour poser la question inverse.',
+                             'Dans cette capsule, nous allons partir d’une exponentielle pour retrouver un exposant, lire le graphe du logarithme, utiliser ses propriétés, puis résoudre le problème de départ.',
                              narration=self._chapter_narration)
 
         self._scene1_accroche()
@@ -182,7 +185,7 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
     # SCÈNE 1 — Accroche : bactéries (arbre binaire)
     # ------------------------------------------------------------------
     def _scene1_accroche(self):
-        title = Text("Croissance bactérienne", font_size=40).to_edge(UP, buff=0.5)
+        title = capsule_heading("Croissance bactérienne", font_size=40, y=3.12)
         BACT_COLOR = BLACK
         ARROW_COLOR = BLACK
 
@@ -331,8 +334,7 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
     # SCENE 2 - A table makes the inverse correspondence explicit
     # ------------------------------------------------------------------
     def _scene2_tableau_inverse(self):
-        title = Text("Le logarithme inverse la correspondance", font_size=35)
-        title.to_edge(UP, buff=0.5)
+        title = capsule_heading("Le logarithme inverse la correspondance", font_size=35, y=3.12)
 
         left_header = VGroup(
             MathTex("t", color=BLACK),
@@ -419,7 +421,7 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
     # SCÈNE 2 — Injectivité de f(x) = 2^x
     # ------------------------------------------------------------------
     def _scene2_injectivite(self):
-        title = Text("Injectivité de la fonction exponentielle", font_size=34).to_edge(UP, buff=0.5)
+        title = capsule_heading("Injectivité de la fonction exponentielle", font_size=34, y=3.12)
 
         axes = Axes(
             x_range=[-1, 4.2, 1],
@@ -515,8 +517,7 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
     # SCENE 3 - The inverse relationship on a proportional graph
     # ------------------------------------------------------------------
     def _scene3_graphique_inverse(self):
-        title = Text("Exponentielle et logarithme : deux fonctions inverses", font_size=32)
-        title.to_edge(UP, buff=0.45)
+        title = capsule_heading("Exponentielle et logarithme, fonctions réciproques", font_size=32, y=3.12)
         axes = Axes(
             x_range=[0, 5.2, 1],
             y_range=[0, 5.2, 1],
@@ -598,12 +599,12 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
     # SCÈNE 3 — Propriété du produit
     # ------------------------------------------------------------------
     def _scene3_produit(self):
-        title = Text("Propriété du produit", font_size=36).to_edge(UP, buff=0.5)
+        title = capsule_heading("Propriété du produit", font_size=36, y=3.12)
 
         prop = MathTex(
             r"\log_a(bc) = \log_a(b) + \log_a(c)",
             font_size=48,
-        ).next_to(title, DOWN, buff=0.5)
+        ).next_to(title, DOWN, buff=0.5).set_x(0)
 
         box = SurroundingRectangle(prop, color=BLACK, buff=0.18, stroke_width=2.5)
         hypotheses = MathTex(r"a>0,\ a\ne1,\ b>0,\ c>0", font_size=28)
@@ -658,12 +659,12 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
     # SCÈNE 4 — Changement de base
     # ------------------------------------------------------------------
     def _scene4_changement_base(self):
-        title = Text("Changement de base", font_size=36).to_edge(UP, buff=0.5)
+        title = capsule_heading("Changement de base", font_size=36, y=3.12)
 
         prop = MathTex(
             r"\log_a(c) = \log_a(b) \cdot \log_b(c)",
             font_size=48,
-        ).next_to(title, DOWN, buff=0.5)
+        ).next_to(title, DOWN, buff=0.5).set_x(0)
         box = SurroundingRectangle(prop, color=BLACK, buff=0.18, stroke_width=2.5)
         hypotheses = MathTex(r"a,b>0,\ a,b\ne1,\ c>0", font_size=28)
         hypotheses.next_to(prop, DOWN, buff=0.25)
@@ -687,7 +688,7 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
         ).to_edge(DOWN, buff=1.1)
 
         # Concrete example — clean centered derivation
-        example_title = Text("Exemple concret :", font_size=32).to_edge(UP, buff=0.6)
+        example_title = capsule_heading("Exemple concret :", font_size=32, y=3.12)
 
         # Each step as its own MathTex, uniform font size, centred
         ex_step1 = MathTex(
@@ -802,7 +803,7 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
     # SCÈNE 5 — Synthèse
     # ------------------------------------------------------------------
     def _scene5_synthese(self):
-        title = Text("Revenir à la croissance", font_size=40).to_edge(UP, buff=0.5)
+        title = capsule_heading("Revenir à la croissance", font_size=40, y=3.12)
         answer_tex = MathTex(
             r"\begin{gathered}t_{\mathrm{continu}}=\log_2(10^6)\approx19{,}93\ \text{h}\\"
             r"2^{19}<10^6<2^{20}\quad\Longrightarrow\quad t_{\mathrm{entier}}=20\ \text{h}\end{gathered}",

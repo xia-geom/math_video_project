@@ -3,6 +3,7 @@
 from manim import BLACK, DOWN, RIGHT, WHITE, MathTex, Tex, Text, VGroup, config
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -24,12 +25,14 @@ MathTex.set_default(color=BLACK)
 
 
 class EsperanceGainNetFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Définissons les gains nets avant de calculer leur espérance.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons calculer un gain net, interpréter sa moyenne à long terme, puis évaluer un autre jeu.',
             narration=narration,
         )
         self._question()
@@ -214,9 +217,21 @@ class EsperanceGainNetFR(TeachingScene):
                 'Pondérer chaque gain par sa probabilité.',
                 'Une moyenne n’est pas un résultat garanti.',
             ),
-            'P(Y=20)=0{,}1,\\qquad P(Y=0)=0{,}9',
-            'Versement Y en dollars ; coût : 4 $.\nCalculez et interprétez le gain net espéré.',
+            r"P(Y=20)=0{,}1,\quad P(Y=0)=0{,}9",
+            'Quel prix d’entrée rendrait ce jeu équitable ?',
             recap_spoken='Définissez le gain net en incluant le coût. Pondérez chaque gain par sa probabilité. L’espérance est une moyenne théorique et ne garantit pas le résultat d’une partie.',
-            practice_spoken='Reprenez le jeu qui coûte quatre dollars et verse vingt dollars avec probabilité zéro virgule un, rien sinon. Calculez le gain net espéré et expliquez ce qu’il signifie.',
+            practice_spoken=(
+                'Le jeu rapporte vingt dollars une fois sur dix en moyenne et rien sinon. Par quel prix '
+                'd’entrée faudrait-il remplacer les quatre dollars pour rendre le jeu équitable ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"E(G)=0{,}1(20-c)+0{,}9(0-c)=2-c=0\quad\Rightarrow\quad c=2",
+                insight='Il faudrait payer 2 $ par partie.',
+                spoken=(
+                    'L’espérance du versement brut vaut deux dollars. On paie le prix d’entrée à chaque '
+                    'partie. L’espérance du gain net vaut donc deux moins le prix. Elle est nulle si le prix '
+                    'est de deux dollars.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

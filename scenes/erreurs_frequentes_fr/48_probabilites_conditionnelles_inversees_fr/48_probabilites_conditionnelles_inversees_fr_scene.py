@@ -16,6 +16,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -332,9 +333,20 @@ class ProbabilitesConditionnellesInverseesFR(TeachingScene):
                 'Compter les cas recherchés dans ce groupe.',
                 'Les probabilités inversées peuvent différer.',
             ),
-            'P(M\\mid F)\\quad\\text{et}\\quad P(F\\mid M)',
-            '18 femmes, dont 6 en maths.\n12 hommes, dont 3 en maths.',
+            r"P(M\mid F)=\ ?\qquad P(F\mid M)=\ ?",
+            '18 femmes (F) dont 6 en maths (M).\n12 hommes dont 3 en maths.',
             recap_spoken='La condition fixe le groupe de référence. Compter les cas recherchés dans ce groupe. Les probabilités inversées peuvent différer.',
-            practice_spoken='Reprenez la classe : dix-huit femmes, dont six en maths, et douze hommes, dont trois en maths. Calculez la probabilité de maths sachant femme, puis la probabilité inverse.',
+            practice_spoken=(
+                'Parmi dix-huit femmes et douze hommes, six femmes et trois hommes étudient les maths. '
+                'Calculez les deux proportions conditionnelles en inversant le groupe de référence.'
+            ),
+            solution=PracticeSolution(
+                formula=r"P(M\mid F)=\frac{6}{18}=\frac13,\qquad P(F\mid M)=\frac{6}{9}=\frac23",
+                insight='Même effectif commun, deux groupes de référence.',
+                spoken=(
+                    'Parmi les dix-huit femmes, six étudient les maths, soit un tiers. Parmi les neuf '
+                    'personnes qui étudient les maths, six sont des femmes, soit deux tiers.'
+                ),
+            ),
             narration=narration,
         )

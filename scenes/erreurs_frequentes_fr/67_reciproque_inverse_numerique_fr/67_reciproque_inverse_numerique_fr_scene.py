@@ -16,6 +16,7 @@ from manim import (
 
 from tools import tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -39,13 +40,15 @@ MathTex.set_default(color=BLACK)
 
 class ReciproqueInverseNumeriqueFR(TeachingScene):
     """Comparer les opérations, les domaines et les contrôles qui les définissent."""
+    capsule_protocol = True
+
 
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Comparons ce que demandent les deux écritures.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons comparer deux opérations inverses, contrôler les calculs, préciser les conditions d’existence, puis les vérifier sur une autre fonction.',
             narration=narration,
         )
         self._question()
@@ -286,9 +289,21 @@ class ReciproqueInverseNumeriqueFR(TeachingScene):
                 'L’inverse numérique agit sur une valeur.',
                 'Vérifier l’opération et son domaine.',
             ),
-            'f(x)=3x-5,\\qquad x\\in\\mathbb R',
-            'Retrouvez la réciproque et la fonction 1/f.\nPrécisez leurs domaines.',
+            r"f(x)=3x-7,\qquad g=f^{-1}",
+            'En 7/3, la réciproque et l’inverse numérique existent-ils ?',
             recap_spoken='La réciproque retrouve une entrée et se vérifie par composition. L’inverse numérique agit sur une valeur non nulle et se vérifie par multiplication. Précisez le domaine de chaque fonction.',
-            practice_spoken='Reprenez la fonction trois x moins cinq sur les réels. Retrouvez sa réciproque et la fonction un sur f, puis précisez leurs domaines.',
+            practice_spoken=(
+                'Au point sept tiers, peut-on évaluer la fonction réciproque ? Peut-on aussi prendre '
+                'l’inverse numérique de la valeur de la fonction ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"g(7/3)=\frac{7/3+7}{3}=\frac{28}{9},\qquad f(7/3)=0",
+                insight='La réciproque existe en ce point. La division par zéro est interdite.',
+                spoken=(
+                    'La réciproque ajoute sept puis divise par trois. On obtient vingt-huit neuvièmes. En '
+                    'revanche, la fonction initiale vaut zéro en sept tiers. L’inverse numérique de cette '
+                    'valeur n’existe pas.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

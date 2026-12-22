@@ -38,6 +38,8 @@ from manim_voiceover import VoiceoverScene
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    CAPSULE_GREEN,
+    CAPSULE_LEFT_MARGIN,
     play_chapter_outline,
     play_formula_steps,
     play_lesson_closing,
@@ -188,13 +190,15 @@ class _NoVoiceTracker:
 LESSON_TITLE = 'Modèles affines et quadratiques'
 LESSON_OBJECTIVE = 'Reconnaître un modèle affine ou quadratique\nà partir de ses variations.'
 CHAPTERS = ('Observer les premiers écarts', 'Comprendre les seconds écarts', 'Comparer les modèles', 'Reconnaître et vérifier')
-CHAPTER_CUES = ('Observons les variations d’un modèle affine.', 'Passons aux seconds écarts et aux modèles quadratiques.', 'Comparons les deux familles et les conditions du test.', 'Vérifions maintenant comment reconnaître chaque modèle.')
+CHAPTER_CUES = ('Dans cette capsule, nous allons calculer les premiers et les seconds écarts, comparer plusieurs modèles, puis vérifier lequel convient aux données.', 'Passons aux seconds écarts et aux modèles quadratiques.', 'Comparons les deux familles et les conditions du test.', 'Vérifions maintenant comment reconnaître chaque modèle.')
 RECAP = ('Affine : premiers écarts constants.', 'Quadratique : seconds écarts constants et non nuls.', 'Comparer des entrées régulièrement espacées.')
 PRACTICE_TEX = '3x-2\\qquad x^2+1\\qquad\\frac1x'
 PRACTICE_TASK = 'Classez ces expressions : affine,\nquadratique, ou ni l’un ni l’autre.'
 
 class ModelesLineairesQuadratiques(VoiceoverScene):
     """Bridge scene deriving affine and quadratic models from finite differences."""
+    capsule_protocol = True
+
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -282,11 +286,11 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
         return VGroup(box, label)
 
     def _title(self, text: str, subtitle: str | None = None) -> VGroup:
-        title = Text(text, font_size=42)
+        title = Text(text, font_size=42, color=CAPSULE_GREEN)
         if subtitle is None:
-            return VGroup(title).to_edge(UP, buff=0.45)
+            return VGroup(title).to_corner(UP + LEFT, buff=CAPSULE_LEFT_MARGIN)
         sub = Text(subtitle, font_size=26, color=SOFT)
-        return VGroup(title, sub).arrange(DOWN, buff=0.15).to_edge(UP, buff=0.42)
+        return VGroup(title, sub).arrange(DOWN, aligned_edge=LEFT, buff=0.15).to_corner(UP + LEFT, buff=CAPSULE_LEFT_MARGIN)
 
     def _pattern_card(
         self,
@@ -533,7 +537,7 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
         heading = self._title("Droite ou parabole ?", "Regarder comment les valeurs changent")
         constant_card = self._pattern_card("même gain", ["1", "3", "5", "7"], ["+2", "+2", "+2"], ACCENT)
         changing_card = self._pattern_card("gain qui évolue", ["1", "4", "9", "16"], ["+3", "+5", "+7"], QUAD)
-        cards = VGroup(constant_card, changing_card).arrange(DOWN, buff=0.38).next_to(heading, DOWN, buff=0.5)
+        cards = VGroup(constant_card, changing_card).arrange(DOWN, buff=0.38).next_to(heading, DOWN, buff=0.5).set_x(0)
         question = Text("Quelle forme prendra le graphe ?", font_size=30, color=SOFT).to_edge(DOWN, buff=0.48)
 
         with self.narrated(SCRIPT_SEGMENTS[0]):
@@ -552,7 +556,7 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
     def affine_segment(self) -> None:
         heading = self._title("1. Même gain à chaque pas", "le modèle affine")
         demo = self.build_affine_demo()
-        formula = MathTex(r"f(x)=2x+1", font_size=49).next_to(heading, DOWN, buff=0.25)
+        formula = MathTex(r"f(x)=2x+1", font_size=49).next_to(heading, DOWN, buff=0.25).set_x(0)
         general_formula = MathTex(r"f(x)=ax+b,\quad a,b\in\mathbb{R}", font_size=46).move_to(formula)
         rule = self._pill("premiers écarts constants", ACCENT, font_size=24).to_edge(DOWN, buff=0.35)
 
@@ -678,7 +682,7 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
             self.wait(0.5)
 
             graph = self.build_quadratic_graph()
-            example_formula = MathTex(r"g(x)=x^2", font_size=50).next_to(heading, DOWN, buff=0.22)
+            example_formula = MathTex(r"g(x)=x^2", font_size=50).next_to(heading, DOWN, buff=0.22).set_x(0)
             general_formula = MathTex(r"g(x)=ax^2+bx+c,\quad a,b,c\in\mathbb{R},\quad a\neq0",
                                       font_size=46).move_to(example_formula)
             family_note = Text("une famille de paraboles", font_size=25, color=QUAD).next_to(example_formula, DOWN, buff=0.12)
@@ -703,7 +707,7 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
         heading = self._title("Comparer les deux modèles", "chercher le niveau où l'écart devient constant")
         affine_card = self._model_card("Affine", r"f(x)=ax+b", "1ers écarts constants", quadratic=False)
         quadratic_card = self._model_card("Quadratique", r"g(x)=ax^2+bx+c,\ a\ne0", "2es écarts constants non nuls", quadratic=True)
-        cards = VGroup(affine_card, quadratic_card).arrange(RIGHT, buff=0.55).next_to(heading, DOWN, buff=0.4)
+        cards = VGroup(affine_card, quadratic_card).arrange(RIGHT, buff=0.55).next_to(heading, DOWN, buff=0.4).set_x(0)
         condition = VGroup(
             Text("Condition du test :", font_size=27, color=WARN),
             Text("les valeurs de x doivent être espacées régulièrement", font_size=27),

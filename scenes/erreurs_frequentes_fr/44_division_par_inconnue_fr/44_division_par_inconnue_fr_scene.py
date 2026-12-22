@@ -19,6 +19,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -40,6 +41,8 @@ MathTex.set_default(color=BLACK)
 
 
 class DivisionParInconnueFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
@@ -47,7 +50,7 @@ class DivisionParInconnueFR(TeachingScene):
             self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration,
         )
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Cherchons la solution que la division a supprimée.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons repérer une solution perdue, résoudre sans diviser par zéro, puis vérifier toutes les solutions.',
             narration=narration,
         )
         self._tempting_division()
@@ -225,9 +228,21 @@ class DivisionParInconnueFR(TeachingScene):
                 'Factoriser ou séparer les cas.',
                 'Contrôler les solutions dans l’équation initiale.',
             ),
-            'x^2=3x',
-            'Retrouvez toutes les solutions.',
+            r"x=3\quad\Longrightarrow\quad x^2=3x",
+            'Peut-on toujours revenir à l’équation de départ ?',
             recap_spoken='Vérifier si le diviseur peut être nul. Factoriser ou séparer les cas. Contrôler les solutions dans l’équation initiale.',
-            practice_spoken='Résolvez de nouveau x au carré égal trois fois x. Cherchez toutes les solutions, y compris le cas où x est nul.',
+            practice_spoken=(
+                'On multiplie les deux membres par x. L’équation obtenue est-elle équivalente à la '
+                'première ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"x(x-3)=0\quad\Longleftrightarrow\quad x\in\{0,3\}",
+                insight='Multiplier peut ajouter une solution. Diviser peut la perdre.',
+                spoken=(
+                    'La factorisation révèle une solution supplémentaire, zéro. Multiplier par x a introduit '
+                    'cette solution. Pour revenir en arrière par division, il faudrait savoir que x est non '
+                    'nul.'
+                ),
+            ),
             narration=narration,
         )

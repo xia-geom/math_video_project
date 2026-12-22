@@ -15,6 +15,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -38,6 +39,8 @@ MathTex.set_default(color=BLACK)
 
 class IndependanceIncompatibiliteFR(TeachingScene):
     """Tester deux propriétés différentes, sans les déduire du vocabulaire."""
+    capsule_protocol = True
+
 
     def construct(self):
         self.setup_narration()
@@ -46,7 +49,7 @@ class IndependanceIncompatibiliteFR(TeachingScene):
             self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration,
         )
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Testons les deux mots sur les résultats d’un dé.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons tester les événements pair et impair, distinguer incompatibilité et indépendance, reconnaître une indépendance, puis vérifier les deux propriétés.',
             narration=narration,
         )
         self._question()
@@ -255,9 +258,21 @@ class IndependanceIncompatibiliteFR(TeachingScene):
                 'L’indépendance compare des probabilités.',
                 'Vérifier séparément les deux critères.',
             ),
-            'A=\\{2,4,6\\},\\quad B=\\{1,3,5\\}',
-            'Sur un dé équilibré :\nincompatibles ? indépendants ?',
+            r"A\cap B=\varnothing,\quad P(A)>0,\quad P(B)>0",
+            'Ces événements peuvent-ils être indépendants ?',
             recap_spoken='Pour l’incompatibilité, l’intersection doit être vide. Pour l’indépendance, la probabilité de l’intersection doit être le produit des deux probabilités. Vérifiez séparément ces deux critères.',
-            practice_spoken='Reprenez les événements pair et impair sur un dé équilibré. Sont-ils incompatibles ? Sont-ils indépendants ? Justifiez chaque réponse par son critère.',
+            practice_spoken=(
+                'Deux événements incompatibles ont chacun une probabilité strictement positive. '
+                'Peuvent-ils être indépendants ? Et si l’une des probabilités était nulle ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"P(A\cap B)=0<P(A)P(B)",
+                insight='Si une probabilité vaut zéro, l’égalité est rétablie.',
+                spoken=(
+                    'L’intersection est vide. Sa probabilité vaut zéro, alors que le produit est strictement '
+                    'positif. L’indépendance est impossible ici. Si l’une des probabilités valait zéro, le '
+                    'produit serait nul lui aussi.'
+                ),
+            ),
             narration=narration,
         )

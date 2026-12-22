@@ -43,15 +43,18 @@ from tools.teaching_chapters import (
     ACCENT as PILOT_ACCENT,
 )
 from tools.teaching_chapters import (
+    CAPSULE_LEFT_MARGIN,
+    PracticeSolution,
+    capsule_heading,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
+from tools.teaching_chapters import (
     ERROR as PILOT_ERROR,
 )
 from tools.teaching_chapters import (
     SUCCESS as PILOT_SUCCESS,
-)
-from tools.teaching_chapters import (
-    play_chapter_outline,
-    play_lesson_closing,
-    play_lesson_opening,
 )
 
 CHAPTERS = (
@@ -75,6 +78,8 @@ class _NoVoiceTracker:
 
 class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Scene):
     """Comprendre pourquoi on simplifie des facteurs, jamais des termes."""
+    capsule_protocol = True
+
 
     ACCENT = PILOT_ACCENT
     ACCENT_2 = PILOT_ACCENT
@@ -212,17 +217,13 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
                             'Simplifier des facteurs communs\nen conservant les valeurs interdites.',
                             narration=self.narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Testons d’abord une simplification qui paraît naturelle.',
+                             'Dans cette capsule, nous allons tester une simplification, distinguer termes et facteurs, factoriser en gardant les restrictions, puis vérifier notre méthode.',
                              narration=self.narration)
 
         # ------------------------------------------------------------------
         # Act 1 — Central question and a fast numerical test
         # ------------------------------------------------------------------
-        title = Text(
-            "Peut-on vraiment simplifier ici ?",
-            font_size=46,
-            weight="BOLD",
-        ).to_edge(UP, buff=0.5)
+        title = capsule_heading("Peut-on vraiment simplifier ici ?", font_size=46, y=3.12)
 
         temptation = MathTex(
             r"\frac{x+2}{x+5}",
@@ -256,7 +257,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             "Testons avec x = 3",
             font_size=31,
             weight="BOLD",
-        ).next_to(title, DOWN, buff=0.42)
+        ).next_to(title, DOWN, buff=0.42).set_x(0)
         test = MathTex(
             r"\frac{3+2}{3+5}",
             r"=",
@@ -296,7 +297,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             FadeOut(test_label),
             FadeOut(test),
             FadeOut(rejected),
-            title.animate.scale(0.79).to_edge(UP, buff=0.5),
+            title.animate.scale(0.79).to_edge(UP, buff=0.5).to_edge(LEFT, buff=CAPSULE_LEFT_MARGIN),
             run_time=0.8,
         )
 
@@ -306,11 +307,8 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         play_chapter_outline(self, CHAPTERS, 1,
                              'Distinguons maintenant les facteurs des termes.', narration=self.narration)
         self.play(FadeIn(title), run_time=0.35)
-        section = Text(
-            "Quand la simplification fonctionne",
-            font_size=35,
-            weight="BOLD",
-        ).next_to(title, DOWN, buff=0.38)
+        section = capsule_heading("Quand la simplification fonctionne", font_size=35)
+        section.next_to(title, DOWN, buff=0.38, aligned_edge=LEFT)
         product = self.product_fraction_blocks(("3", "2"), ("3", "5")).shift(DOWN * 0.15)
         caption = Text(
             "Les deux 3 sont des facteurs complets.",
@@ -375,11 +373,8 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         # ------------------------------------------------------------------
         # Act 3 — Sums: terms are not independent multiplicative factors
         # ------------------------------------------------------------------
-        section = Text(
-            "Pourquoi l'addition bloque l'annulation",
-            font_size=35,
-            weight="BOLD",
-        ).next_to(title, DOWN, buff=0.38)
+        section = capsule_heading("Pourquoi l'addition bloque l'annulation", font_size=35)
+        section.next_to(title, DOWN, buff=0.38, aligned_edge=LEFT)
         sums = self.sum_fraction_blocks(("3", "2"), ("3", "5")).shift(DOWN * 0.15)
         plus_labels = VGroup(
             Text("addition", font_size=25, color=self.ERROR),
@@ -447,11 +442,8 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         play_chapter_outline(self, CHAPTERS, 2,
                              'Factorisons, en gardant les valeurs interdites de départ.', narration=self.narration)
         self.play(FadeIn(title), run_time=0.35)
-        section = Text(
-            "Le même raisonnement avec x",
-            font_size=35,
-            weight="BOLD",
-        ).next_to(title, DOWN, buff=0.38)
+        section = capsule_heading("Le même raisonnement avec x", font_size=35)
+        section.next_to(title, DOWN, buff=0.38, aligned_edge=LEFT)
         algebra = MathTex(
             r"\frac{x(x+2)}{x(x+5)}",
             font_size=61,
@@ -522,11 +514,8 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         # ------------------------------------------------------------------
         # Act 5 — Factor first, then simplify
         # ------------------------------------------------------------------
-        section = Text(
-            "Factoriser pour voir les facteurs communs",
-            font_size=35,
-            weight="BOLD",
-        ).next_to(title, DOWN, buff=0.38)
+        section = capsule_heading("Factoriser pour voir les facteurs communs", font_size=35)
+        section.next_to(title, DOWN, buff=0.38, aligned_edge=LEFT)
         original = MathTex(
             r"\frac{x^2-4}{x^2+3x+2}",
             font_size=61,
@@ -628,11 +617,8 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         play_chapter_outline(self, CHAPTERS, 3,
                              'Vérifions maintenant notre méthode sur trois exemples.', narration=self.narration)
         self.play(FadeIn(title), run_time=0.35)
-        section = Text(
-            "Défi : peut-on simplifier le 5 ?",
-            font_size=36,
-            weight="BOLD",
-        ).next_to(title, DOWN, buff=0.38)
+        section = capsule_heading("Défi : peut-on simplifier le 5 ?", font_size=36)
+        section.next_to(title, DOWN, buff=0.38, aligned_edge=LEFT)
         diagnostics = (
             (r"\frac{5x}{5y}\quad(y\ne0)", r"\frac{x}{y}\quad(y\ne0)",
              "OUI : 5 est un facteur commun.", self.SUCCESS,
@@ -671,16 +657,24 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             ('Repérer les valeurs interdites d’origine.',
              'Factoriser : simplifier des facteurs, jamais des termes.',
              'Conserver les restrictions après simplification.'),
-            r'\frac{x(x+2)}{x(x+5)}',
-            'Simplifiez la fraction\net écrivez toutes les valeurs interdites.',
+            r"\frac{x^2-9}{x^2+x-6}",
+            'Simplifiez et conservez toutes les valeurs interdites.',
             recap_spoken=(
                 'Retenons trois idées. Repérer les valeurs interdites d’origine. '
                 'Factoriser pour simplifier des facteurs, jamais des termes. '
                 'Et conserver toutes les restrictions après simplification. '
                 'Voir le même symbole ne suffit pas : il faut un facteur commun.'),
             practice_spoken=(
-                'Reprenez cet exemple sans regarder la correction. '
-                'Simplifiez la fraction et écrivez toutes les valeurs interdites. '
-                'Mettez la vidéo en pause, puis comparez votre démarche avec la correction déjà présentée.'),
+                'Factorisez le numérateur et le dénominateur. Quelles valeurs restent interdites après '
+                'simplification ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"\frac{(x-3)(x+3)}{(x-2)(x+3)}=\frac{x-3}{x-2},\qquad x\notin\{-3,2\}",
+                insight='Le facteur annulé laisse une restriction.',
+                spoken=(
+                    'Le dénominateur initial s’annule en moins trois et en deux. On peut simplifier par x plus '
+                    'trois seulement si x est différent de moins trois et de deux.'
+                ),
+            ),
             narration=self.narration,
         )

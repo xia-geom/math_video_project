@@ -21,6 +21,15 @@ def lesson(lesson_id):
     return module, getattr(module, entry['scene_class'])
 
 
+def test_dimension_names_are_spoken_but_caption_keeps_superscripts():
+    module, scene_type = lesson('vecteurs_dans_r2_et_r3')
+    fake = SimpleNamespace(_voiceover_enabled=True, voiceover=lambda **kw: nullcontext(kw))
+    fake.narrated = lambda text: scene_type.narrated(fake, text)
+    with scene_type._chapter_narration(fake, module.LESSON_TITLE + '.') as request:
+        assert request['subcaption'] == 'Vecteurs dans R² et R³.'
+        assert 'Vecteurs dans erre deux et erre trois.' in tts.prepare_math_speech(request['text'])
+
+
 @pytest.mark.parametrize('lesson_id', [
     'operations_sur_les_vecteurs', 'operations_sur_les_matrices', 'determinant_et_matrice_inverse',
 ])

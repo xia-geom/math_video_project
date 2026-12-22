@@ -2,7 +2,12 @@
 from manim import BLACK, DOWN, RIGHT, WHITE, VGroup, config
 
 from tools import tts
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.teaching_chapters import (
+    PracticeSolution,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 from tools.teaching_layout import TeachingScene, panel
 
 CHAPTERS = ('Comparer les valeurs et l’image', 'Comparer domaine et arrivée', 'Appliquer le critère complet')
@@ -11,6 +16,8 @@ config.background_color = WHITE
 
 
 class EgaliteDeFonctionsFR(TeachingScene):
+    capsule_protocol = True
+
     def chapter_narration(self, spoken):
         return self.voiceover(text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken))
 
@@ -18,7 +25,7 @@ class EgaliteDeFonctionsFR(TeachingScene):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, 'Égalité de fonctions', 'Comparer le domaine, l’arrivée\net les valeurs à chaque entrée.', narration=narration)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par les données et la question.', narration=narration)
+        play_chapter_outline(self, CHAPTERS, 0, 'Dans cette capsule, nous allons comparer les valeurs et les images de deux fonctions, examiner les ensembles de départ et d’arrivée, puis appliquer le critère d’égalité.', narration=narration)
         self._different_formulas_same_function()
         self._same_image_is_not_enough()
         play_chapter_outline(self, CHAPTERS, 1, 'Comparons maintenant les ensembles de départ et d’arrivée.', narration=narration)
@@ -28,8 +35,19 @@ class EgaliteDeFonctionsFR(TeachingScene):
         self._formal_criterion()
         play_lesson_closing(
             self, 'Égalité de fonctions', ('Comparer les domaines.', 'Comparer les ensembles d’arrivée annoncés.', 'Comparer les valeurs pour chaque entrée.'),
-            '\\begin{gathered}u,v:\\mathbb R\\to\\mathbb R\\\\u(x)=x^2,\\qquad v(x)=|x|\\end{gathered}', 'Même image : est-ce suffisant pour avoir u = v ?',
-            recap_spoken='Comparer les domaines. Comparer les ensembles d’arrivée annoncés. Comparer les valeurs pour chaque entrée.', practice_spoken='Reprenez le carré et la valeur absolue sur les réels. Avoir la même image suffit-il ? Testez la même entrée.', narration=narration,
+            r"f(x)=\frac{x^2-1}{x-1},\qquad g(x)=x+1", 'Sur leurs domaines naturels, ces fonctions sont-elles égales ?',
+            recap_spoken='Comparer les domaines. Comparer les ensembles d’arrivée annoncés. Comparer les valeurs pour chaque entrée.', practice_spoken=(
+                'Comparez ces fonctions réelles sur leurs domaines naturels. Que se passe-t-il en un ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"D_f=\mathbb R\setminus\{1\},\qquad D_g=\mathbb R,\qquad g(1)=2",
+                insight='La simplification laisse un trou en 1.',
+                spoken=(
+                    'La première expression se simplifie en x plus un seulement pour x différent de un. En un, '
+                    'la seconde fonction vaut deux et la première est indéfinie. Leurs domaines diffèrent.'
+                ),
+            ),
+            narration=narration,
         )
 
     def _function_card(self, declaration, formula, color=BLACK):

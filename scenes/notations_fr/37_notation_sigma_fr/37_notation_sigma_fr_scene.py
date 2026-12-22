@@ -46,7 +46,13 @@ except ImportError:
     AzureService = None
 
 import tools.tts as tts
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.teaching_chapters import (
+    capsule_heading,
+    play_chapter_outline,
+    play_formula_steps,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 
 CHAPTERS = ('Lire la notation', 'Faire varier l’indice et additionner', 'Éviter l’indice constant', 'Comparer somme et produit')
 
@@ -109,29 +115,29 @@ SCRIPT = {
         "Puis neuf, seize, et finalement vingt-cinq."
     ),
     "result": (
-        "Ainsi, la somme de deux i plus un, pour i allant de zéro à quatre, vaut vingt-cinq."
+        f"Ainsi, la somme de deux fois {I_SSML} plus un, pour {I_SSML} allant de zéro à quatre, vaut vingt-cinq."
     ),
     "index_warning": (
         f"Attention à une idée essentielle : {I_SSML} n'est pas une constante. "
         "Il change de valeur à chaque terme."
     ),
     "wrong_step": (
-        "On ne peut donc pas écrire cinq fois la même expression deux i plus un. "
-        "Cette écriture laisserait encore un i après avoir effectué la somme."
+        f"On ne peut donc pas écrire cinq fois la même expression deux fois {I_SSML} plus un. "
+        f"Il resterait encore la lettre {I_SSML} après le calcul."
     ),
     "correct_expansion": (
-        "La bonne expansion remplace i par zéro, puis un, et ainsi de suite jusqu'à quatre. "
-        "Après le calcul, il ne reste plus de i."
+        f"On remplace {I_SSML} par zéro, puis un, et ainsi de suite jusqu'à quatre. "
+        "L’indice disparaît de l’expression."
     ),
     "product_intro": (
         "La même idée de compteur peut servir à une autre opération. "
         "Avec sigma, on additionne. Avec le grand pi, on multiplie."
     ),
     "sum_example": (
-        "Pour i allant de un à quatre, la somme donne un plus deux plus trois plus quatre, donc dix."
+        f"Pour {I_SSML} allant de un à quatre, la somme donne un plus deux plus trois plus quatre, donc dix."
     ),
     "product_example": (
-        "Avec les mêmes valeurs de i, le produit donne un fois deux fois trois fois quatre, donc vingt-quatre."
+        f"Avec les mêmes valeurs de {I_SSML}, le produit donne un fois deux fois trois fois quatre, donc vingt-quatre."
     ),
     "summary": (
         f"À retenir : dans les deux notations, {I_SSML} parcourt les valeurs comprises entre {tts.char('a')} et b. "
@@ -153,6 +159,8 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
         read the bounds, index, and expression in a finite sum; expand a
         concrete example; and distinguish summation from product notation.
     """
+    capsule_protocol = True
+
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -263,11 +271,29 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
         ).move_to(content)
         return VGroup(box, heading, expression, action)
 
+    def sum_of_squares(self) -> None:
+        """Independent exercise. Distinguish summing squares from squaring a sum."""
+        play_formula_steps(self, "Combien de carrés de 2 à 5 ?", [
+            (r"\sum_{i=2}^{5} i^2",
+             f"Additionnons les carrés des entiers de deux à cinq. "
+             f"L’indice {I_SSML} commence à deux. Combien de termes faut-il écrire ?", 4),
+            (r"i=2,3,4,5\qquad 5-2+1=4\ \text{termes}",
+             "On inclut les deux bornes. Cinq moins deux compte les trois passages "
+             "d’un entier au suivant. Il faut ajouter le premier entier au décompte.", 4),
+            (r"2^2+3^2+4^2+5^2=4+9+16+25=54",
+             "On élève chaque entier au carré avant d’additionner. "
+             "Quatre plus neuf plus seize plus vingt-cinq donnent cinquante-quatre.", 5),
+            (r"\left(\sum_{i=2}^{5}i\right)^2=(2+3+4+5)^2=14^2=196",
+             "Déplaçons l’exposant après la parenthèse. Cette fois, on additionne d’abord "
+             "et on élève le total au carré. Quatorze au carré vaut cent quatre-vingt-seize. "
+             "La position de l’exposant change le calcul.", 5),
+        ], narration=self.narration)
+
     def construct(self) -> None:
         self.camera.background_color = WHITE
         self._setup_voiceover()
         play_lesson_opening(self, 'Notation sigma', 'Lire les bornes et l’indice\npour développer une somme finie.', narration=self.narration)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par la question et les données.', narration=self.narration)
+        play_chapter_outline(self, CHAPTERS, 0, 'Dans cette capsule, nous allons lire la notation, faire varier l’indice pour additionner, repérer l’erreur d’un indice constant, puis comparer une somme et un produit.', narration=self.narration)
 
         self.acte_1_le_besoin()
         self.acte_2_lire_la_notation()
@@ -276,6 +302,7 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
         self.acte_4_additionner()
         play_chapter_outline(self, CHAPTERS, 2, 'Évitons de traiter l’indice comme une constante.', narration=self.narration)
         self.acte_5_indice_variable()
+        self.sum_of_squares()
         play_chapter_outline(self, CHAPTERS, 3, 'Gardons le compteur et changeons l’opération.', narration=self.narration)
         self.acte_6_somme_et_produit()
 
@@ -283,7 +310,7 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
             self, 'Notation sigma', ('L’indice parcourt toutes les valeurs indiquées.', 'On calcule un terme pour chaque valeur.', 'Sigma additionne ; le grand pi multiplie.'),
             '\\sum_{i=0}^{4}(2i+1)', 'Développez les cinq termes, puis calculez la somme.',
             recap_spoken='L’indice parcourt toutes les valeurs indiquées. On calcule un terme pour chaque valeur. Sigma additionne ; le grand pi multiplie.',
-            practice_spoken='Reprenez la somme de deux i plus un, pour i allant de zéro à quatre. Développez les termes puis calculez le total.', narration=self.narration,
+            practice_spoken=f'Reprenez la somme de deux fois {I_SSML} plus un, pour {I_SSML} allant de zéro à quatre. Développez les termes puis calculez le total.', narration=self.narration,
         )
 
 
@@ -334,7 +361,7 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
             self.wait(1.0)
             self.play(FadeOut(VGroup(question, long_sum, hundred_terms)), run_time=0.8)
 
-        symbol_title = Text("Pourquoi la lettre sigma ?", font_size=43).to_edge(UP, buff=0.62)
+        symbol_title = capsule_heading("Pourquoi la lettre sigma ?", y=3.05)
         sigma_letter = MathTex(r"\Sigma", font_size=120)
         arrow = Arrow(LEFT * 0.7, RIGHT * 0.7, color=ACCENT, stroke_width=3)
         sum_word = Text("somme", font_size=48, color=ACCENT)
@@ -353,7 +380,7 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
     # Act 2 — Decode one part at a time
     # ------------------------------------------------------------------
     def acte_2_lire_la_notation(self) -> None:
-        decode_title = Text("Que commande cette écriture ?", font_size=46).to_edge(UP, buff=0.62)
+        decode_title = capsule_heading("Que commande cette écriture ?", y=3.05)
 
         sigma = self._sigma_parts().move_to(UP * 0.15)
 
@@ -515,7 +542,7 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
     # Act 5 — Common error: treating the index as a constant
     # ------------------------------------------------------------------
     def acte_5_indice_variable(self) -> None:
-        index_title = Text("L'indice i change à chaque terme", font_size=44).to_edge(UP, buff=0.62)
+        index_title = capsule_heading("L'indice i change à chaque terme", y=3.05)
         index_motion = MathTex(
             r"i:\quad 0\longrightarrow1\longrightarrow2\longrightarrow3\longrightarrow4",
             font_size=46,
@@ -586,9 +613,9 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
     # Act 6 — Same counter, different operation
     # ------------------------------------------------------------------
     def acte_6_somme_et_produit(self) -> None:
-        operation_title = Text("Même compteur, autre opération", font_size=44).to_edge(UP, buff=0.62)
+        operation_title = capsule_heading("Même compteur, autre opération", y=3.05)
         shared_counter = MathTex(r"i=1,\ 2,\ 3,\ 4", font_size=43, color=ACCENT)
-        shared_counter.next_to(operation_title, DOWN, buff=0.45)
+        shared_counter.next_to(operation_title, DOWN, buff=0.45).set_x(0)
 
         with self.narration(SCRIPT["product_intro"]):
             self.play(Write(operation_title), run_time=0.9)

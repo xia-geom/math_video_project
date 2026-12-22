@@ -198,62 +198,52 @@ range check, even when configured, cannot establish the other results.
 
 ## Shared course opening, chapters and closing
 
-### Presentation protocol pilot
+### Catalogue format
 
-The [capsule protocol](CAPSULE_PROTOCOL.md) implements the revised written
-presentation instructions in **Du cercle unité au sinus** (capsule 31). It opts
-into `capsule_protocol=True` on the shared opening, chapter and closing calls.
-Its title-only opening is centered and green `#008100`; the initial plan is
-left-aligned and read completely; later transitions show the upcoming section
-title; body headings are green and left-aligned. The existing practice precedes
-a bulleted recap beginning « En résumé » in speech, then a centered faculty
-signature remains as the silent final card.
+The 73 lessons use the [capsule protocol](CAPSULE_PROTOCOL.md) introduced in
+**Du cercle unité au sinus**. Set `capsule_protocol = True` on the lesson class
+or select it explicitly at every shared card call. The legacy layout remains
+available outside the catalogue. Preserve public scene names and lesson IDs.
 
-The pilot now also covers lessons 01, 04, 48 and 59, which opt in at the scene
-level. It supersedes the default title/objective and black-heading rules below
-for these five lessons. Keep ordinary mathematical ink black and introduce the
-purpose in the agenda or the first teaching scene. The PowerPoint comparison
-and official closing-mark confirmation remain pending.
+Use `tools.teaching_chapters.play_lesson_opening` once, before any other content.
+Center the green title and speak only that title. Keep the objective in the
+lesson data. Introduce it naturally through the agenda or first question.
 
-### Shared format and migration scope
+Author three to five chapter boundaries. At the first boundary,
+`play_chapter_outline` displays the ordered plan under « Plan de la capsule ».
+Speak every part in order, beginning « Dans cette capsule, nous allons… ».
+Later transitions display only the incoming title. Hold the plan for at least
+four seconds and each transition for at least three. Wait for the spoken cue
+to finish before the card fades. When a diagram continues across a boundary,
+use `preserve_content=True` to hide it while suspending its updaters and to
+restore its original state. Keep these boundaries conceptual. A change of
+page alone does not warrant a chapter. Internal timing records are for review.
 
-All 73 catalogue lessons use `tools.teaching_chapters.play_lesson_opening` instead
-of the historical centered bumper. The default profile uses one title/objective
-card, with the code-drawn Faculty
-of Science signature in the lower left. Its raster-derived geometry is an
-approximate reconstruction, not an approved institutional master; provenance
-lives beside the vector source in `assets/branding/`. The same duplicate-opening
-guard applies. Preserve public scene classes and stable catalogue identities.
-
-Each lesson authors three or four major chapter boundaries explicitly. The shared
-`play_chapter_outline` helper shows the same ordered list at each boundary,
-with only the chapter being entered in bold, without an « Étape N sur 4 »
-footer. The first outline remains fully
-visible for at least four seconds, subsequent outlines at least three seconds;
-the short spoken cue must finish before the card fades. Clear outgoing objects
-and their updaters first. When a conceptual chapter deliberately continues an
-existing diagram, use `preserve_content=True`: updater execution is frozen
-while the diagram is hidden, then the exact objects and prior suspension states
-are restored after the card. Do not insert an outline on every page or export
-player chapter metadata. Internal timing records are review evidence only.
-
-In the default profile, teaching text and diagrams use the same black
-ink, including recap lines, corrections and panel borders. Use bold, labels,
-boxes and line styles for emphasis. The Faculty signature retains its reference
-colors. Teaching text has at least 4.5:1 contrast on white and the authored
+Use left-aligned green (`#008100`) page headings. Mathematical text, diagram
+labels, corrections and panel borders remain black. Use bold, line styles and
+labels for emphasis. Teaching text needs at least 4.5:1 contrast on white and
 neutral panels, with primary ink above 7:1.
 
-Each lesson ends with the shared `play_lesson_closing` sequence: « À retenir »
-(three concise takeaways), « À vous » (one previously corrected example to
-retry independently), then « Fin de la capsule » with the lesson title and
-the same lower-left faculty signature as the opening. Recap and practice
-cards remain fully visible for at least eight seconds each, and until their
-spoken cue finishes. The final card holds for at least three seconds and
-remains visible in the last frame. Keep the layout, transitions and headings
-identical; author the mathematical content for each lesson. Replace an existing
-recap instead of appending a second one. Preserve the black teaching ink and
-omit chapter counters. The owner authorized the catalogue-wide silent rollout
-before any Azure narration. Promotional films remain separate projects.
+### Practice and closing
+
+Use `play_lesson_closing` once. « À vous » asks students to retry a previously
+worked example or solve a related problem. For a new problem, provide a
+`PracticeSolution` with the calculation, one short explanation and a spoken
+justification. The full eight seconds of thinking time start when the spoken
+question ends. The solution appears beneath the question for at least five
+seconds and until its explanation ends. For an independent retry, keep the
+prompt visible for at least eight seconds and through the instruction.
+
+Give three bulleted takeaways under « À retenir ». Begin the recap with
+« En résumé, … » and hold for at least eight seconds and through the narration.
+Leave the centered faculty signature alone and silent for at least three
+seconds through the final frame. This is a code-drawn reconstruction. Its
+provenance is in `assets/branding/`. Official approval and comparison with the
+institutional slides remain pending.
+
+The catalogue-wide rollout covers sources and silent checks. Narration,
+listening and release remain separate decisions. Promotional films keep their
+own presentation profiles.
 
 Lessons remain independently revisable after class; the same mathematics and
 voice profiles are preserved. Three independent simulated student perspectives

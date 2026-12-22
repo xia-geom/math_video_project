@@ -16,6 +16,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -37,6 +38,8 @@ MathTex.set_default(color=BLACK)
 
 
 class PourcentagesSuccessifsFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
@@ -44,7 +47,7 @@ class PourcentagesSuccessifsFR(TeachingScene):
             self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration,
         )
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Suivons le montant qui sert de base à chaque variation.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons suivre la base de chaque pourcentage, multiplier les facteurs de variation, puis vérifier le montant obtenu.',
             narration=narration,
         )
         self._apparent_cancellation()
@@ -238,9 +241,21 @@ class PourcentagesSuccessifsFR(TeachingScene):
                 'Chaque variation donne un facteur.',
                 'Multiplier les facteurs successifs.',
             ),
-            '84\\ \\xrightarrow{+15\\%}\\ ?\\ \\xrightarrow{-15\\%}\\ ?',
-            'Retrouvez le prix final et la variation totale.',
+            r"84\ \xrightarrow{+15\,\%}\ ?\ \xrightarrow{-15\,\%}\ ?",
+            'Quel montant sert de base au rabais ? Calculez le prix final.',
             recap_spoken='Un pourcentage porte sur une base précise. Chaque variation donne un facteur. Multiplier les facteurs successifs.',
-            practice_spoken='Reprenez un prix de quatre-vingt-quatre dollars, augmenté de quinze pour cent puis réduit de quinze pour cent. Retrouvez le prix final et la variation totale.',
+            practice_spoken=(
+                'Une facture de quatre-vingt-quatre dollars augmente de quinze pour cent, puis baisse de '
+                'quinze pour cent. Sur quelle base calcule-t-on le rabais ? Quel montant reste-t-il ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"84\times1{,}15=96{,}60,\qquad 96{,}60\times0{,}85=82{,}11",
+                insight='La baisse totale est de 2,25 %.',
+                spoken=(
+                    'Le rabais porte sur quatre-vingt-seize dollars et soixante cents. On paie finalement '
+                    'quatre-vingt-deux dollars et onze cents. Le produit des facteurs vaut zéro virgule neuf '
+                    'sept sept cinq, soit une baisse de deux virgule vingt-cinq pour cent.'
+                ),
+            ),
             narration=narration,
         )

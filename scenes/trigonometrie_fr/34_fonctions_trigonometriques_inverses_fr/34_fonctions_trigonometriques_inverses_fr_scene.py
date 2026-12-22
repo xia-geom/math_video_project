@@ -4,12 +4,17 @@ import math
 from manim import (
     BLACK,
     DOWN,
+    LEFT,
+    RIGHT,
     UP,
     WHITE,
+    Arc,
     Axes,
+    Circle,
     DashedLine,
     DashedVMobject,
     Dot,
+    Line,
     MathTex,
     Tex,
     Text,
@@ -31,14 +36,61 @@ MathTex.set_default(color=BLACK)
 
 
 class FonctionsTrigonometriquesInversesFR(TeachingScene):
+    capsule_protocol = True
+
     def chapter_narration(self, spoken):
         return self.voiceover(text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken))
+
+    def principal_angle(self):
+        """Cahier 16.3 B. Read the two angles on the same horizontal chord."""
+        radius = 2
+        left = radius * (math.sqrt(3) * LEFT + UP) / 2
+        right = radius * (math.sqrt(3) * RIGHT + UP) / 2
+        circle = VGroup(
+            Circle(radius=radius, color=BLACK, stroke_width=2),
+            Line(LEFT * radius, RIGHT * radius, color=BLACK, stroke_width=2),
+            Line(DOWN * radius, UP * radius, color=BLACK, stroke_width=2),
+            Line([0, 0, 0], left, color=BLACK),
+            Dot(left, color=BLACK),
+            self.formula(r"5\pi/6", 32).next_to(left, LEFT, buff=0.24),
+        )
+        chord = DashedLine(left, right, color=BLACK, stroke_width=3)
+        principal = VGroup(
+            Arc(radius=radius, start_angle=-math.pi / 2, angle=math.pi, color=BLACK, stroke_width=8),
+            Line([0, 0, 0], right, color=BLACK),
+            Dot(right, color=BLACK),
+            self.formula(r"\pi/6", 32).next_to(right, RIGHT, buff=0.24),
+        )
+        diagram = VGroup(circle, chord, principal)
+        height = self.formula(r"\sin(5\pi/6)=\frac12", 39)
+        interval = self.formula(r"-\frac{\pi}{2}\leq\theta\leq\frac{\pi}{2}", 38)
+        result = self.formula(r"\arcsin\!\left(\sin\frac{5\pi}{6}\right)=\frac{\pi}{6}", 39)
+        notes = VGroup(height, interval, result).arrange(DOWN, buff=0.48)
+        self.new_page('Même ordonnée, quel angle retenir ?',
+                      VGroup(diagram, notes).arrange(RIGHT, buff=1))
+        self.explain(
+            "À cinq pi sur six, le point du cercle unité est à gauche de l’axe vertical. "
+            "Son ordonnée vaut un demi.", circle, height, hold=4,
+        )
+        self.explain(
+            "Suivez l’horizontale. Quel angle entre moins pi sur deux et pi sur deux "
+            "donne la même ordonnée ?", chord, interval, hold=4, pause_after=5,
+        )
+        self.explain(
+            "Le demi-cercle de droite, en trait épais, correspond à cet intervalle. "
+            "Par symétrie, l’angle cherché vaut pi moins cinq pi sur six, donc pi sur six.",
+            principal, hold=4,
+        )
+        self.explain(
+            "L’arcsinus renvoie donc pi sur six. Il faut vérifier l’intervalle principal "
+            "avant de simplifier une composition.", result, hold=4,
+        )
 
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, 'Fonctions trigonométriques inverses', 'Choisir la valeur principale\net conserver les restrictions de domaine.', narration=narration)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par les données et la question.', narration=narration)
+        play_chapter_outline(self, CHAPTERS, 0, 'Dans cette capsule, nous allons choisir une branche injective, lire les domaines des fonctions et de leurs compositions, puis vérifier nos conclusions sur des exemples.', narration=narration)
         a = panel(self.formula(r'\sin\theta=\frac12\quad:\quad\theta=\ ?'))
         b = self.formula(r'\sin\frac\pi6=\sin\frac{5\pi}6=\frac12', 40)
         self.new_page('Un sinus, plusieurs angles', a, b)
@@ -67,7 +119,9 @@ class FonctionsTrigonometriquesInversesFR(TeachingScene):
         b = self.formula(r'\arcsin(1/2)=\pi/6', 42)
         self.new_page('Arcsinus : la valeur principale', a, b)
         self.explain('La fonction arcsinus est la réciproque de cette branche. Son entrée doit être comprise entre moins un et un.', a, hold=4)
-        self.explain('Sa sortie est l’unique angle de l’intervalle choisi qui possède ce sinus. Ainsi, l’arcsinus d’une moitié vaut pi sur six, pas cinq pi sur six.', b, hold=4)
+        self.explain('Sa sortie est l’unique angle de l’intervalle choisi qui possède ce sinus. '
+                     'Ainsi, l’arcsinus d’un demi vaut pi sur six. L’arcsinus donne un angle, '
+                     'tandis que l’inverse multiplicatif du sinus désigne un divisé par le sinus.', b, hold=4)
 
         a = panel(self.formula(r'\arccos:[-1,1]\longrightarrow[0,\pi]', 40))
         b = panel(self.formula(r'\arctan:\mathbb R\longrightarrow(-\pi/2,\pi/2)', 38))
@@ -78,15 +132,12 @@ class FonctionsTrigonometriquesInversesFR(TeachingScene):
         a = panel(self.formula(r'\sin(\arcsin x)=x\qquad(-1\le x\le1)', 38))
         b = panel(self.formula(r'\arcsin(\sin\theta)=\theta\qquad(-\pi/2\le\theta\le\pi/2)', 34))
         self.new_page('La composition dépend du domaine', a, b)
-        self.explain('Le sinus de l’arcsinus de x rend x, lorsque x appartient au domaine de l’arcsinus.', a, hold=4)
+        self.explain(f"Pour {tts.char('x')} compris entre moins un et un, le sinus de son arcsinus "
+                     f"redonne {tts.char('x')}.", a, hold=4)
         self.explain('Dans l’autre ordre, on retrouve l’angle initial seulement s’il appartient à la branche choisie. Les conditions ne doivent pas disparaître de la formule.', b, hold=4)
 
         play_chapter_outline(self, CHAPTERS, 2, 'Testons les restrictions avec un contre-exemple.', narration=narration)
-        a = panel(self.formula(r'\arcsin\!\left(\sin\frac{5\pi}{6}\right)=\arcsin(1/2)=\frac\pi6', 38))
-        b = self.words('La valeur principale peut différer de l’angle initial.')
-        self.new_page('Un contre-exemple', a, b)
-        self.explain('Cinq pi sur six est en dehors de la branche choisie. Son sinus vaut une moitié, et l’arcsinus renvoie pi sur six.', a, hold=4)
-        self.explain('Une fonction réciproque ne doit pas non plus être confondue avec l’inverse multiplicatif : arcsinus n’est pas un sur sinus.', b, hold=4)
+        self.principal_angle()
 
         a = panel(self.formula(r'\arccos(-1/2)=\ ?\qquad\arcsin(2)=\ ?', 38))
         b = self.formula(r'\arccos(-1/2)=2\pi/3;\quad\arcsin(2)\text{ non défini dans }\mathbb R', 32)

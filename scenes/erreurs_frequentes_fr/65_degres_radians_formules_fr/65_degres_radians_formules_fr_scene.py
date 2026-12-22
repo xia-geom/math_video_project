@@ -25,6 +25,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -48,13 +49,15 @@ MathTex.set_default(color=BLACK)
 
 class DegresRadiansFormulesFR(TeachingScene):
     """Convertir avant de substituer, puis vérifier le mode de calcul."""
+    capsule_protocol = True
+
 
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Comparons le calcul proposé avec la fraction du cercle parcourue.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons repérer une erreur d’unité, convertir un angle, choisir le mode de calcul, puis appliquer ces choix à un secteur de disque.',
             narration=narration,
         )
         self._question()
@@ -302,9 +305,20 @@ class DegresRadiansFormulesFR(TeachingScene):
                 'Convertir selon la formule ou le mode.',
                 'Contrôler la fraction du cercle et les unités.',
             ),
-            'r=4,\\qquad\\theta=\\frac{5\\pi}{6}\\ \\mathrm{rad}',
-            'Calculer la longueur d’arc et l’aire du secteur.\nVérifier avec la fraction du cercle.',
+            r"\sin(\pi/6)\approx 0{,}0091\quad\text{en mode DEG}",
+            'Quel réglage explique ce résultat ? Comment le corriger ?',
             recap_spoken='Identifiez l’unité de la mesure d’angle. Convertissez selon la formule ou le mode de calcul. Contrôlez ensuite la fraction du cercle et les unités du résultat.',
-            practice_spoken='Reprenez un rayon de quatre et un angle de cinq pi sur six radians. Calculez la longueur de l’arc et l’aire du secteur, puis vérifiez avec la fraction du cercle.',
+            practice_spoken=(
+                'Une calculatrice en mode degrés donne environ zéro virgule zéro zéro neuf un. Comment '
+                'obtenir le sinus de pi sur six radians ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"\frac{\pi}{6}\ \mathrm{rad}=30^\circ,\qquad \sin(30^\circ)=\frac12",
+                insight='Saisissez π/6 en mode radians ou 30 en mode degrés.',
+                spoken=(
+                    'En mode degrés, la calculatrice interprète la valeur numérique de pi sur six comme une '
+                    'fraction de degré. Passez en radians ou entrez trente degrés. Vous obtenez un demi.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

@@ -19,6 +19,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -38,12 +39,14 @@ config.background_color = WHITE
 
 
 class FrequenceVitesseAngulaireFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Commençons par distinguer les trois mesures et convertir leurs unités.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons convertir des unités, suivre un tour complet, préciser le sens de rotation, puis vérifier nos conversions.',
             narration=narration,
         )
         self._question()
@@ -238,9 +241,20 @@ class FrequenceVitesseAngulaireFR(TeachingScene):
                 'La vitesse angulaire s’exprime en rad/s.',
                 'Un tour complet permet de vérifier la période.',
             ),
-            '30\\ \\mathrm{tours/min}',
-            'Rotation antihoraire :\nfréquence, vitesse angulaire et période ?',
+            r"18\ \mathrm{tours/min}\qquad\circlearrowleft",
+            'Calculez la vitesse angulaire dans le sens antihoraire.',
             recap_spoken='La fréquence compte les cycles par seconde. La vitesse angulaire s’exprime en radians par seconde. Un tour complet permet de vérifier la période.',
-            practice_spoken='Reprenez une rotation uniforme de trente tours par minute dans le sens antihoraire. Retrouvez la fréquence, la vitesse angulaire et la période avec leurs unités.',
+            practice_spoken=(
+                'Une roue tourne dans le sens antihoraire à dix-huit tours par minute. Quelle est sa '
+                'vitesse angulaire, en radians par seconde ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"\omega=+\frac{18}{60}\cdot 2\pi=\frac{3\pi}{5}\ \mathrm{rad/s}",
+                insight='Un tour vaut 2π radians. Une minute vaut 60 secondes.',
+                spoken=(
+                    'On divise dix-huit par soixante pour obtenir des tours par seconde, puis on multiplie par '
+                    'deux pi. Dans le sens positif choisi, on obtient trois pi sur cinq radians par seconde.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

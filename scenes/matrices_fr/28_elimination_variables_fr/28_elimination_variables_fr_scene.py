@@ -27,6 +27,8 @@ CHAPTERS = ('Éliminer une inconnue', 'Interpréter la solution', 'Préserver l�
 
 
 class EliminationVariablesFR(TeachingScene):
+    capsule_protocol = True
+
     def _chapter_narration(self, spoken):
         if self.silent:
             from contextlib import nullcontext
@@ -49,7 +51,7 @@ class EliminationVariablesFR(TeachingScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Éliminer une inconnue. Transformons le système pour faire disparaître une inconnue.',
+                             'Dans cette capsule, nous allons éliminer une inconnue, interpréter la solution, repérer les opérations qui préservent l’équivalence, puis vérifier un nouveau système.',
                              narration=self._chapter_narration)
         a = self.panel(self.formula(r'\begin{cases}2x+y=5\quad(L_1)\\x-y=1\quad(L_2)\end{cases}', 40))
         b = self.words('Transformer le système sans changer ses solutions.')

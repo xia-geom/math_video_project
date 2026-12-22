@@ -42,6 +42,8 @@ CHAPTERS = ('Décrire une droite', 'Passer à l’espace', 'Définir et tester u
 
 
 class EquationsDroitePlanFR(TeachingScene):
+    capsule_protocol = True
+
     def _chapter_narration(self, spoken):
         if self.silent:
             from contextlib import nullcontext
@@ -64,7 +66,7 @@ class EquationsDroitePlanFR(TeachingScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Décrire une droite. Un point et une direction décrivent une droite.',
+                             'Dans cette capsule, nous allons décrire une droite, passer à l’espace, définir un plan, puis vérifier si un point lui appartient.',
                              narration=self._chapter_narration)
         a = self.panel(self.formula(r'A=(1,2),\qquad\vec v=(2,-1)', 40))
         b = self.panel(self.formula(r'(x,y)=(1,2)+t(2,-1),\qquad t\in\mathbb R', 36))

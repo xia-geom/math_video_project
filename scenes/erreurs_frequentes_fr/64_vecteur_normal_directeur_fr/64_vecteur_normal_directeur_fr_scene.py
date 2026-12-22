@@ -25,6 +25,7 @@ from manim import (
 
 from tools import tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -46,12 +47,14 @@ MathTex.set_default(color=BLACK)
 
 
 class VecteurNormalDirecteurFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Comparons les déplacements depuis le même point de la droite.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons comparer deux déplacements, justifier le choix des vecteurs normal et directeur, puis les déterminer pour une autre droite.',
             narration=narration,
         )
         self._question()
@@ -308,9 +311,21 @@ class VecteurNormalDirecteurFR(TeachingScene):
                 'Un directeur non nul lui est perpendiculaire.',
                 'Déplacer un point permet de vérifier le choix.',
             ),
-            'd:\\quad3x-2y+7=0,\\qquad P=(-1,2)',
-            'Donner un normal et un directeur non nuls.\nVérifier l’orthogonalité et le déplacement de P.',
+            r"d:\ 3x-2y+7=0,\qquad P=(-1,2)",
+            'Quelle droite passe par P et est perpendiculaire à d ?',
             recap_spoken='Les coefficients d’une équation de droite donnent un vecteur normal. Un directeur non nul lui est perpendiculaire. Déplacer un point connu de la droite permet de vérifier ce choix.',
-            practice_spoken=f'Reprenez trois x moins deux {tts.char("y")} plus sept égale zéro, et le point P de coordonnées moins un, deux. Donnez un normal et un directeur non nuls. Vérifiez l’orthogonalité et qu’ajouter le directeur à P garde un point sur la droite.',
+            practice_spoken=(
+                'Construisez la perpendiculaire à la droite donnée au point de coordonnées moins un et '
+                'deux. Quel vecteur devient normal à la nouvelle droite ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"\vec n'=(2,3),\quad 2(x+1)+3(y-2)=0\ \Longleftrightarrow\ 2x+3y=4",
+                insight='Un directeur de la première droite devient un normal de l’autre.',
+                spoken=(
+                    'Deux et trois sont les composantes d’un vecteur directeur de la droite initiale. C’est '
+                    'donc un normal à la perpendiculaire. Au point donné, deux fois moins un plus trois fois '
+                    'deux vaut quatre. On obtient la droite affichée.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

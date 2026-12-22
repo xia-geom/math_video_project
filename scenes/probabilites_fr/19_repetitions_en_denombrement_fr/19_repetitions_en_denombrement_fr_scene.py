@@ -75,6 +75,7 @@ except ImportError:  # pragma: no cover - rendu silencieux permis
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -183,6 +184,8 @@ CHAPTERS = ('Deux sens de répétition', 'Remplir des positions', 'Réordonner d
 
 class RepetitionsDenombrementFR(VoiceoverScene if VoiceoverScene is not None else Scene):
     """Distinguer choix réutilisables et permutations d'objets identiques."""
+    capsule_protocol = True
+
 
     # ------------------------------------------------------------------
     # Narration facultative et synchronisation
@@ -337,7 +340,7 @@ class RepetitionsDenombrementFR(VoiceoverScene if VoiceoverScene is not None els
 
     def new_subtitle(self, text: str) -> Text:
         subtitle = Text(text, font_size=SUBTITLE_SIZE, color=ACCENT)
-        subtitle.next_to(self.title, DOWN, buff=0.08)
+        subtitle.next_to(self.title, DOWN, buff=0.08, aligned_edge=LEFT)
         return subtitle
 
     def replace_subtitle(self, current: Mobject, text: str) -> Text:
@@ -369,11 +372,10 @@ class RepetitionsDenombrementFR(VoiceoverScene if VoiceoverScene is not None els
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Deux sens de répétition. Le mot répétition désigne deux structures différentes.',
+                             'Dans cette capsule, nous allons distinguer deux sens du mot répétition, remplir des positions, réordonner des objets identiques, puis reconnaître le type de dénombrement.',
                              narration=self._chapter_narration)
 
-        self.title = Text("Répétitions en dénombrement", font_size=TITLE_SIZE)
-        self.title.to_edge(UP, buff=0.22)
+        self.title = capsule_heading("Répétitions en dénombrement", font_size=TITLE_SIZE, y=3.16)
         subtitle = self.new_subtitle("Réutiliser un choix ou corriger un surcomptage ?")
         header_line = Line(
             LEFT * 6.20,
@@ -381,7 +383,7 @@ class RepetitionsDenombrementFR(VoiceoverScene if VoiceoverScene is not None els
             stroke_color=BLACK,
             stroke_width=1.2,
         )
-        header_line.next_to(subtitle, DOWN, buff=0.15)
+        header_line.next_to(subtitle, DOWN, buff=0.15).set_x(0)
 
         # ------------------------------------------------------------------
         # 0. Question centrale
@@ -672,14 +674,14 @@ class RepetitionsDenombrementFR(VoiceoverScene if VoiceoverScene is not None els
             MathTex(r"=\frac{720}{4}", font_size=48),
             MathTex(r"=180", font_size=58, color=ACCENT),
         ).arrange(RIGHT, buff=0.35)
-        banana_calculation.next_to(header_line, DOWN, buff=0.75)
+        banana_calculation.next_to(header_line, DOWN, buff=0.25)
 
         calculation_labels = VGroup(
             Text("6 lettres", font_size=24),
             Text("2 A", font_size=24, color=ACCENT),
             Text("2 N", font_size=24, color=ACCENT),
         ).arrange(RIGHT, buff=1.05)
-        calculation_labels.next_to(banana_calculation, DOWN, buff=0.32)
+        calculation_labels.next_to(banana_calculation, DOWN, buff=0.18)
 
         proof_line = VGroup(
             Text("permutations étiquetées", font_size=24),
@@ -705,7 +707,7 @@ class RepetitionsDenombrementFR(VoiceoverScene if VoiceoverScene is not None els
                 ),
             ).arrange(DOWN, buff=0.24)
         )
-        general_formula.to_edge(DOWN, buff=0.34)
+        general_formula.to_edge(DOWN, buff=0.50)
 
         with self.narrated(SCRIPT["banana_formula"]):
             self.play(FadeIn(banana_calculation[0]), FadeIn(calculation_labels), run_time=0.8)

@@ -19,6 +19,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -38,12 +39,14 @@ config.background_color = WHITE
 
 
 class ProjectionSigneeLongueurFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Commençons par projeter sur toute la droite.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons visualiser la projection, distinguer le vecteur, la composante signée et la longueur, justifier la formule, puis calculer sur un axe incliné.',
             narration=narration,
         )
         self._question()
@@ -287,9 +290,21 @@ class ProjectionSigneeLongueurFR(TeachingScene):
                 'Distinguer nombre signé et vecteur.',
                 'Une longueur prend la valeur absolue.',
             ),
-            '\\vec u=(-3,2),\\qquad\\vec v=(2,0)',
-            'Calculez la composante, le projeté\net sa longueur, puis contrôlez le reste.',
+            r"\vec u=(3,4),\qquad \vec w=(-1,-2)",
+            'Inversez la direction. Le projeté change-t-il ?',
             recap_spoken='Normalisez la direction non nulle. Distinguez la composante signée du vecteur projeté. La longueur est la valeur absolue de la composante, et le reste doit être orthogonal à la direction.',
-            practice_spoken='Reprenez les vecteurs moins trois, deux et deux, zéro. Retrouvez la composante signée, le vecteur projeté et sa longueur, puis contrôlez l’orthogonalité du reste.',
+            practice_spoken=(
+                'Gardons le vecteur de composantes trois et quatre. Inversons le sens de la direction de '
+                'projection. Le vecteur projeté change-t-il ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"\vec p=\frac{-11}{5}(-1,-2)=\left(\frac{11}{5},\frac{22}{5}\right)",
+                insight='La composante signée change de signe. Le projeté reste le même.',
+                spoken=(
+                    'Le produit scalaire devient moins onze et le carré de la norme reste cinq. Le coefficient '
+                    'change de signe, tout comme le vecteur directeur. Les deux signes se compensent. Le '
+                    'projeté est inchangé.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

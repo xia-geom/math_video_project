@@ -22,6 +22,7 @@ from manim import (
 
 from tools import tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -44,13 +45,15 @@ MathTex.set_default(color=BLACK)
 
 class CarreMatriceFR(TeachingScene):
     """Le carré répète la même transformation et utilise le produit matriciel."""
+    capsule_protocol = True
+
 
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Commençons par le sens du carré et le produit ligne par colonne.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons définir le carré d’une matrice, appliquer deux fois la même transformation, puis vérifier notre calcul avec le cube.',
             narration=narration,
         )
         self._question()
@@ -202,9 +205,21 @@ class CarreMatriceFR(TeachingScene):
                 'Chaque entrée se calcule ligne par colonne.',
                 'Une puissance répète la transformation.',
             ),
-            'A=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}',
-            'Calculez le cube et l’image de (0, 1).',
+            r"A=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad n\geq 1\ \text{entier}",
+            'Après le carré et le cube, quelle forme aura la puissance n ?',
             recap_spoken='Une puissance utilise le produit matriciel. Chaque entrée se calcule ligne par colonne. Une puissance répète la transformation.',
-            practice_spoken='Reprenez cette matrice. Calculez son cube, puis l’image du point zéro, un, sans regarder la correction.',
+            practice_spoken=(
+                'Appliquez cette matrice plusieurs fois. Que vaut le coefficient en haut à droite après n '
+                'applications ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"A^2=\begin{pmatrix}1&2\\0&1\end{pmatrix},\quad A^3=\begin{pmatrix}1&3\\0&1\end{pmatrix},\quad A^n=\begin{pmatrix}1&n\\0&1\end{pmatrix}",
+                insight='Chaque produit par la même matrice ajoute 1 à ce coefficient.',
+                spoken=(
+                    'Chaque application ajoute la seconde coordonnée à la première sans modifier la seconde. '
+                    'On l’ajoute donc n fois. Dans la première ligne, le coefficient de droite passe de un à '
+                    'deux, puis trois, et atteint n.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

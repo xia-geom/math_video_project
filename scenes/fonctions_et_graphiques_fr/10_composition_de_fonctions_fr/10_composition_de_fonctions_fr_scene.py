@@ -55,7 +55,11 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    CAPSULE_GREEN,
+    CAPSULE_LEFT_MARGIN,
+    clear_lesson_content,
     play_chapter_outline,
+    play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
@@ -167,12 +171,14 @@ def proportional_axes(x_range, y_range, unit_size=0.46, **kwargs):
 LESSON_TITLE = 'Composition de fonctions'
 LESSON_OBJECTIVE = 'Faire passer une sortie dans une autre fonction\net vérifier les entrées permises.'
 CHAPTERS = ('Lire les deux fonctions', 'Transmettre la valeur intermédiaire', 'Écrire la composée', 'Vérifier le domaine')
-CHAPTER_CUES = ('Lisons d’abord les deux fonctions séparément.', 'Faisons passer la sortie de la première dans la seconde.', 'Écrivons maintenant ce trajet sous forme de composée.', 'Vérifions les conditions qui rendent ce trajet possible.')
-RECAP = ('La sortie de la première devient la seconde entrée.', 'L’ordre des fonctions compte dans la composition.', 'La valeur intermédiaire doit être permise.')
+CHAPTER_CUES = ('Dans cette capsule, nous allons lire deux fonctions, transmettre le résultat de la première à la seconde, écrire leur composée, puis vérifier son domaine.', 'Faisons passer la sortie de la première dans la seconde.', 'Écrivons maintenant ce trajet sous forme de composée.', 'Vérifions les conditions qui rendent ce trajet possible.')
+RECAP = ('On applique d’abord la fonction de droite.', 'Changer l’ordre peut changer le résultat.', 'La valeur intermédiaire doit être permise.')
 PRACTICE_TEX = 'f(x)=x+1,\\qquad g(t)=\\sqrt t'
 PRACTICE_TASK = 'Retrouvez la formule de g composée avec f\net son domaine.'
 
 class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Scene):
+    capsule_protocol = True
+
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
         if os.getenv("MANIM_DISABLE_VOICEOVER", "").lower() in {"1", "true", "yes"}:
@@ -261,7 +267,7 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
             recap_spoken=' '.join(RECAP),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
+            practice_spoken=f'Revenez au premier exemple. Retrouvez la formule de {G_SSML} composée avec {F_SSML} et son domaine.',
             narration=self._card_narration,
         )
 
@@ -285,11 +291,11 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
         # Act 1 — Central question, then one graph at a time.
         # ------------------------------------------------------------------
         title = Text(
-            "Comment une sortie devient-elle une nouvelle entrée ?",
-            font_size=42,
+            "Comment une sortie devient-elle une entrée ?",
+            font_size=38, weight="BOLD",
         )
-        title.scale_to_fit_width(12.2)
-        title.to_edge(UP, buff=0.26)
+        title.set_color(CAPSULE_GREEN).to_edge(LEFT, buff=CAPSULE_LEFT_MARGIN)
+        title.to_edge(UP, buff=0.38)
 
         with self.narrated(SCRIPT["question"]) as tracker:
             self.play(FadeIn(title, shift=DOWN * 0.12), run_time=0.9)
@@ -532,7 +538,7 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
                 self._decimal(g_value(), accent),
             )
             .arrange(RIGHT, buff=0.1)
-            .next_to(title, DOWN, buff=0.16)
+            .next_to(title, DOWN, buff=0.16).set_x(0)
         )
 
         with self.narrated(SCRIPT["movement"]) as tracker:
@@ -553,7 +559,7 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
             font_size=39,
             color=accent,
         )
-        notation.next_to(title, DOWN, buff=0.16)
+        notation.next_to(title, DOWN, buff=0.16).set_x(0)
 
         with self.narrated(SCRIPT["notation"]) as tracker:
             self.play(FadeOut(top_chain), Write(notation), run_time=0.9)
@@ -652,5 +658,23 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
 
         self.wait(0.8)
 
-        # ------------------------------------------------------------------
+        clear_lesson_content(self)
+        self._workbook_example()
         self._close_lesson()
+
+    def _workbook_example(self):
+        # MAT0339, cahier 3.4 B. The same input isolates the effect of order.
+        play_formula_steps(self, "Que change l’ordre des fonctions ?", [
+            (r"f(x)=2x-3,\qquad g(x)=x^2+1",
+             "Prenons deux nouvelles fonctions définies sur tous les réels. "
+             "Calculez les deux composées. Donnent-elles la même sortie pour zéro ?", 5),
+            (r"(f\circ g)(x)=2(x^2+1)-3=2x^2-1",
+             f"Dans {F_SSML} composée avec {G_SSML}, on calcule d’abord le carré de "
+             f"{X_SSML} plus un. On double ce résultat, puis on soustrait trois.", 4),
+            (r"(g\circ f)(x)=(2x-3)^2+1",
+             f"Dans l’autre sens, toute la sortie de {F_SSML} est élevée au carré. "
+             "Les parenthèses sont indispensables.", 4),
+            (r"0\xrightarrow{g}1\xrightarrow{f}-1,\qquad 0\xrightarrow{f}-3\xrightarrow{g}10",
+             "Zéro donne un puis moins un dans le premier ordre, moins trois puis dix dans le second. "
+             "Une seule entrée donnant deux résultats différents suffit à distinguer les composées.", 5),
+        ], narration=self._card_narration)

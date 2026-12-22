@@ -48,7 +48,10 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    capsule_heading,
+    clear_lesson_content,
     play_chapter_outline,
+    play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
@@ -60,7 +63,6 @@ MathTex.set_default(color=BLACK)
 
 
 opening_item = {
-    "caption": "Comment construire f+g et f−g à partir des graphes?",
     "ssml": tts.ssml(
         "Voici la question centrale. "
         "<bookmark mark='question'/>"
@@ -79,7 +81,6 @@ opening_item = {
 
 script = [
     {
-        "caption": "Même x, deux hauteurs sur le domaine commun.",
         "ssml": tts.ssml(
             "Pour une même valeur de "
             f"{tts.char('x')}, "
@@ -92,7 +93,6 @@ script = [
         ),
     },
     {
-        "caption": "Pour f+g, on reporte exactement la longueur signée g(x).",
         "ssml": tts.ssml(
             "Commençons par la somme. "
             "<bookmark mark='add_formula'/>"
@@ -115,7 +115,6 @@ script = [
         ),
     },
     {
-        "caption": "Pour f−g, on reporte exactement la longueur opposée −g(x).",
         "ssml": tts.ssml(
             "Passons à la différence. "
             "<bookmark mark='sub_formula'/>"
@@ -143,7 +142,6 @@ script = [
         ),
     },
     {
-        "caption": "Deuxième méthode : réfléchir tout le graphe de g.",
         "ssml": tts.ssml(
             "Voici maintenant une seconde méthode. "
             "<bookmark mark='reflect_formula'/>"
@@ -168,7 +166,6 @@ script = [
         ),
     },
     {
-        "caption": "Les intersections de f et g deviennent les zéros de f−g.",
         "ssml": tts.ssml(
             "La différence donne aussi une lecture importante. "
             "<bookmark mark='intersections'/>"
@@ -188,7 +185,6 @@ script = [
         ),
     },
     {
-        "caption": "Résumé : deux constructions exactes de f−g.",
         "ssml": tts.ssml(
             "Résumons. "
             "<bookmark mark='summary_add'/>"
@@ -242,13 +238,15 @@ class _NoVoiceTracker:
 # Authored lesson navigation; stable catalogue identity: operations_sur_les_fonctions.
 LESSON_TITLE = 'Opérations sur les fonctions'
 LESSON_OBJECTIVE = 'Construire une somme et une différence\nen gardant la même abscisse.'
-CHAPTERS = ('Additionner les hauteurs', 'Soustraire une hauteur', 'Réfléchir puis additionner', 'Lire intersections et zéros')
-CHAPTER_CUES = ('Additionnons les hauteurs à une même abscisse.', 'Soustrayons maintenant une hauteur signée.', 'Construisons la même différence en réfléchissant un graphe.', 'Relions enfin les intersections aux zéros de la différence.')
-RECAP = ('Garder la même abscisse pour les deux fonctions.', 'Soustraire g revient à ajouter son opposé.', 'Une intersection donne un zéro de la différence.')
+CHAPTERS = ('Additionner sur le domaine commun', 'Soustraire une hauteur', 'Réfléchir puis additionner', 'Lire intersections et zéros')
+CHAPTER_CUES = ('Dans cette capsule, nous allons additionner et soustraire deux hauteurs sur un domaine commun, utiliser une réflexion pour soustraire, puis relier les intersections aux zéros.', 'Soustrayons maintenant une hauteur signée.', 'Construisons la même différence en réfléchissant un graphe.', 'Relions enfin les intersections aux zéros de la différence.')
+RECAP = ('Choisir une abscisse du domaine commun.', 'Soustraire g revient à ajouter son opposé.', 'Une intersection donne un zéro de la différence.')
 PRACTICE_TEX = 'f(x)=\\frac{x^2-x+1}{2},\\quad g(x)=\\frac{x+1}{2}'
 PRACTICE_TASK = 'Recalculez (f + g)(1) et (f − g)(1),\nen conservant la même entrée.'
 
 class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Scene):
+    capsule_protocol = True
+
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
         if os.getenv("MANIM_DISABLE_VOICEOVER", "").lower() in {"1", "true", "yes"}:
@@ -276,7 +274,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
     @contextmanager
     def narrated(self, item: dict[str, str]):
         if self._voiceover_enabled:
-            with self.voiceover(text=item["ssml"], subcaption=item["caption"]) as tracker:
+            with self.voiceover(text=item["ssml"], subcaption=tts.strip_ssml(item["ssml"])) as tracker:
                 yield tracker
         else:
             yield _NoVoiceTracker()
@@ -333,7 +331,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         return label
 
     def _card_narration(self, spoken):
-        return self.narrated({"ssml": tts.ssml(spoken), "caption": spoken})
+        return self.narrated({"ssml": tts.ssml(spoken)})
 
     def _chapter(self, active, *, preserve_content=False):
         play_chapter_outline(self, CHAPTERS, active, CHAPTER_CUES[active],
@@ -345,6 +343,29 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
             recap_spoken=' '.join(RECAP),
             practice_spoken='Reprenez cet exemple sans regarder la correction. Recalculez la somme de f de un et de g de un, puis leur différence dans cet ordre, en conservant la même entrée.',
+            narration=self._card_narration,
+        )
+
+    def _workbook_example(self):
+        f, g, x = (tts.char(letter) for letter in "fgx")
+        play_formula_steps(
+            self, "Cahier 3.4 A · Quelles entrées garder ?",
+            (
+                (r"f(x)=\sqrt{x+1}\qquad g(x)=\frac1{x-2}",
+                 "Peut-on utiliser les mêmes entrées pour la somme, le produit et le quotient "
+                 f"de {f} par {g} ? Examinez d’abord chaque formule.", 10),
+                (r"x\ge-1,\quad x\ne2\qquad D=[-1,2[\,\cup\,]2,+\infty[",
+                 f"La racine impose {x} supérieur ou égal à moins un. Le dénominateur interdit deux. "
+                 "On garde les entrées communes aux deux fonctions.", 6),
+                (r"\operatorname{Dom}(f+g)=\operatorname{Dom}(fg)=D"
+                 r"\qquad g(x)\ne0\ \text{sur }D",
+                 "Ce domaine commun suffit pour la somme et le produit. Pour diviser, il faut aussi "
+                 f"que {g} soit non nulle. Sa fraction a pour numérateur un, elle ne s’annule donc jamais.", 7),
+                (r"\left(\frac{f}{g}\right)(x)=(x-2)\sqrt{x+1}\qquad x\in D",
+                 "Le quotient garde exactement ce domaine. La formule simplifiée semble accepter deux, "
+                 f"mais {g} n’y est pas définie. En revanche, en moins un, seul le numérateur "
+                 "s’annule. Le quotient vaut alors zéro.", 8),
+            ),
             narration=self._card_narration,
         )
 
@@ -362,8 +383,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         C_DIFF = BLACK
         C_GHOST = BLACK
 
-        title = Text("Additionner et soustraire des fonctions", font_size=42)
-        title.to_edge(UP, buff=0.22)
+        title = capsule_heading("Additionner et soustraire des fonctions", font_size=42, y=3.2)
 
         central_question = VGroup(
             Text("Question centrale", font_size=28, color=C_G),
@@ -392,6 +412,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
 
         axes = make_axes()
         axis_labels = axes.get_axis_labels(MathTex("x"), MathTex("y"))
+        axis_labels[1].next_to(axes.y_axis.get_end(), RIGHT, buff=0.18).shift(DOWN * 0.24)
 
         # The coefficients were chosen to make the important values exact and
         # easy to verify:
@@ -440,10 +461,10 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         label_diff = MathTex(r"f-g", color=C_DIFF).scale(0.76)
         label_diff.move_to(axes.c2p(-2.15, diff_fg(-2.15)) + LEFT * 0.6)
 
-        formula_inputs = MathTex(r"f(x)", r"\qquad", r"g(x)").scale(1.0)
-        formula_inputs[0].set_color(C_F)
-        formula_inputs[2].set_color(C_G)
-        formula_inputs.next_to(title, DOWN, buff=0.12)
+        formula_inputs = VGroup(
+            MathTex(r"f(x)", color=C_F), MathTex(r"g(x)", color=C_G),
+        ).arrange(RIGHT, buff=0.75)
+        formula_inputs.next_to(title, DOWN, buff=0.12).set_x(0)
 
         domain_note = VGroup(
             Text("domaine commun :", font_size=21),
@@ -479,7 +500,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         formula_add[2].set_color(C_F)
         formula_add[3].set_color(C_SUM)
         formula_add[4].set_color(C_G)
-        formula_add.next_to(title, DOWN, buff=0.12)
+        formula_add.next_to(title, DOWN, buff=0.12).set_x(0)
 
         sum_points = VGroup()
         scanner = self._scanner(axes, -2.0)
@@ -607,7 +628,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         formula_sub[2].set_color(C_F)
         formula_sub[3].set_color(C_DIFF)
         formula_sub[4].set_color(C_DIFF)
-        formula_sub.next_to(title, DOWN, buff=0.12)
+        formula_sub.next_to(title, DOWN, buff=0.12).set_x(0)
 
         diff_points = VGroup()
         scanner_sub = self._scanner(axes, -2.0)
@@ -747,7 +768,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         ).scale(1.05)
         reflect_formula[0].set_color(C_NEG)
         reflect_formula[2].set_color(C_NEG)
-        reflect_formula.next_to(title, DOWN, buff=0.12)
+        reflect_formula.next_to(title, DOWN, buff=0.12).set_x(0)
 
         mirror_label = Text("Symétrie : axe des x", font_size=28, color=C_NEG)
         mirror_label.to_edge(LEFT, buff=0.6).shift(UP * 2.55)
@@ -827,7 +848,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             alternative_formula[2].set_color(C_F)
             alternative_formula[3].set_color(C_SUM)
             alternative_formula[4].set_color(C_NEG)
-            alternative_formula.next_to(title, DOWN, buff=0.12)
+            alternative_formula.next_to(title, DOWN, buff=0.12).set_x(0)
             self.play(
                 ReplacementTransform(reflect_formula, alternative_formula),
                 graph_f.animate.set_stroke(color=C_F, opacity=1, width=4),
@@ -897,7 +918,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         ).scale(0.93)
         equivalence[0].set_color(C_DIFF)
         equivalence[2].set_color(C_DIFF)
-        equivalence.next_to(title, DOWN, buff=0.12)
+        equivalence.next_to(title, DOWN, buff=0.12).set_x(0)
 
         with self.narrated(script[4]):
             self.wait_until_bookmark("intersections")
@@ -937,4 +958,6 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             self.wait(0.65)
 
         # ------------------------------------------------------------------
+        clear_lesson_content(self)
+        self._workbook_example()
         self._close_lesson()

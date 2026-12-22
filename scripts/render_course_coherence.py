@@ -28,6 +28,41 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
+def validate_cards(cards, scene, checkpoints):
+    """Check the actual last visible state and the authored sequence."""
+    if not cards or cards[0]['kind'] != 'opening':
+        raise ValueError('Missing opening.')
+    chapters = [card for card in cards if card['kind'] == 'chapter']
+    kinds = [card['kind'] for card in cards]
+    protocol = cards[0].get('capsule_protocol', False)
+    ending = ['recap', 'closing_practice', 'closing']
+    if protocol:
+        ending = ['closing_practice', 'recap', 'closing']
+        if 'practice_solution' in kinds:
+            ending.insert(1, 'practice_solution')
+    if (not 3 <= len(chapters) <= 5
+            or len(chapters) != len(chapters[0]['titles'])
+            or [card['active'] for card in chapters] != list(range(len(chapters)))
+            or kinds != ['opening'] + ['chapter'] * len(chapters) + ending):
+        raise ValueError('Opening, authored chapters or common ending is incomplete.')
+    if protocol:
+        from manim import SVGMobject
+
+        # The signature is a vector graphic. Text-only checkpoints cannot see it.
+        # A final Manim Wait can leave a point-free placeholder in mobjects.
+        roots = [obj for obj in scene.mobjects if obj.family_members_with_points()]
+        if (cards[-1].get('logo') != 'faculty_code_reconstruction'
+                or len(roots) != 1 or len(roots[0]) != 1
+                or not isinstance(roots[0][0], SVGMobject)
+                or abs(roots[0].width - 6.0) > 0.01
+                or any(abs(coord) > 0.01 for coord in roots[0].get_center())
+                or roots[0][0].get_fill_opacity() <= 0):
+            raise ValueError('The final centered faculty signature is missing.')
+    elif not checkpoints or not any(''.join(label['text'].split()) == 'Findelacapsule'
+                                    for label in checkpoints[-1]['labels']):
+        raise ValueError('Final card is not the last recorded visible state.')
+
+
 def render_one(entry, output):
     destination = output / f"{entry['order']:02d}"
     destination.mkdir(parents=True, exist_ok=True)
@@ -129,18 +164,13 @@ def render_one(entry, output):
             raise ValueError('Source changed during rendering; retain this attempt but rebuild.')
         cards = json.loads((destination / 'cards.json').read_text())
         kinds = [card['kind'] for card in cards]
-        if (kinds[0] != 'opening' or kinds[-3:] != ['recap', 'closing_practice', 'closing']
-                or not 3 <= kinds.count('chapter') <= 4):
-            raise ValueError('Opening, authored chapters or common ending is incomplete.')
-        if not any(''.join(label['text'].split()) == 'Findelacapsule'
-                   for label in checkpoints[-1]['labels']):
-            raise ValueError('Final card is not the last recorded visible state.')
+        validate_cards(cards, scene, checkpoints)
         status.update(render='passed', video_path=str(movie.relative_to(ROOT)),
                       video_sha256=sha256(movie), duration=float(probe['format']['duration']),
                       chapter_count=kinds.count('chapter'),
                       clipped_state_candidates=sum(any(x['outside_frame'] for x in p['labels'])
                                                    for p in checkpoints),
-                      colored_text_candidates=sum(any(c not in {'#000000', '#FFFFFF'}
+                      colored_text_candidates=sum(any(c not in {'#000000', '#FFFFFF', '#008100'}
                                                      for x in p['labels'] for c in x['colors'])
                                                   for p in checkpoints))
     except Exception:

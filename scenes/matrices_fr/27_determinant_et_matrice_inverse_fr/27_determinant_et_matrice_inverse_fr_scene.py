@@ -29,7 +29,6 @@ from manim import (
     LEFT,
     PI,
     RIGHT,
-    SEMIBOLD,
     UP,
     UR,
     WHITE,
@@ -78,6 +77,7 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -251,6 +251,8 @@ CHAPTERS = ('Aire et orientation', 'Déterminant nul et information', 'Défaire 
 
 class DeterminantEtMatriceInverseFR(BaseScene):
     """Geometric and algebraic introduction to determinant and inverse matrices."""
+    capsule_protocol = True
+
 
     # ------------------------------------------------------------------
     # Voiceover and page management
@@ -294,10 +296,7 @@ class DeterminantEtMatriceInverseFR(BaseScene):
     # Visual helpers
     # ------------------------------------------------------------------
     def make_heading(self, text: str) -> Text:
-        heading = Text(text, font_size=36, weight=SEMIBOLD)
-        if heading.width > 12.2:
-            heading.scale_to_fit_width(12.2)
-        return heading.to_edge(UP, buff=0.34)
+        return capsule_heading(text, font_size=36, y=3.12)
 
     def make_grid(
         self,
@@ -494,19 +493,13 @@ class DeterminantEtMatriceInverseFR(BaseScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Aire et orientation. Observons comment une transformation modifie une aire.',
+                             'Dans cette capsule, nous allons relier aire et orientation, comprendre quelle information disparaît quand le déterminant est nul, défaire une transformation, puis calculer le déterminant et l’inverse.',
                              narration=self._chapter_narration)
 
         # ==============================================================
         # PAGE 1 — Central question
         # ==============================================================
-        title = Text(
-            "Déterminant et matrice inverse",
-            font_size=44,
-            weight=SEMIBOLD,
-        )
-        if title.width > config.frame_width - 1.0:
-            title.scale_to_fit_width(config.frame_width - 1.0)
+        title = capsule_heading("Peut-on inverser la transformation ?")
         question = Text(
             "Quand peut-on revenir exactement en arrière ?",
             font_size=33,
@@ -517,7 +510,8 @@ class DeterminantEtMatriceInverseFR(BaseScene):
             Text("orientation", font_size=28, color=ACCENT),
             Text("information", font_size=28, color=ACCENT),
         ).arrange(RIGHT, buff=0.80)
-        intro = VGroup(title, question, keywords).arrange(DOWN, buff=0.32)
+        VGroup(question, keywords).arrange(DOWN, buff=0.5)
+        intro = VGroup(title, question, keywords)
 
         with self.narrated(SCRIPT[0]):
             self.play(Write(title), run_time=0.9)

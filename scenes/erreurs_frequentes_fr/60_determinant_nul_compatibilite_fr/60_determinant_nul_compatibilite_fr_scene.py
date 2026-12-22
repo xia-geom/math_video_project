@@ -19,6 +19,7 @@ from manim import (
 
 from tools import tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -40,12 +41,14 @@ MathTex.set_default(color=BLACK)
 
 
 class DeterminantNulCompatibiliteFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Éliminons les inconnues en conservant les seconds membres.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons comparer les seconds membres, interpréter la géométrie des contraintes, puis choisir et appliquer une méthode de résolution.',
             narration=narration,
         )
         self._question()
@@ -256,9 +259,21 @@ class DeterminantNulCompatibiliteFR(TeachingScene):
                 'L’élimination garde les seconds membres.',
                 'Une ligne nulle laisse les autres contraintes.',
             ),
-            '\\begin{cases}2x+3y=1,\\\\4x+6y=k.\\end{cases}',
-            'Selon k : aucune solution ou une infinité ?\nDécrire les solutions lorsqu’elles existent.',
+            r"d_1:\ 2x+3y=1,\qquad 4x+6y=k",
+            'Selon la valeur de k, combien de solutions existe-t-il ?',
             recap_spoken='Un déterminant nul ne décide pas de l’existence des solutions. L’élimination doit garder les seconds membres. Une ligne nulle ne supprime pas les autres contraintes.',
-            practice_spoken=f'Reprenez le système deux x plus trois {tts.char("y")} égale un, et quatre x plus six {tts.char("y")} égale k. Selon k, décidez s’il existe des solutions. Lorsqu’elles existent, décrivez-les toutes.',
+            practice_spoken=(
+                'Les coefficients de la seconde équation sont le double de ceux de la première. Quelle '
+                'condition doit vérifier le second membre ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"0=k-2,\qquad k=2:\ S=d_1,\qquad k\ne2:\ S=\varnothing",
+                insight='Pour k = 2, toute la première droite convient.',
+                spoken=(
+                    'Soustraire deux fois la première équation donne zéro égal à k moins deux. Si k vaut deux, '
+                    'les deux droites se confondent et il existe une infinité de solutions. Sinon, le système '
+                    'est impossible.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

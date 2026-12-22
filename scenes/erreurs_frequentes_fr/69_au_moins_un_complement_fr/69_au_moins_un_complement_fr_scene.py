@@ -3,6 +3,7 @@
 from manim import BLACK, DOWN, RIGHT, WHITE, MathTex, Tex, Text, VGroup, config
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -24,12 +25,14 @@ MathTex.set_default(color=BLACK)
 
 
 class AuMoinsUnComplementFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Examinons ce que compte réellement une position marquée.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons repérer un double comptage, compter par complément ou par cas, puis distinguer au moins une occurrence d’une seule occurrence.',
             narration=narration,
         )
         self._question()
@@ -213,9 +216,21 @@ class AuMoinsUnComplementFR(TeachingScene):
                 'Exactement un exclut les autres occurrences.',
                 'Compter chaque objet une seule fois.',
             ),
-            '(a,b,c)\\in\\{0,1,\\ldots,9\\}^3',
-            'Comptez les codes avec au moins un zéro,\npuis ceux avec exactement un zéro.',
+            r"(b_1,\ldots,b_8)\in\{0,1\}^8",
+            'Combien de chaînes contiennent au moins deux chiffres 1 ?',
             recap_spoken='Au moins un permet plusieurs occurrences et se compte souvent par complément. Exactement un exclut les autres occurrences. Dans tous les cas, comptez chaque objet une seule fois.',
-            practice_spoken='Reprenez les codes de trois chiffres choisis de zéro à neuf, avec répétitions et zéro initial permis. Comptez ceux avec au moins un zéro, puis ceux avec exactement un zéro.',
+            practice_spoken=(
+                'Parmi les chaînes binaires de longueur huit, combien contiennent au moins deux chiffres '
+                'un ? Décrivez les cas à enlever.'
+            ),
+            solution=PracticeSolution(
+                formula=r"2^8-\binom80-\binom81=256-1-8=247",
+                insight='On exclut les chaînes comptant zéro ou un seul chiffre 1.',
+                spoken=(
+                    'Il faut enlever la chaîne de huit zéros et celles qui contiennent un seul chiffre un. Ces '
+                    'huit dernières sont distinguées par la position du chiffre un. Il reste deux cent '
+                    'quarante-sept chaînes.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

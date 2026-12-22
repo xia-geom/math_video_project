@@ -38,7 +38,8 @@ def inspect(folder, entry, sample_set):
     selected = {}
     for event in cards:
         selected[round(event['visible_from'] + .7, 3)] = event['kind'] + ' readable'
-        selected[round(event['speech_end'] - .09, 3)] = event['kind'] + ' hold end'
+        hold_end = event.get('reflection_end', event['speech_end'])
+        selected[round(hold_end - .09, 3)] = event['kind'] + ' hold end'
     unique = {}
     hold_lengths = {}
     previous = None

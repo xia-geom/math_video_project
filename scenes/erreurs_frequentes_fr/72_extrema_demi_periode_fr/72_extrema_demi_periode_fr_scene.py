@@ -21,6 +21,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -43,12 +44,14 @@ MathTex.set_default(color=BLACK)
 
 
 class ExtremaDemiPeriodeFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Suivons un maximum jusqu’au retour au maximum suivant.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons mesurer un cycle, construire et vérifier un modèle, identifier des extrêmes consécutifs, puis retrouver une période.',
             narration=narration,
         )
         self._question()
@@ -267,9 +270,21 @@ class ExtremaDemiPeriodeFR(TeachingScene):
                 'Du sommet au creux suivant : une demi-période.',
                 'Vérifier le modèle aux instants donnés.',
             ),
-            'h_{\\max}=4{,}8\\ \\mathrm m,\\quad h_{\\min}=0{,}8\\ \\mathrm m',
-            'Maximum à 3 h ; minimum suivant à 9,2 h.\nRetrouvez la période du modèle sinusoïdal.',
+            r"h(2)=h(10)=15,\qquad h(6)=3",
+            'Deux maxima consécutifs encadrent un minimum. Et à t = 8 ?',
             recap_spoken='Pour une sinusoïde non constante, identifiez les extrêmes. Un maximum et le minimum suivant sont séparés d’une demi-période; deux maxima consécutifs, d’une période. Vérifiez le modèle aux instants donnés.',
-            practice_spoken='Reprenez la marée sinusoïdale avec un maximum de quatre virgule huit mètres à trois heures et le minimum suivant de zéro virgule huit mètre à neuf virgule deux heures. Retrouvez la période.',
+            practice_spoken=(
+                'Les maxima de quinze aux temps deux et dix encadrent le minimum de trois au temps six. '
+                'Pour la sinusoïde construite, quelle valeur obtient-on au temps huit ? La courbe '
+                'monte-t-elle ou descend-elle ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"h(8)=9+6\cos\left(\tfrac{3\pi}{2}\right)=9",
+                insight='Entre le minimum et le maximum suivant, la courbe monte.',
+                spoken=(
+                    'Au temps huit, on est à mi-chemin entre le minimum et le maximum suivant. Le cosinus vaut '
+                    'zéro. La courbe traverse donc la médiane à la hauteur neuf en montant.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

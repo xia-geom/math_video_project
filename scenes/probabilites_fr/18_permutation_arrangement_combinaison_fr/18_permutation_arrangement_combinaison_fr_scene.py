@@ -52,6 +52,8 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    CAPSULE_GREEN,
+    CAPSULE_LEFT_MARGIN,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -221,6 +223,8 @@ CHAPTERS = ('Choisir et ordonner', 'Compter sans ordre', 'Utiliser tous les él�
 
 class PermutationArrangementCombinaisonFR(BaseScene):
     """Distinguer les trois modèles classiques de dénombrement sans répétition."""
+    capsule_protocol = True
+
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -269,7 +273,7 @@ class PermutationArrangementCombinaisonFR(BaseScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Choisir et ordonner. Commençons par des choix pour lesquels l’ordre compte.',
+                             'Dans cette capsule, nous allons choisir et ordonner des objets, compter sans tenir compte de l’ordre, utiliser tous les objets, puis choisir la méthode qui convient.',
                              narration=self._chapter_narration)
 
         self.intro_segment()
@@ -303,12 +307,12 @@ class PermutationArrangementCombinaisonFR(BaseScene):
         return mob
 
     def _title(self, title: str, subtitle: str | None = None) -> VGroup:
-        main = self._fit_width(Text(title, font_size=44))
+        main = self._fit_width(Text(title, font_size=44, color=CAPSULE_GREEN))
         if subtitle is None:
-            return VGroup(main).to_edge(UP, buff=0.42)
+            return VGroup(main).to_corner(UP + LEFT, buff=CAPSULE_LEFT_MARGIN)
 
         sub = self._fit_width(Text(subtitle, font_size=25, color=SOFT), SAFE_WIDTH - 0.2)
-        return VGroup(main, sub).arrange(DOWN, buff=0.12).to_edge(UP, buff=0.3)
+        return VGroup(main, sub).arrange(DOWN, aligned_edge=LEFT, buff=0.12).to_corner(UP + LEFT, buff=CAPSULE_LEFT_MARGIN)
 
     def _pill(
         self,
@@ -481,7 +485,7 @@ class PermutationArrangementCombinaisonFR(BaseScene):
 
     def arrangement_segment(self) -> None:
         title = self._title("Arrangement", "Une partie des éléments est choisie et l'ordre compte")
-        badge = self._pill("ordre important", font_size=25).next_to(title, DOWN, buff=0.22)
+        badge = self._pill("ordre important", font_size=25).next_to(title, DOWN, buff=0.22).set_x(0)
 
         podium_abc = self._podium("ABC", "A est premier")
         podium_bac = self._podium("BAC", "B est premier")
@@ -563,7 +567,7 @@ class PermutationArrangementCombinaisonFR(BaseScene):
 
     def combination_segment(self) -> None:
         title = self._title("Combinaison", "Une partie des éléments est choisie, sans tenir compte de l'ordre")
-        badge = self._pill("ordre non important", font_size=25).next_to(title, DOWN, buff=0.22)
+        badge = self._pill("ordre non important", font_size=25).next_to(title, DOWN, buff=0.22).set_x(0)
 
         committee_box = RoundedRectangle(
             width=3.55,
@@ -639,7 +643,7 @@ class PermutationArrangementCombinaisonFR(BaseScene):
 
     def permutation_segment(self) -> None:
         title = self._title("Permutation", "Tous les éléments sont utilisés et l'ordre compte")
-        badge = self._pill("cas particulier : r=n", font_size=25).next_to(title, DOWN, buff=0.22)
+        badge = self._pill("cas particulier : r=n", font_size=25).next_to(title, DOWN, buff=0.22).set_x(0)
 
         cards = self._card_row().scale(0.82).move_to(UP * 1.15)
         slots = VGroup(*[self._slot(str(i), width=0.84, height=0.98) for i in range(1, 6)])

@@ -1,4 +1,4 @@
-# Protocole de présentation — capsules pilotes
+# Protocole de présentation des capsules MAT0339
 
 Le pilote est **Du cercle unité au sinus** (capsule 31, classe publique
 `SineCurveUnitCircle`). Il donne un exemple concret des nouvelles consignes de
@@ -6,10 +6,11 @@ présentation et un format réutilisable pour les autres capsules.
 Le [compte rendu du pilote](../reports/capsule_protocol/2026-12-16/REVIEW.md)
 distingue les contrôles de code, l'aperçu encodé et la validation audio restante.
 
-La capsule 31 active le profil dans les appels de `tools/teaching_chapters.py`.
-Les capsules 01, 04, 48 et 59 le testent par l'attribut de scène `capsule_protocol = True`,
-qui règle aussi les titres de contenu des scènes dérivées de `TeachingScene`.
-Le format par défaut reste celui des autres capsules.
+Les 73 scènes du catalogue activent ce profil. La capsule 31 le sélectionne
+dans les appels de `tools/teaching_chapters.py`. Les autres utilisent l’attribut
+de scène `capsule_protocol = True`, qui règle aussi les titres de contenu des
+scènes dérivées de `TeachingScene`. Le profil historique demeure disponible
+pour les projets extérieurs au cours.
 
 La capsule 01 montre comment relier le plan à un exercice du cahier. La définition
 du monôme précède les exemples et les contre-exemples. Les deux pages de
@@ -24,13 +25,28 @@ La question finale invite à refaire les deux étapes sans la correction.
 | Plan | « Plan de la capsule », vert et aligné à gauche ; liste numérotée des parties dans leur ordre. | « Dans cette capsule, nous allons… » puis tous les points du plan. |
 | Contenu | Titres verts et alignés à gauche ; texte, formules et schémas en encre noire. | Explication progressive des notions et des animations. |
 | Transitions | Le titre de la section à venir en vert. | Une phrase courte correspondant à cette section. |
-| Pratique | « À vous », vert et aligné à gauche ; reprise de deux angles déjà expliqués. | Consigne de pratique, avec le maintien de lecture prévu. |
+| Pratique | « À vous » suivi de la question. Pour un nouveau problème, la correction apparaît sous l’énoncé. | Après la consigne d’un problème corrigé, laisser huit secondes de réflexion, puis expliquer le résultat. |
 | Résumé | « À retenir », vert et aligné à gauche ; trois idées en liste à puces. | Commencer par « En résumé, … » et reprendre les idées affichées. |
 | Outro | Signature de la Faculté des sciences, centrée, conservée dans la dernière image. | Silence après la fin de la synthèse. |
 
 Conserver l'objectif dans les données de conception. La question de départ, le
 plan ou la première explication doit faire comprendre ce que la personne va
 apprendre dès que le titre a disparu.
+
+## Du cahier à la capsule
+
+Utiliser la [carte de pratique](../books/mat0339/docs/pratique-capsules.md)
+pour retrouver la section du manuel et l’exercice du cahier. Vérifier les
+données de l’énoncé, les hypothèses, puis la réponse. Quand l’exercice est
+déjà résolu à l’écran, on peut modifier une condition et demander ce qui change.
+Dans la capsule 62, par exemple, passer de « au moins 10 » à « strictement
+plus de 10 » oblige à retirer les trois couples dont la somme vaut 10.
+
+Dans les capsules sur les erreurs fréquentes, fournir à `play_lesson_closing`
+une `PracticeSolution` avec le calcul, l’idée à retenir et son explication orale.
+La question reste visible pendant la correction. Le journal enregistre la fin
+de la consigne et la fin de la réflexion séparément. La correction reste
+affichée au moins cinq secondes et jusqu’à la fin de sa narration.
 
 ## Texte du pilote
 

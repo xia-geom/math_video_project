@@ -21,7 +21,9 @@ from manim import (
 from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
 from tools.teaching_chapters import (
+    clear_lesson_content,
     play_chapter_outline,
+    play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
@@ -79,6 +81,27 @@ class OperationsNombresReelsFR(TeachingScene):
             narration=self._card_narration,
         )
 
+    def _workbook_example(self):
+        play_formula_steps(
+            self, "Cahier 1.2 B · Où est la base ?",
+            (
+                (r"(-2)^4\qquad -2^4\qquad (-2)^{-2}\qquad -2^{-2}",
+                 "Dans chaque expression, repérez le nombre élevé à une puissance. "
+                 "Quelles expressions seront négatives ?", 9),
+                (r"\boxed{(-2)}^4=16\qquad -\boxed{2}^4=-(2^4)=-16",
+                 "La base est encadrée. À gauche, on multiplie quatre facteurs négatifs. "
+                 "À droite, on prend l’opposé de deux à la puissance quatre.", 6),
+                (r"(-2)^{-2}=\frac{1}{(-2)^2}=\frac14\qquad "
+                 r"-2^{-2}=-\frac1{2^2}=-\frac14",
+                 "L’exposant moins deux demande de prendre l’inverse du carré. "
+                 "C’est possible puisque les bases sont non nulles. À droite, le signe moins reste à l’extérieur.", 7),
+                (r"-16<-\tfrac14<\tfrac14<16",
+                 "On peut maintenant ranger les résultats. Les deux nombres négatifs sont "
+                 "ceux où le signe moins se trouve en dehors de la puissance.", 5),
+            ),
+            narration=self._card_narration,
+        )
+
     def construct(self):
         self.setup_narration()
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
@@ -115,6 +138,8 @@ class OperationsNombresReelsFR(TeachingScene):
         self.explain('Sans parenthèses, le carré porte sur trois, puis on prend l’opposé.', a, hold=3)
         self.explain('Avec les parenthèses, le carré porte sur moins trois tout entier. Le produit de deux nombres négatifs est positif.', b, hold=3)
 
+        clear_lesson_content(self)
+        self._workbook_example()
         self._chapter(2)
         left = VGroup(self.formula(r'\frac12=\frac36', 38), sixths(3)).arrange(DOWN, buff=0.35)
         right = VGroup(self.formula(r'\frac13=\frac26', 38), sixths(2)).arrange(DOWN, buff=0.35)

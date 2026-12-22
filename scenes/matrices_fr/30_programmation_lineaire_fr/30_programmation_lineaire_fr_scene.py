@@ -49,6 +49,8 @@ def shade_feasible_polygon(axes, vertices=VERTICES):
 
 
 class ProgrammationLineaireFR(TeachingScene):
+    capsule_protocol = True
+
     def chapter_narration(self, spoken):
         return self.voiceover(text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken))
 
@@ -56,7 +58,7 @@ class ProgrammationLineaireFR(TeachingScene):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, 'Programmation linéaire', 'Distinguer les points admissibles\net ceux qui maximisent un objectif.', narration=narration)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par les données et la question.', narration=narration)
+        play_chapter_outline(self, CHAPTERS, 0, 'Dans cette capsule, nous allons décrire les contraintes, chercher le maximum, puis vérifier notre méthode sur un autre exemple.', narration=narration)
         a = panel(self.formula(r'\text{Maximiser }z=3x+2y', 42))
         b = self.words('Deux quantités réelles, des ressources limitées.')
         self.new_page('Optimiser sous contraintes', a, b)

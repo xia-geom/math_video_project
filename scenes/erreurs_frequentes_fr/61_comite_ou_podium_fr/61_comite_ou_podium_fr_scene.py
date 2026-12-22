@@ -16,6 +16,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -37,12 +38,14 @@ MathTex.set_default(color=BLACK)
 
 
 class ComiteOuPodiumFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Comparons un changement de rang avec un changement de membres.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons repérer ce qui change quand on échange deux personnes, corriger le comptage multiple, puis compter des groupes avec un rôle distinct.',
             narration=narration,
         )
         self._question()
@@ -225,9 +228,21 @@ class ComiteOuPodiumFR(TeachingScene):
                 'Un comité sans rôles garde seulement ses membres.',
                 'Diviser exige une multiplicité constante.',
             ),
-            '10\\times9\\times8',
-            'Choisir 3 personnes parmi 10, sans répétition.\nCompter les podiums et les comités sans rôles.',
+            r"10\ \text{personnes},\qquad 3\ \text{places}",
+            'Combien de podiums ? Combien de comités sans rôles ?',
             recap_spoken='Les rangs distinguent les podiums. Un comité sans rôles garde seulement ses membres. Pour diviser un comptage, il faut connaître une multiplicité identique pour chaque résultat.',
-            practice_spoken='Reprenez le choix de trois personnes parmi dix, sans répétition. Que compte le produit dix fois neuf fois huit ? Trouvez le nombre de podiums, puis celui des comités sans rôles distincts.',
+            practice_spoken=(
+                'Parmi dix personnes, choisissez-en trois sans répétition. Combien de podiums ordonnés et '
+                'combien de comités sans rôles obtient-on ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"10\cdot9\cdot8=720,\qquad \binom{10}{3}=\frac{720}{3!}=120",
+                insight='Les six ordres d’un même trio donnent un seul comité.',
+                spoken=(
+                    'On obtient sept cent vingt podiums. Les trois membres d’un même comité peuvent occuper '
+                    'les places dans six ordres différents. Divisons donc par six. Il reste cent vingt '
+                    'comités.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

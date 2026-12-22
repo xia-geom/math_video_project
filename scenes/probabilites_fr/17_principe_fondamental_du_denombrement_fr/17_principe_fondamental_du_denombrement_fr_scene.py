@@ -68,6 +68,8 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    assert_card_fits,
+    capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -217,6 +219,8 @@ CHAPTERS = ('Définir un résultat complet', 'Multiplier les choix réguliers', 
 
 class PrincipeFondamentalDenombrementFR(BaseScene):
     """Introduction visuelle rigoureuse au principe multiplicatif."""
+    capsule_protocol = True
+
 
     # ------------------------------------------------------------------
     # Voiceover utilities
@@ -241,7 +245,7 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
         if self._voiceover_enabled:
             with self.voiceover(
                 text=item["ssml"],
-                subcaption=item["caption"],
+                subcaption=tts.strip_ssml(item["ssml"]),
             ) as tracker:
                 yield tracker
         else:
@@ -260,17 +264,14 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
             self.play(*(FadeOut(mob) for mob in visible), run_time=run_time)
 
     def make_heading(self, text: str, subtitle: str | None = None) -> VGroup:
-        title = Text(text, font_size=39, weight=SEMIBOLD)
-        if title.width > 12.0:
-            title.scale_to_fit_width(12.0)
-
+        title = capsule_heading(text, font_size=36)
         if subtitle is None:
-            return VGroup(title).to_edge(UP, buff=0.4)
-
+            return VGroup(title).to_edge(UP, buff=0.5)
         sub = Text(subtitle, font_size=25, color=MUTED)
-        if sub.width > 11.7:
-            sub.scale_to_fit_width(11.7)
-        return VGroup(title, sub).arrange(DOWN, buff=0.15).to_edge(UP, buff=0.33)
+        heading = VGroup(title, sub.next_to(title, DOWN, aligned_edge=LEFT, buff=0.14))
+        heading.to_edge(UP, buff=0.5)
+        assert_card_fits(heading)
+        return heading
 
     def choice_chip(
         self,
@@ -367,7 +368,7 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Définir un résultat complet. Précisons exactement ce que l’on cherche à compter.',
+                             'Dans cette capsule, nous allons décrire un résultat complet, multiplier les nombres de choix à chaque étape, puis additionner les résultats de cas disjoints.',
                              narration=self._chapter_narration)
 
         self.introduction()
@@ -384,25 +385,71 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
 
         self.structure_decides_operation()
         self.unequal_branches()
+        self.count_paths()
         self.conclusion()
+
+    def count_paths(self) -> None:
+        """Cahier 7.1 C. Count complete paths, then remove one possibility."""
+        heading = capsule_heading("Combien de chemins complets ?")
+        root = self.root_node(UP * 1.75)
+        first = VGroup(root)
+        branches = []
+        for index, letter in enumerate("ABC"):
+            node = MathTex(letter, font_size=38).move_to([4 * (index - 1), 0.57, 0])
+            first.add(Line(root.get_bottom(), node.get_top() + UP * 0.09,
+                           color=BLACK, stroke_width=2), node)
+            group = VGroup()
+            for number in range(1, 5):
+                leaf = MathTex(f"{letter}{number}", font_size=32)
+                leaf.move_to(node.get_center() + DOWN * 1.48 + RIGHT * (number - 2.5) * 0.86)
+                edge = Line(node.get_bottom() + DOWN * 0.08, leaf.get_top() + UP * 0.09,
+                            color=BLACK, stroke_width=2)
+                group.add(VGroup(edge, leaf))
+            branches.append(group)
+
+        product = MathTex(r"4+4+4=3\times4=12", font_size=45).move_to(DOWN * 2.1)
+        remaining = MathTex(r"4+4+3=11", font_size=45).move_to(DOWN * 2.1)
+        assert_card_fits(VGroup(heading, first, *branches, product, remaining))
+        self.play(FadeIn(heading), FadeIn(first), run_time=0.6)
+        with self._chapter_narration(
+            "On choisit une lettre parmi trois, puis un numéro de un à quatre. "
+            "Dessinez les prolongements de chaque branche. Combien de feuilles obtenez-vous ?"
+        ):
+            self.wait(2)
+        self.wait(5)
+        for group in branches:
+            self.play(FadeIn(group), run_time=0.55)
+        with self._chapter_narration(
+            "Le numéro un apparaît trois fois, mais chaque fois avec une lettre différente. "
+            "Chaque feuille représente donc un résultat distinct."
+        ):
+            self.wait(2)
+        self.play(FadeIn(product), run_time=0.5)
+        with self._chapter_narration(
+            f"Trois groupes de quatre donnent douze chemins. Et si on interdisait seulement "
+            f"le numéro quatre après la lettre {tts.char('C')} ?"
+        ):
+            self.wait(3)
+        self.play(FadeOut(branches[-1][-1]), FadeOut(product), run_time=0.5)
+        self.wait(3)
+        self.play(FadeIn(remaining), run_time=0.5)
+        with self._chapter_narration(
+            "Seul le dernier groupe change. Quatre plus quatre plus trois donnent onze chemins."
+        ):
+            self.wait(3)
+        self.clear_page(heading, first, *branches[:2], branches[-1][:-1], remaining)
 
     # ------------------------------------------------------------------
     # Page 1 — central question
     # ------------------------------------------------------------------
     def introduction(self) -> None:
-        title = Text(
-            "Composer un repas",
-            font_size=39,
-            weight=SEMIBOLD,
-        )
-        if title.width > 12.0:
-            title.scale_to_fit_width(12.0)
+        title = capsule_heading("Composer un repas")
         question = Text(
             "3 sandwichs, 2 boissons : combien de repas différents ?",
             font_size=31,
             color=MUTED,
         )
-        prompt = VGroup(title, question).arrange(DOWN, buff=0.3)
+        prompt = VGroup(title, question)
 
         with self.narrated(SCRIPT[0]):
             self.play(Write(title), run_time=0.9)
@@ -416,7 +463,7 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
     # ------------------------------------------------------------------
     def define_complete_result(self) -> None:
         heading = self.make_heading(
-            "Avant de compter, définissons un résultat complet",
+            "Qu’est-ce qu’un résultat complet ?",
             "Un repas contient un sandwich et une boisson.",
         )
 
@@ -519,7 +566,7 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
     # ------------------------------------------------------------------
     def tree_and_product(self) -> None:
         heading = self.make_heading(
-            "Un résultat complet est un chemin dans l’arbre",
+            "Un chemin pour chaque résultat",
             "On construit d’abord un seul chemin, puis les autres.",
         )
 
@@ -666,7 +713,7 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
             self.wait(1.0)
 
         product_heading = self.make_heading(
-            "L’arbre régulier devient une multiplication",
+            "De l’arbre au produit",
             "Chaque sandwich possède les mêmes deux continuations.",
         )
         group_labels = VGroup(
@@ -847,7 +894,7 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
     # ------------------------------------------------------------------
     def structure_decides_operation(self) -> None:
         heading = self.make_heading(
-            "L’opération vient de la structure, pas d’un mot",
+            "Additionner ou multiplier ?",
             "Observer comment un résultat complet est construit.",
         )
         divider = Line(UP * 2.2, DOWN * 2.25, color=PALE, stroke_width=2)

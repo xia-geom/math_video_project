@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 from contextlib import contextmanager, nullcontext
+from dataclasses import dataclass
 from pathlib import Path
 
 from manim import DL, DOWN, LEFT, WHITE, FadeIn, FadeOut, MathTex, Text, VGroup, config
@@ -86,7 +87,8 @@ def chapter_card(titles, active, *, capsule_protocol=False):
     return card
 
 
-def _present(scene, card, spoken, narration, hold, record, *, leave_visible=False):
+def _present(scene, card, spoken, narration, hold, record, *,
+             leave_visible=False, reflection=0.0):
     assert_card_fits(card)
     start = float(scene.renderer.time)
     scene.play(FadeIn(card), run_time=0.4)
@@ -94,8 +96,13 @@ def _present(scene, card, spoken, narration, hold, record, *, leave_visible=Fals
     # The spoken cue starts only once the complete card is visible. The
     # voiceover context must finish before the card can leave the screen.
     with narration(spoken) if narration is not None else nullcontext():
-        scene.wait(hold)
+        if hold:
+            scene.wait(hold)
     speech_end = float(scene.renderer.time)
+    if reflection:
+        # Voiceover contexts wait for the entire clip on exit.
+        scene.wait(reflection)
+        record.update(reflection=reflection, reflection_end=float(scene.renderer.time))
     if not leave_visible:
         scene.play(FadeOut(card), run_time=0.4)
         scene.remove(card)
@@ -211,11 +218,40 @@ def play_chapter_outline(scene, titles, active, transition, *, narration=None,
                  record)
 
 
-def play_lesson_closing(scene, title, recap, practice_tex, practice_task, *,
-                        recap_spoken, practice_spoken, narration=None, capsule_protocol=None):
-    """End with the shared cards, or the opt-in practice/recap/logo sequence.
+@dataclass(frozen=True)
+class PracticeSolution:
+    """A check students can compare with their own work after thinking."""
 
-    The practice reprises an example whose correction appeared in the lesson.
+    formula: str
+    insight: str
+    spoken: str
+
+
+def _solved_practice(scene, title, heading, practice_tex, task, spoken, solution, narration):
+    """Keep the problem visible when revealing the reasoning below it."""
+    prompt = VGroup(Text(task, font_size=30, color=INK),
+                    MathTex(practice_tex, font_size=41, color=INK)).arrange(DOWN, buff=0.32)
+    feedback = VGroup(MathTex(solution.formula, font_size=41, color=INK),
+                      Text(solution.insight, font_size=29, color=INK)).arrange(DOWN, buff=0.32)
+    body = VGroup(prompt, feedback).arrange(DOWN, buff=0.72).move_to(DOWN * 0.35)
+    assert_card_fits(VGroup(heading, body))
+    if body.get_top()[1] > heading.get_bottom()[1] - 0.35:
+        raise ValueError('Split the practice question and solution into shorter lines.')
+    _present(scene, VGroup(heading, prompt), spoken, narration, 0.0,
+             {'kind': 'closing_practice', 'title': title, 'math': practice_tex,
+              'task': task}, leave_visible=True, reflection=8.0)
+    _present(scene, feedback, solution.spoken, narration, 5.0,
+             {'kind': 'practice_solution', 'title': title,
+              'math': solution.formula, 'insight': solution.insight}, leave_visible=True)
+    clear_lesson_content(scene)
+
+
+def play_lesson_closing(scene, title, recap, practice_tex, practice_task, *,
+                        recap_spoken, practice_spoken, narration=None, capsule_protocol=None,
+                        solution: PracticeSolution | None = None):
+    """End with the shared cards, or the practice/recap/logo sequence.
+
+    A new application includes its own correction. Otherwise reprise a solved example.
     Keep the final identity card visible through the last encoded frame.
     """
     from tools.faculty_branding import faculty_signature
@@ -254,6 +290,10 @@ def play_lesson_closing(scene, title, recap, practice_tex, practice_task, *,
         heading = (capsule_heading('À vous') if capsule_protocol else
                    Text('À vous', font_size=40, color=INK,
                         weight='BOLD').move_to([0, 2.75, 0]))
+        if solution is not None:
+            _solved_practice(scene, title, heading, practice_tex, practice_task,
+                             practice_spoken, solution, narration)
+            return
         cue = Text('Reprenez cet exemple sans regarder la correction.',
                    font_size=30, color=INK).move_to([0, 1.45, 0])
         formula = MathTex(practice_tex, font_size=46, color=INK).move_to([0, 0, 0])

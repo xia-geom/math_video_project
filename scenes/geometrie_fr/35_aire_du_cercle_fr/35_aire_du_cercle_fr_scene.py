@@ -45,7 +45,12 @@ from manim import (
 from manim_voiceover import VoiceoverScene
 
 import tools.tts as tts
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.teaching_chapters import (
+    capsule_heading,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 from tools.teaching_voiceover import TeachingAzureService as AzureService
 
 try:
@@ -181,9 +186,9 @@ script = [
     {
         "caption": "Cercle de rayon r : pourquoi l'aire vaut pi r carré ?",
         "ssml": tts.ssml(
-            f"Voici un cercle <bookmark mark='radius'/> de rayon {R}. "
-            f"<break time='250ms'/> On sait que son aire <bookmark mark='question'/> "
-            f"vaut pi {R} carré, <break time='180ms'/> mais pourquoi ?"
+            f"Voici un disque <bookmark mark='radius'/> de rayon {R}. "
+            f"<break time='250ms'/> Pourquoi son aire <bookmark mark='question'/> "
+            f"vaut-elle pi fois {R} au carré ?"
         ),
     },
     # [1] Single wedge — two radii and the arc
@@ -199,8 +204,8 @@ script = [
     {
         "caption": "Avec n pointes, chaque arc vaut 2 pi r sur n.",
         "ssml": tts.ssml(
-            f"Avec {N} pointes, <bookmark mark='arc_label'/> chaque arc vaut un {N}-ième "
-            f"de la circonférence : <break time='150ms'/> deux pi {R} sur {N}."
+            f"Avec {N} secteurs égaux, <bookmark mark='arc_label'/> on divise la circonférence "
+            f"par le nombre de secteurs. Chaque arc mesure deux pi fois {R} sur {N}."
         ),
     },
     # [3] Subdivision — n gets bigger
@@ -216,9 +221,9 @@ script = [
     {
         "caption": "Rangeons les pointes en alternance : six reste bosselé.",
         "ssml": tts.ssml(
-            "Prenons toutes ces pointes <bookmark mark='circle6'/> et rangeons-les en alternance, "
-            "<break time='120ms'/> vers le haut et vers le bas. "
-            "<bookmark mark='row6'/> Avec six pointes, le résultat est clairement bosselé."
+            "Repartons de six secteurs égaux. <bookmark mark='circle6'/> "
+            "Rangeons-les en alternance, pointe en haut puis pointe en bas. "
+            "<bookmark mark='row6'/> Les bords restent courbes."
         ),
     },
     # [5] n=12
@@ -233,12 +238,15 @@ script = [
     {
         "caption": "À la limite : base pi r, hauteur r, aire pi r carré.",
         "ssml": tts.ssml(
-            f"Avec quarante-huit, <bookmark mark='circle48'/> la forme est presque un rectangle parfait. "
+            f"Recommençons avec quarante-huit secteurs. <bookmark mark='circle48'/> "
+            f"Il y aura vingt-quatre arcs en haut et autant en bas. "
             f"<bookmark mark='row48'/> <break time='250ms'/> "
-            f"Quand le nombre de pointes augmente encore, la base tend vers pi {R} "
-            f"et la hauteur tend vers {R}. <break time='180ms'/> "
-            f"À la limite, on obtient un rectangle d'aire pi {R} carré. "
-            f"Le découpage conserve l'aire : c'est donc aussi celle du cercle."
+            f"Quand on affine le découpage, les arcs se rapprochent de leurs cordes "
+            f"et les côtés deviennent presque verticaux. "
+            f"<bookmark mark='dimensions'/> La base tend vers pi fois {R}. "
+            f"La hauteur tend vers le rayon {R}. "
+            f"<bookmark mark='area'/> L’aire du rectangle limite est donc pi fois {R} au carré. "
+            f"Le découpage conserve l’aire. C’est aussi celle du disque."
         ),
     },
 ]
@@ -254,6 +262,8 @@ class _NoVoiceTracker:
 
 class CircleAreaFR(VoiceoverScene):
     """Intro + progressive subdivision + rearrangement, with French narration."""
+    capsule_protocol = True
+
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -281,7 +291,7 @@ class CircleAreaFR(VoiceoverScene):
     @contextmanager
     def narrated(self, item: dict[str, str]):
         if self._voiceover_enabled:
-            with self.voiceover(text=item["ssml"], subcaption=item["caption"]) as tracker:
+            with self.voiceover(text=item["ssml"], subcaption=tts.strip_ssml(item["ssml"])) as tracker:
                 yield tracker
         else:
             yield _NoVoiceTracker()
@@ -293,11 +303,45 @@ class CircleAreaFR(VoiceoverScene):
         if self._voiceover_enabled:
             super().wait_until_bookmark(mark)
 
+    def half_circumference(self, radius, row_center):
+        """Trace the six upper arcs directly on the twelve rearranged sectors."""
+        rotations, apexes = row_target(radius, 12, row_center)
+        upper = VGroup(*(
+            Arc(radius=radius, start_angle=rotations[i], angle=TAU / 12,
+                arc_center=apexes[i], color=BLACK, stroke_width=7)
+            for i in range(1, 12, 2)
+        ))
+        heading = capsule_heading("Quelle longueur en haut ?")
+        count = MathTex(r"6\ \text{arcs sur}\ 12", font_size=39).move_to(UP * 1.55)
+        length = MathTex(r"6\times\frac{2\pi r}{12}=\frac{2\pi r}{2}=\pi r",
+                         font_size=42).move_to(UP * 0.43)
+        self.play(FadeIn(heading), run_time=0.5)
+        with self.chapter_narration(
+            "Comptez les arcs du bord supérieur. Quelle fraction du périmètre représentent-ils ?"
+        ):
+            self.wait(2)
+        self.wait(4)
+        self.play(LaggedStart(*(Create(arc) for arc in upper), lag_ratio=0.3),
+                  FadeIn(count), run_time=2)
+        with self.chapter_narration(
+            "Un secteur sur deux apporte son arc au bord supérieur. "
+            "Cela fait six arcs en haut sur les douze du cercle."
+        ):
+            self.wait(3)
+        self.play(FadeIn(length), run_time=0.6)
+        with self.chapter_narration(
+            f"Leur longueur totale est exactement la moitié de la circonférence, soit pi fois {R}. "
+            "Attention, on mesure le long des arcs. La ligne droite qui joint les deux extrémités "
+            "est encore un peu plus courte."
+        ):
+            self.wait(4)
+        self.play(FadeOut(upper), FadeOut(heading), FadeOut(count), FadeOut(length), run_time=0.5)
+
     def construct(self):
         self.camera.background_color = WHITE
         self._setup_voiceover()
         play_lesson_opening(self, 'Aire du cercle', 'Relier le découpage du disque\nà la formule de son aire.', narration=self.chapter_narration)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par la question et les données.', narration=self.chapter_narration)
+        play_chapter_outline(self, CHAPTERS, 0, 'Dans cette capsule, nous allons décrire les secteurs d’un disque, affiner le découpage, puis réarranger les morceaux pour comprendre le passage à la limite.', narration=self.chapter_narration)
 
         radius = 2.0
 
@@ -482,6 +526,8 @@ class CircleAreaFR(VoiceoverScene):
             anims = rearrange_animations(circ12, rearr_radius, 12, row_pos)
             self.play(*anims, run_time=2.2)
 
+        self.half_circumference(rearr_radius, row_pos)
+
         with self.narrated(script[6]):
             self.wait_until_bookmark("circle48")
             self.play(
@@ -499,12 +545,14 @@ class CircleAreaFR(VoiceoverScene):
             ).move_to(UP * 1.5)
             area_formula = MathTex(r"A=\pi r\times r=\pi r^2", font_size=42)
             area_formula.next_to(limit_statement, DOWN, buff=0.4)
+            self.wait_until_bookmark("dimensions")
             self.play(Write(limit_statement), run_time=1.2)
+            self.wait_until_bookmark("area")
             self.play(Write(area_formula), run_time=1.0)
             self.wait(2.0)
         play_lesson_closing(
             self, 'Aire du cercle', ('Le découpage et le déplacement conservent l’aire.', 'À la limite, la base vaut πr et la hauteur r.', 'L’aire du disque est donc πr².'),
             '\\text{base}=\\pi r,\\qquad\\text{hauteur}=r', 'Retrouvez l’aire à partir de ces deux dimensions.',
-            recap_spoken='Le découpage et le déplacement conservent l’aire. À la limite, la base vaut pi fois r et la hauteur vaut r. L’aire du disque est donc pi fois r au carré.',
-            practice_spoken='Reprenez le rectangle limite. Sa base vaut pi r et sa hauteur r. Retrouvez l’aire du disque.', narration=self.chapter_narration,
+            recap_spoken=f'Le découpage et le déplacement conservent l’aire. À la limite, la base vaut pi fois {R} et la hauteur vaut {R}. L’aire du disque est donc pi fois {R} au carré.',
+            practice_spoken=f'Reprenez le rectangle limite. Sa base vaut pi fois {R} et sa hauteur vaut {R}. Retrouvez l’aire du disque.', narration=self.chapter_narration,
         )

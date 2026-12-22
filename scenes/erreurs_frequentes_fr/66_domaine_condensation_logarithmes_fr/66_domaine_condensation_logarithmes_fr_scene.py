@@ -15,6 +15,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -38,13 +39,15 @@ MathTex.set_default(color=BLACK)
 
 class DomaineCondensationLogarithmesFR(TeachingScene):
     """Une identité valable sur un domaine ne donne pas le droit de l'élargir."""
+    capsule_protocol = True
+
 
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Commençons par les conditions de définition des deux logarithmes.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons déterminer le domaine initial, regrouper les logarithmes sous conditions, vérifier les candidats, puis résoudre une autre équation.',
             narration=narration,
         )
         self._question()
@@ -285,9 +288,21 @@ class DomaineCondensationLogarithmesFR(TeachingScene):
                 'Le conserver pendant la condensation.',
                 'Filtrer et vérifier les candidats.',
             ),
-            '\\ln(x-1)+\\ln(x+1)=\\ln8',
-            'Conservez le domaine, puis vérifiez la solution.',
+            r"\ln(x-1)+\ln(x+2)=\ln 4",
+            'La constante change. Quels candidats sont admissibles ?',
             recap_spoken='Écrivez le domaine initial, conservez-le pendant la condensation, puis filtrez les candidats et vérifiez dans l’expression de départ.',
-            practice_spoken='Reprenez logarithme de x moins un, plus logarithme de x plus un, égal à logarithme de huit. Écrivez le domaine, résolvez et vérifiez la solution admise.',
+            practice_spoken=(
+                'Remplaçons le logarithme de douze par celui de quatre. Quel domaine faut-il conserver ? '
+                'Quels candidats résistent à la vérification ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"x>1,\quad(x-2)(x+3)=0,\quad (2-1)(2+2)=4",
+                insight='La solution est 2. Pour −3, les deux arguments sont négatifs.',
+                spoken=(
+                    'Chaque argument doit être strictement positif, donc x dépasse un. En égalant le produit à '
+                    'quatre, on trouve deux et moins trois. Seul deux convient. Les arguments valent alors un '
+                    'et quatre.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

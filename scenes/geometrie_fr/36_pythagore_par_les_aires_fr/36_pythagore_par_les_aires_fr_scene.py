@@ -12,6 +12,7 @@ from manim import (
     UL,
     UP,
     WHITE,
+    Arc,
     Create,
     FadeIn,
     FadeOut,
@@ -31,7 +32,14 @@ from manim import (
 from manim_voiceover import VoiceoverScene
 
 import tools.tts as tts
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.teaching_chapters import (
+    assert_card_fits,
+    capsule_heading,
+    clear_lesson_content,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 from tools.teaching_voiceover import TeachingAzureService as AzureService
 
 try:
@@ -51,7 +59,7 @@ script = [
 
     # [1]
     f"On part d'un triangle rectangle. <bookmark mark='triangle_drawn'/> "
-    f"Ses côtés sont {A} et {B}. <bookmark mark='triangle_labels'/> "
+    f"Les côtés de l’angle droit mesurent {A} et {B}. <bookmark mark='triangle_labels'/> "
     f"Et son hypoténuse est {C}.",
 
     # [2]
@@ -66,8 +74,13 @@ script = [
 
     # [4]
     "On place quatre triangles rectangles identiques dans le grand carré. <bookmark mark='triangles_in'/> "
-    "Au centre, il reste un petit carré. <bookmark mark='center_square'/> "
-    f"Son côté vaut {C}. <bookmark mark='ab_labels'/> <bookmark mark='scene3_end'/>",
+    f"Les quatre côtés du quadrilatère central sont des hypoténuses de longueur {C}. "
+    "<bookmark mark='center_square'/> Mais pourquoi ses angles sont-ils droits ? "
+    "<bookmark mark='angles'/> Au sommet du bas, on retrouve les deux angles aigus "
+    "du triangle rectangle. Ensemble, ils font quatre-vingt-dix degrés. "
+    "<bookmark mark='right_angle'/> Sur les cent quatre-vingts degrés de l’angle plat, "
+    "il reste donc quatre-vingt-dix degrés au centre. Le même raisonnement vaut aux quatre sommets. "
+    "On a bien un carré. <bookmark mark='ab_labels'/> <bookmark mark='scene3_end'/>",
 
     # [5]
     "Comptons les aires. <bookmark mark='area_big'/> D'abord le grand carré. "
@@ -90,6 +103,8 @@ class _NoVoiceTracker:
 
 
 class PythagoreAireFR(VoiceoverScene):
+    capsule_protocol = True
+
         # ... your existing construct continues here ...
         # self.play(...)
         # with self.voiceover(...):
@@ -144,11 +159,81 @@ class PythagoreAireFR(VoiceoverScene):
         label.move_to((p1 + p2) / 2 + offset)
         return label
 
+    def right_triangle(self):
+        """Cahier 15.1 A. Recover a length before finding the acute angles."""
+        heading = capsule_heading("Un triangle de côtés 5, 13 et… ?")
+        vertex = LEFT * 5.6 + DOWN * 1.1
+        top = vertex + UP * 2
+        tip = vertex + RIGHT * 4.8
+        diagram = VGroup(
+            Polygon(vertex, top, tip, color=BLACK, stroke_width=3),
+            self._right_angle_marker(vertex, size=0.24),
+            self._segment_label(vertex, top, "5", LEFT * 0.3),
+            self._segment_label(vertex, tip, "x", DOWN * 0.32),
+            self._segment_label(top, tip, "13", UP * 0.4),
+        )
+        angle = VGroup(
+            Arc(arc_center=tip, radius=0.72, start_angle=PI - np.arctan2(5, 12),
+                angle=np.arctan2(5, 12), color=BLACK),
+            MathTex(r"\alpha", color=BLACK, font_size=33).move_to(tip + LEFT * 1.34 + UP * 0.26),
+            MathTex(r"\beta", color=BLACK, font_size=33).move_to(top + RIGHT * 0.36 + DOWN * 0.6),
+        )
+        rows = VGroup(*(MathTex(line, color=BLACK, font_size=37) for line in (
+            r"x^2+5^2=13^2",
+            r"x^2=169-25=144",
+            r"x=\sqrt{144}=12<13",
+            r"\alpha=\arcsin(5/13)\approx22{,}62^\circ",
+            r"\beta=90^\circ-\alpha\approx67{,}38^\circ",
+        ))).arrange(DOWN, buff=0.48).move_to(RIGHT * 3 + DOWN * 0.25)
+        assert_card_fits(VGroup(heading, diagram, angle, rows))
+        self.play(FadeIn(heading), FadeIn(diagram), run_time=0.6)
+        with self.narrated(
+            "Le côté de longueur treize est en face de l’angle droit. C’est l’hypoténuse. "
+            "Comment retrouver le côté manquant ?"
+        ):
+            self.wait(3)
+        self.wait(4)
+        self.play(FadeIn(rows[0]), run_time=0.5)
+        with self.narrated(
+            f"Le carré construit sur l’hypoténuse a la même aire que les deux autres réunis. "
+            f"On écrit donc {tts.char('x')} au carré plus cinq au carré égale treize au carré."
+        ):
+            self.wait(3)
+        self.play(FadeIn(rows[1]), run_time=0.5)
+        with self.narrated(
+            "En soustrayant vingt-cinq de cent soixante-neuf, il reste cent quarante-quatre. "
+            "C’est une aire. Quelle longueur lui correspond ?"
+        ):
+            self.wait(3)
+        self.wait(3)
+        self.play(FadeIn(rows[2]), run_time=0.5)
+        with self.narrated(
+            "Une longueur est positive. On retient donc douze. Vérifions que treize reste le plus grand côté."
+        ):
+            self.wait(3)
+        self.play(FadeIn(angle), run_time=0.5)
+        with self.narrated(
+            "Pour trouver les angles aigus, repérez le côté opposé à l’angle alpha. Il mesure cinq."
+        ):
+            self.wait(3)
+        self.play(FadeIn(rows[3]), run_time=0.5)
+        with self.narrated(
+            "Son sinus vaut cinq sur treize. En mode degrés, l’arcsinus donne environ "
+            "vingt-deux virgule soixante-deux degrés."
+        ):
+            self.wait(3)
+        self.play(FadeIn(rows[4]), run_time=0.5)
+        with self.narrated(
+            "Les angles aigus sont complémentaires. En retranchant alpha de quatre-vingt-dix degrés, "
+            "on trouve environ soixante-sept virgule trente-huit degrés pour bêta."
+        ):
+            self.wait(4)
+
     def construct(self):
         self.camera.background_color = WHITE
         self._setup_voiceover()
         play_lesson_opening(self, 'Pythagore par les aires', 'Comparer deux calculs d’aire\npour établir la relation de Pythagore.', narration=self.narrated)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par la question et les données.', narration=self.narrated)
+        play_chapter_outline(self, CHAPTERS, 0, 'Dans cette capsule, nous allons préparer le triangle et l’identité à démontrer, construire la figure, puis comparer les aires.', narration=self.narrated)
 
         accent = BLACK
 
@@ -270,7 +355,21 @@ class PythagoreAireFR(VoiceoverScene):
         )
 
         c_side_label = MathTex("c", color=accent).scale(0.9)
-        c_side_label.move_to((bottom_split + right_split) / 2 + 0.1 * UL)
+        c_side_label.move_to((bottom_split + right_split) / 2 + 0.24 * UL)
+
+        # The two acute angles and the central angle form a straight angle.
+        alpha = np.arctan2(b_len, a_len)
+        beta = PI / 2 - alpha
+        adjacent = VGroup(
+            Arc(arc_center=bottom_split, radius=0.65, start_angle=PI - alpha,
+                angle=alpha, color=BLACK),
+            Arc(arc_center=bottom_split, radius=0.65, start_angle=0, angle=beta, color=BLACK),
+            MathTex(r"\alpha", font_size=32, color=BLACK).move_to(bottom_split + LEFT * 1.04 + UP * 0.28),
+            MathTex(r"\beta", font_size=32, color=BLACK).move_to(bottom_split + RIGHT * 0.94 + UP * 0.47),
+            MathTex(r"\alpha+\beta=90^\circ", color=BLACK, font_size=40).move_to(LEFT * 3.7 + UP * 0.5),
+        )
+        difference = MathTex(r"180^\circ-90^\circ=90^\circ", color=BLACK, font_size=40)
+        difference.move_to(LEFT * 3.7 + DOWN * 0.5)
 
         ab_labels = VGroup(
             self._segment_label(bl, bottom_split, "a", 0.22 * DOWN),
@@ -289,9 +388,16 @@ class PythagoreAireFR(VoiceoverScene):
         with self.narrated(script[4]):
             self.play(LaggedStart(*[Create(t) for t in target_triangles], lag_ratio=0.12), run_time=2.5)
             self.wait_until_bookmark("triangles_in")
-            self.play(Create(center_square), Create(center_right_angle), FadeIn(c_side_label), run_time=1.5)
+            self.play(Create(center_square), FadeIn(c_side_label), run_time=1.5)
             self.wait_until_bookmark("center_square")
+            self.wait_until_bookmark("angles")
+            self.play(FadeIn(adjacent), run_time=0.8)
+            self.wait_until_bookmark("right_angle")
+            self.play(Create(center_right_angle), FadeIn(difference), run_time=0.8)
+            self.wait(2)
             self.wait_until_bookmark("ab_labels")
+            self.play(FadeOut(adjacent), FadeOut(difference), FadeOut(side_label_bottom),
+                      FadeOut(side_label_right), run_time=0.55)
             self.play(LaggedStart(*[FadeIn(lbl) for lbl in ab_labels], lag_ratio=0.05), run_time=1.8)
             self.wait_until_bookmark("scene3_end")
 
@@ -378,7 +484,7 @@ class PythagoreAireFR(VoiceoverScene):
         final_formula.move_to(DOWN * 0.2)
         with self.narrated(script[6]):
             self.play(
-                FadeOut(VGroup(area_rows, side_label_bottom, side_label_right)),
+                FadeOut(area_rows),
                 run_time=0.55,
             )
             self.play(
@@ -420,9 +526,11 @@ class PythagoreAireFR(VoiceoverScene):
 
 
             self.wait_until_bookmark("scene5_end")
+        clear_lesson_content(self)
+        self.right_triangle()
         play_lesson_closing(
             self, 'Pythagore par les aires', ('Le grand carré a pour aire (a + b)².', 'Quatre triangles ont pour aire totale 2ab.', 'Le carré restant donne c² = a² + b².'),
             '(a+b)^2=2ab+c^2', 'Développez le membre de gauche\npour retrouver la relation de Pythagore.',
-            recap_spoken=f'Le grand carré a pour aire {tts.char("a")} plus b, le tout au carré. Quatre triangles ont pour aire totale deux fois {tts.char("a")} fois b. Le carré restant donne c au carré égal {tts.char("a")} au carré plus b au carré.',
-            practice_spoken=f'Reprenez l’égalité des aires. Développez le carré de {tts.char("a")} plus b puis soustrayez deux fois {tts.char("a")} fois b. Quelle relation reste-t-il ?', narration=self.narrated,
+            recap_spoken=f'Le grand carré a pour aire {A} plus {B}, le tout au carré. Quatre triangles ont pour aire totale deux fois {A} fois {B}. Le carré restant donne {C} au carré égal {A} au carré plus {B} au carré.',
+            practice_spoken=f'Reprenez l’égalité des aires. Développez le carré de {A} plus {B} puis soustrayez deux fois {A} fois {B}. Quelle relation reste-t-il ?', narration=self.narrated,
         )

@@ -18,6 +18,7 @@ from manim import (
 
 from tools import tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -47,12 +48,14 @@ def profit(x, y):
 
 
 class ArrondiOptimumEntierFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Commençons par le problème continu et son maximum.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons chercher l’optimum continu, tester un arrondi, comparer les choix entiers, puis vérifier qu’aucun ne fait mieux.',
             narration=narration,
         )
         self._question()
@@ -247,9 +250,21 @@ class ArrondiOptimumEntierFR(TeachingScene):
                 'Un choix réalisable peut être sous-optimal.',
                 'Prouver l’optimum : comparer ou donner une borne.',
             ),
-            '\\begin{gathered}Q=2x+y\\\\x+y\\le5{,}5,\\quad x,y\\in\\mathbb Z_{\\ge0}\\end{gathered}',
-            'Trouvez le maximum et justifiez votre choix.',
+            r"Q=2x+y,\quad x+y\leq5{,}5,\quad x,y\in\mathbb Z_{\geq0},\quad y\geq1",
+            'Quel maximum si le second produit devient obligatoire ?',
             recap_spoken='Un arrondi peut violer les contraintes. Un choix réalisable peut être sous-optimal. Prouver l’optimum : comparer ou donner une borne.',
-            practice_spoken=f'Reprenez le problème où x et {tts.char("y")} sont des entiers non négatifs et leur somme ne dépasse pas cinq virgule cinq. Maximisez deux x plus {tts.char("y")} et justifiez le résultat.',
+            practice_spoken=(
+                'Il faut désormais fabriquer au moins une unité du second produit. Quel maximum entier '
+                'peut-on atteindre ? Prouvez que personne ne peut faire mieux.'
+            ),
+            solution=PracticeSolution(
+                formula=r"Q=2(x+y)-y\leq 2\cdot5-1=9,\qquad Q(4,1)=9",
+                insight='Chaque unité du second produit réduit la borne d’un point.',
+                spoken=(
+                    'La somme est entière et ne dépasse donc pas cinq. Le double de la somme, diminué de la '
+                    'seconde quantité, vaut au plus neuf. Quatre unités du premier produit et une du second '
+                    'atteignent cette borne.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

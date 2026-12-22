@@ -61,6 +61,8 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    assert_card_fits,
+    capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -87,7 +89,6 @@ VOICE_SPEED = 0.86
 # ---------------------------------------------------------------------------
 SCRIPT = [
     {
-        "caption": "Qu’est-ce qu’une fonction, et que peut-elle accepter ?",
         "ssml": tts.ssml(
             "Qu'est-ce qu'une fonction ? "
             "Et, pour une fonction donnée, quelles entrées peut-on utiliser, "
@@ -96,7 +97,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Une fonction transforme une entrée en une sortie.",
         "ssml": tts.ssml(
             "Commençons par l'idée la plus simple. "
             "<bookmark mark='machine'/>Une fonction agit comme une machine. "
@@ -106,7 +106,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Chaque entrée a une seule sortie.",
         "ssml": tts.ssml(
             "Le mot fonction impose une condition essentielle. "
             "<bookmark mark='first_arrow'/>Une entrée peut mener à une sortie. "
@@ -118,7 +117,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Notation : f : A → B et x ↦ f(x).",
         "ssml": tts.ssml(
             "On écrit cette idée de manière compacte. "
             "<bookmark mark='formal_map'/>"
@@ -129,7 +127,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Domaine, codomaine et image ont trois rôles distincts.",
         "ssml": tts.ssml(
             "Prenons une petite fonction pour distinguer trois ensembles. "
             f"Elle va de zéro, un, deux vers zéro, un, deux, trois, quatre, "
@@ -142,7 +139,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Une formule seule conduit à chercher son domaine naturel.",
         "ssml": tts.ssml(
             "Une fonction complète possède déjà un domaine. "
             "Mais lorsqu'on nous donne seulement une formule, on cherche habituellement "
@@ -153,7 +149,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Sous une racine carrée, le contenu doit être positif ou nul.",
         "ssml": tts.ssml(
             "Une racine carrée impose une autre condition. "
             "<bookmark mark='root_formula'/>Pour la racine carrée de la quantité "
@@ -164,7 +159,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Sur un graphe : domaine horizontal, image verticale.",
         "ssml": tts.ssml(
             "Le graphe permet de voir les deux ensembles. "
             "<bookmark mark='graph'/>Considérons le demi-cercle supérieur. "
@@ -175,7 +169,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Le test de la verticale reconnaît une fonction.",
         "ssml": tts.ssml(
             "Complétons maintenant le cercle. "
             "<bookmark mark='lower_half'/>Ce dessin représente une relation, "
@@ -187,7 +180,6 @@ SCRIPT = [
         ),
     },
     {
-        "caption": "Entrées permises, une sortie unique, sorties atteintes.",
         "ssml": tts.ssml(
             "À retenir. "
             "<bookmark mark='recap_one'/>Le domaine contient les entrées permises. "
@@ -212,13 +204,15 @@ BaseScene = VoiceoverScene if VoiceoverScene is not None else Scene
 LESSON_TITLE = 'Domaine et image d’une fonction'
 LESSON_OBJECTIVE = 'Distinguer les entrées permises,\nle codomaine et les sorties atteintes.'
 CHAPTERS = ('Une entrée, une seule sortie', 'Domaine, codomaine et image', 'Déterminer les entrées permises', 'Lire et tester un graphe')
-CHAPTER_CUES = ('Commençons par ce qui définit une fonction.', 'Distinguons les trois ensembles en jeu.', 'Cherchons maintenant les entrées permises par une formule.', 'Retrouvons ces notions sur un graphe.')
+CHAPTER_CUES = ('Dans cette capsule, nous allons relier chaque entrée à une seule sortie, distinguer domaine, codomaine et image, déterminer les entrées permises, puis tester un graphe.', 'Distinguons les trois ensembles en jeu.', 'Cherchons maintenant les entrées permises par une formule.', 'Retrouvons ces notions sur un graphe.')
 RECAP = ('Chaque entrée permise détermine une seule sortie.', 'L’image contient les sorties réellement atteintes.', 'Le domaine respecte les conditions de la formule.')
 PRACTICE_TEX = 'g(x)=\\frac1{x-2}\\qquad h(x)=\\sqrt{x-3}'
 PRACTICE_TASK = 'Déterminez le domaine\nde chacune de ces deux fonctions.'
 
 class FonctionsDomaineImageFR(BaseScene):
     """Merged introduction to functions, domain, codomain, and image."""
+    capsule_protocol = True
+
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -249,7 +243,7 @@ class FonctionsDomaineImageFR(BaseScene):
         if self._voiceover_enabled:
             with self.voiceover(
                 text=item["ssml"],
-                subcaption=item["caption"],
+                subcaption=tts.strip_ssml(item["ssml"]),
             ) as tracker:
                 yield tracker
         else:
@@ -268,10 +262,10 @@ class FonctionsDomaineImageFR(BaseScene):
     # Small visual helpers
     # ------------------------------------------------------------------
     def make_heading(self, text: str) -> Text:
-        heading = Text(text, font_size=36, weight=SEMIBOLD)
+        heading = Text(text, font_size=36, weight=SEMIBOLD, color="#008100")
         if heading.width > 12.2:
             heading.scale_to_fit_width(12.2)
-        return heading.to_edge(UP, buff=0.38)
+        return heading.to_edge(UP, buff=0.38).to_edge(LEFT, buff=0.65)
 
     def make_machine(self, formula: str) -> VGroup:
         box = RoundedRectangle(
@@ -354,7 +348,7 @@ class FonctionsDomaineImageFR(BaseScene):
     # Scene
     # ------------------------------------------------------------------
     def _card_narration(self, spoken):
-        return self.narrated({"ssml": tts.ssml(spoken), "caption": spoken})
+        return self.narrated({"ssml": tts.ssml(spoken)})
 
     def _chapter(self, active, *, preserve_content=False):
         play_chapter_outline(self, CHAPTERS, active, CHAPTER_CUES[active],
@@ -368,6 +362,43 @@ class FonctionsDomaineImageFR(BaseScene):
             practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
             narration=self._card_narration,
         )
+
+    def _workbook_example(self):
+        x = tts.char("x")
+        heading = capsule_heading("Cahier 3.1 B · Deux conditions à réunir")
+        question = MathTex(r"f(x)=\frac{\sqrt{x+2}}{x-1}\qquad\operatorname{Dom}(f)=\,?",
+                           font_size=43).shift(1.48 * UP)
+        root = MathTex(r"x+2\ge0\iff x\ge-2", font_size=39)
+        denominator = MathTex(r"x-1\ne0\iff x\ne1", font_size=39)
+        rules = VGroup(root, MathTex(r"\text{et}", font_size=35), denominator).arrange(RIGHT, buff=0.5)
+        axis = NumberLine(x_range=[-3, 4, 1], length=9, include_tip=True,
+                          stroke_width=1.5, color=BLACK).shift(1.1 * DOWN)
+        marked = VGroup(*(MathTex(str(n), font_size=31).next_to(axis.n2p(n), DOWN, buff=0.21)
+                          for n in (-2, 1)))
+        ray = Arrow(axis.n2p(-2), axis.n2p(4), buff=0, stroke_width=7, color=BLACK)
+        closed = Dot(axis.n2p(-2), radius=0.105, color=BLACK)
+        hole = Dot(axis.n2p(1), radius=0.12, fill_color=WHITE, stroke_color=BLACK, stroke_width=3)
+        answer = MathTex(r"\operatorname{Dom}(f)=[-2,1[\,\cup\,]1,+\infty[", font_size=43).shift(2.55 * DOWN)
+        card = VGroup(heading, question, rules, axis, marked, ray, closed, hole, answer)
+        assert_card_fits(card)
+
+        self.play(FadeIn(heading), FadeIn(question), run_time=0.5)
+        with self._card_narration("La racine et le dénominateur imposent chacun une condition. "
+                                  "Peut-on entrer moins deux ? Et un ?"):
+            self.wait(8)
+        self.play(FadeIn(root), FadeIn(axis), FadeIn(marked), GrowArrow(ray), FadeIn(closed))
+        with self._card_narration(f"Il faut que {x} plus deux soit positif ou nul. On part donc de moins deux, "
+                                  "inclus. La racine est alors nulle et le dénominateur vaut moins trois."):
+            self.wait(5)
+        self.play(FadeIn(rules[1]), FadeIn(denominator), FadeIn(hole))
+        with self._card_narration("Il faut aussi éviter de diviser par zéro. On retire un. "
+                                  "Le cercle vide marque cette seule valeur interdite sur la demi-droite."):
+            self.wait(5)
+        self.play(FadeIn(answer))
+        with self._card_narration("Les deux conditions doivent être vraies en même temps. "
+                                  "On réunit les deux intervalles restants, ouverts de part et d’autre de un."):
+            self.wait(5)
+        self.play(FadeOut(card), run_time=0.5)
 
     def construct(self) -> None:
         self.camera.background_color = WHITE
@@ -699,6 +730,7 @@ class FonctionsDomaineImageFR(BaseScene):
             self.wait(1.0)
 
         self.clear_page(heading, root_line, root_domain)
+        self._workbook_example()
 
         # ==============================================================
         self._chapter(3)

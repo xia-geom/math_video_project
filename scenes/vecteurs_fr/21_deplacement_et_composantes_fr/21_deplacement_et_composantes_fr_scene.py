@@ -15,7 +15,6 @@ from manim import (
     BLACK,
     DOWN,
     LEFT,
-    ORIGIN,
     RIGHT,
     UP,
     WHITE,
@@ -55,7 +54,10 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    capsule_heading,
+    clear_lesson_content,
     play_chapter_outline,
+    play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
@@ -67,9 +69,9 @@ MathTex.set_default(color=BLACK)
 
 ACCENT = BLACK
 ERROR = BLACK
-A = tts.A
-B = tts.B
-C = tts.C
+A = tts.char("A")
+B = tts.char("B")
+C = tts.char("C")
 D_SPOKEN = tts.char("D")
 
 @dataclass
@@ -90,6 +92,8 @@ CHAPTERS = ('Positions et déplacements', 'Calculer les composantes', 'Norme et 
 
 class VecteursDeplacementComposantesFR(BaseScene):
     """Build the vector concept from a visible displacement in the plane."""
+    capsule_protocol = True
+
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -122,6 +126,24 @@ class VecteursDeplacementComposantesFR(BaseScene):
     def _chapter_narration(self, spoken):
         return self.narrated(spoken, tts.strip_ssml(spoken))
 
+    def return_trip(self):
+        """Cahier 9.1 A. Check both signed differences with a round trip."""
+        play_formula_steps(self, 'Un aller-retour dans le plan', [
+            (r"A(-2,3),\qquad B(4,-1)",
+             f"Les coordonnées du point {A} sont moins deux et trois. "
+             f"Celles du point {B} sont quatre et moins un. Dans quel sens va-t-on de {A} vers {B} ?", 4),
+            (r"\overrightarrow{AB}=(4-(-2),\,-1-3)=(6,-4)",
+             "On soustrait les coordonnées du départ de celles de l’arrivée. "
+             "Soustraire moins deux revient à ajouter deux. On avance de six unités vers la droite "
+             "et on descend de quatre. Que devient le vecteur au retour ?", 5),
+            (r"\overrightarrow{BA}=(-2-4,\,3-(-1))=(-6,4)",
+             "Au retour, les deux signes changent. On va de six unités vers la gauche "
+             "et on remonte de quatre.", 4),
+            (r"\overrightarrow{AB}+\overrightarrow{BA}=(6-6,\,-4+4)=(0,0)",
+             "Vérifions. Les déplacements se compensent sur chaque axe. "
+             "On revient au point de départ, donc le déplacement total est nul.", 4),
+        ], narration=self._chapter_narration)
+
     def _finish_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE,
@@ -129,7 +151,7 @@ class VecteursDeplacementComposantesFR(BaseScene):
             'A=(-3,-1),\\quad B=(1,2)',
             'Calculez le vecteur AB, sa norme\net le vecteur BA.',
             recap_spoken='Un point est une position ; un vecteur, un déplacement. Composantes : arrivée moins départ. La norme mesure la longueur du déplacement.',
-            practice_spoken='Reprenez le point A d’abscisse moins trois et d’ordonnée moins un, puis le point B d’abscisse un et d’ordonnée deux. Calculez les composantes du vecteur A B, sa norme, puis les composantes du vecteur opposé B A.',
+            practice_spoken=f'Reprenez le point {A} d’abscisse moins trois et d’ordonnée moins un, puis le point {B} d’abscisse un et d’ordonnée deux. Calculez les composantes du vecteur {A} {B}, sa norme, puis les composantes du vecteur opposé {B} {A}.',
             narration=self._chapter_narration,
         )
 
@@ -139,29 +161,25 @@ class VecteursDeplacementComposantesFR(BaseScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Positions et déplacements. Distinguons les points et les déplacements.',
+                             'Dans cette capsule, nous allons distinguer position et déplacement, calculer les composantes d’un vecteur, puis interpréter sa norme et son sens.',
                              narration=self._chapter_narration)
 
         # ------------------------------------------------------------------
         # 1. Central question
         # ------------------------------------------------------------------
-        title = Text("Décrire un déplacement", font_size=46, weight="BOLD")
+        title = capsule_heading("Décrire un déplacement")
         question = Text(
             "Comment décrire un déplacement\nsans fixer son point de départ ?",
             font_size=34,
             line_spacing=0.92,
-        ).next_to(title, DOWN, buff=0.55)
-        title_group = VGroup(title, question).move_to(ORIGIN)
-
-        caption = (
-            "Comment décrire un déplacement sans fixer son point de départ ? "
-            "C'est précisément le rôle d'un vecteur."
         )
+        title_group = VGroup(title, question)
+
         spoken = (
             "Comment décrire un déplacement sans fixer son point de départ ? "
             "<bookmark mark='answer'/>C'est précisément le rôle d'un vecteur."
         )
-        with self.narrated(spoken, caption) as tracker:
+        with self._chapter_narration(spoken) as tracker:
             self.play(Write(title), run_time=0.75)
             self.play(FadeIn(question, shift=UP * 0.12), run_time=0.85)
             tracker.wait_until_bookmark("answer")
@@ -203,15 +221,11 @@ class VecteursDeplacementComposantesFR(BaseScene):
             b_dot, UP + RIGHT, buff=0.12
         )
 
-        caption = (
-            "Un point indique une position. Le point A et le point B sont deux "
-            "endroits précis du plan."
-        )
         spoken = (
-            f"Un point indique une position. <bookmark mark='A'/>Le point {A} est à moins "
-            f"trois, moins un. <bookmark mark='B'/>Le point {B} est à un, deux."
+            f"Un point indique une position. <bookmark mark='A'/>Les coordonnées du point {A} sont moins "
+            f"trois et moins un. <bookmark mark='B'/>Celles du point {B} sont un et deux."
         )
-        with self.narrated(spoken, caption) as tracker:
+        with self._chapter_narration(spoken) as tracker:
             self.play(Create(axes), FadeIn(axis_labels), FadeIn(header), run_time=1.05)
             tracker.wait_until_bookmark("A")
             self.play(FadeIn(a_dot), Write(a_label), run_time=0.65)
@@ -235,16 +249,12 @@ class VecteursDeplacementComposantesFR(BaseScene):
             color=ACCENT,
         ).move_to(header)
 
-        caption = (
-            "Le vecteur de A vers B n'est pas un troisième point. Il décrit le "
-            "déplacement qui mène de A jusqu'à B."
-        )
         spoken = (
             f"Le vecteur de {A} vers {B} n'est pas un troisième point. "
             "<bookmark mark='arrow'/>Il décrit le déplacement qui mène du départ jusqu'à "
             "l'arrivée."
         )
-        with self.narrated(spoken, caption) as tracker:
+        with self._chapter_narration(spoken) as tracker:
             self.play(Transform(header, vector_header), run_time=0.55)
             tracker.wait_until_bookmark("arrow")
             self.play(GrowArrow(vector_ab), Write(label_ab), run_time=0.95)
@@ -293,18 +303,13 @@ class VecteursDeplacementComposantesFR(BaseScene):
         VGroup(displacement, reason, reason_box).to_edge(RIGHT, buff=0.65)
         equality.set_x(reason_box.get_center()[0])
 
-        caption = (
-            "On peut représenter le même vecteur ailleurs. Les deux flèches restent "
-            "visibles : elles ont la même direction, le même sens et la même longueur. "
-            "Elles décrivent toutes deux quatre unités vers la droite et trois vers le haut."
-        )
         spoken = (
             f"On peut représenter le même vecteur ailleurs. <bookmark mark='copy'/>Depuis le "
             f"point {C}, on reproduit exactement le même déplacement jusqu'au point {D_SPOKEN}. "
             "<bookmark mark='equal'/>Les deux flèches ont la même direction, le même sens et "
             "la même longueur : quatre unités vers la droite et trois vers le haut."
         )
-        with self.narrated(spoken, caption) as tracker:
+        with self._chapter_narration(spoken) as tracker:
             self.play(FadeIn(c_dot, d_dot, c_label, d_label), run_time=0.45)
             tracker.wait_until_bookmark("copy")
             self.play(
@@ -394,19 +399,14 @@ class VecteursDeplacementComposantesFR(BaseScene):
             stroke_width=2.4,
         )
 
-        caption = (
-            "Les composantes disent comment effectuer le déplacement. Horizontalement, "
-            "on fait l'abscisse d'arrivée moins l'abscisse de départ : quatre. "
-            "Verticalement, on obtient trois. Le vecteur a donc pour composantes quatre et trois."
-        )
         spoken = (
             "Les composantes disent comment effectuer le déplacement. "
             "<bookmark mark='dx'/>Horizontalement, on fait l'abscisse d'arrivée moins "
-            "l'abscisse de départ : un moins moins trois, donc quatre. "
-            "<bookmark mark='dy'/>Verticalement, deux moins moins un donne trois. "
+            "l'abscisse de départ. Soustraire moins trois à un donne quatre. "
+            "<bookmark mark='dy'/>Verticalement, soustraire moins un à deux donne trois. "
             f"<bookmark mark='pair'/>Le vecteur {A} {B} a donc pour composantes quatre et trois."
         )
-        with self.narrated(spoken, caption) as tracker:
+        with self._chapter_narration(spoken) as tracker:
             tracker.wait_until_bookmark("dx")
             self.play(
                 Create(horizontal),
@@ -446,16 +446,12 @@ class VecteursDeplacementComposantesFR(BaseScene):
         norm_caption = Text("La norme est la longueur\ndu vecteur.", font_size=28)
         norm_caption.next_to(norm_formula, DOWN, buff=0.38).align_to(norm_formula, RIGHT)
 
-        caption = (
-            "Le trajet horizontal et le trajet vertical forment un triangle rectangle. "
-            "Par le théorème de Pythagore, la norme, c'est-à-dire la longueur du vecteur, vaut cinq."
-        )
         spoken = (
             "Le trajet horizontal et le trajet vertical forment un triangle rectangle. "
             "<bookmark mark='norm'/>Par le théorème de Pythagore, la norme, c'est-à-dire "
             "la longueur du vecteur, vaut cinq."
         )
-        with self.narrated(spoken, caption) as tracker:
+        with self._chapter_narration(spoken) as tracker:
             self.play(FadeOut(dx_formula, dy_formula, rule, rule_box), run_time=0.4)
             tracker.wait_until_bookmark("norm")
             self.play(
@@ -500,18 +496,13 @@ class VecteursDeplacementComposantesFR(BaseScene):
             stroke_width=2.5,
         )
 
-        caption = (
-            "Si l'on soustrait dans l'ordre inverse, on ne calcule pas le même vecteur. "
-            "On obtient le vecteur de B vers A, qui pointe dans le sens opposé. "
-            "Pour AB, on fait toujours B moins A."
-        )
         spoken = (
             "Si l'on soustrait dans l'ordre inverse, on ne calcule pas le même vecteur. "
             f"<bookmark mark='opposite'/>On obtient le vecteur de {B} vers {A}, qui pointe dans "
             f"le sens opposé. <bookmark mark='rule'/>Pour le vecteur {A} {B}, on fait toujours "
             f"les coordonnées de {B} moins celles de {A}."
         )
-        with self.narrated(spoken, caption) as tracker:
+        with self._chapter_narration(spoken) as tracker:
             self.play(
                 FadeOut(component_formula, norm_caption),
                 vector_ab.animate.set_opacity(0.32),
@@ -530,4 +521,6 @@ class VecteursDeplacementComposantesFR(BaseScene):
         self.wait(0.9)
 
         # ------------------------------------------------------------------
+        clear_lesson_content(self)
+        self.return_trip()
         self._finish_lesson()

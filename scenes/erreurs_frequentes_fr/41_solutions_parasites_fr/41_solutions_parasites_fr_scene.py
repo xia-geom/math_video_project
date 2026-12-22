@@ -27,7 +27,14 @@ from manim import (
 )
 from manim_voiceover import VoiceoverScene
 
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.teaching_chapters import (
+    CAPSULE_GREEN,
+    CAPSULE_LEFT_MARGIN,
+    PracticeSolution,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 from tools.teaching_voiceover import TeachingAzureService as AzureService
 from tools.tts import PLUS, X, azure_service_kwargs, ssml, strip_ssml
 
@@ -49,6 +56,8 @@ class _NoVoiceTracker:
 
 
 class CarreEtSolutionsParasitesFR(VoiceoverScene):
+    capsule_protocol = True
+
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -95,7 +104,7 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
     def construct(self) -> None:
         self._setup_voiceover()
         play_lesson_opening(self, 'Solutions parasites', 'Conserver les conditions de l’équation\net vérifier chaque valeur candidate.', narration=self.chapter_narration)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par la question et les données.', narration=self.chapter_narration)
+        play_chapter_outline(self, CHAPTERS, 0, 'Dans cette capsule, nous allons trouver des solutions candidates, les tester pour comprendre la perte du signe, puis conserver les conditions nécessaires.', narration=self.chapter_narration)
 
         self._opening_question()
         self._tempting_calculation()
@@ -107,9 +116,21 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
 
         play_lesson_closing(
             self, 'Solutions parasites', ('Repérer les conditions de domaine et de signe.', 'Après une étape non réversible : des candidates.', 'Vérifier dans l’équation initiale.'),
-            '\\sqrt{x+2}=x,\\qquad x\\in\\{-1,2\\}', 'Testez les deux candidates\ndans l’équation initiale.',
+            r"x=\sqrt{x+6}", 'Quelles solutions résistent à la vérification ?',
             recap_spoken='Repérer les conditions de domaine et de signe. Après une étape non réversible : des candidates. Vérifier dans l’équation initiale.',
-            practice_spoken='Reprenez les candidates moins un et deux. Lesquelles vérifient l’équation où la racine carrée de la somme de x et de deux est égale à x ?', narration=self.chapter_narration,
+            practice_spoken=(
+                'Résolvez cette équation. Après avoir élevé au carré, vérifiez chaque candidat dans '
+                'l’égalité initiale.'
+            ),
+            solution=PracticeSolution(
+                formula=r"(x-3)(x+2)=0,\quad \sqrt{4}=2\ne-2,\quad\sqrt{9}=3",
+                insight='Seul 3 est solution.',
+                spoken=(
+                    'Le carré donne deux candidats, moins deux et trois. Pour moins deux, la racine vaut deux, '
+                    'ce qui contredit l’égalité. Pour trois, la racine de neuf vaut bien trois.'
+                ),
+            ),
+            narration=self.chapter_narration,
         )
 
 
@@ -124,7 +145,8 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
             weight="SEMIBOLD",
         )
         title.scale_to_fit_width(12.2)
-        header = VGroup(eyebrow, title).arrange(DOWN, buff=0.22).to_edge(UP, buff=0.45)
+        title.set_color(CAPSULE_GREEN)
+        header = VGroup(eyebrow, title).arrange(DOWN, aligned_edge=LEFT, buff=0.22).to_edge(UP, buff=0.5).to_edge(LEFT, buff=CAPSULE_LEFT_MARGIN)
 
         equation = MathTex(r"\sqrt{x+2}=x").scale(1.55)
         equation.move_to(ORIGIN + UP * 0.25)
@@ -149,7 +171,7 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
 
         self.play(FadeOut(prompt), run_time=0.45)
         self.play(
-            header.animate.scale(0.78).to_edge(UP, buff=0.28),
+            header.animate.scale(0.78).to_edge(UP, buff=0.5).to_edge(LEFT, buff=CAPSULE_LEFT_MARGIN),
             equation.animate.move_to(UP * 1.7),
             run_time=0.8,
         )
@@ -300,7 +322,7 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
             font_size=32,
             weight="SEMIBOLD",
         )
-        mystery.to_edge(DOWN, buff=0.42)
+        mystery.to_edge(DOWN, buff=0.52)
 
         spoken = ssml(
             "Pour comprendre l'erreur, il ne suffit pas de dire : vérifiez à la fin. "
@@ -328,7 +350,7 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
             color=ACCENT,
             weight="SEMIBOLD",
         )
-        section_title.next_to(self.header, DOWN, buff=0.28)
+        section_title.set_color(CAPSULE_GREEN).next_to(self.header, DOWN, buff=0.28, aligned_edge=LEFT)
 
         input_label = Text("entrée  t", font_size=27)
         input_line = NumberLine(
@@ -404,7 +426,7 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
             self.wait(1.1)
 
         fold_statement = MathTex(r"(-2)^2=2^2=4").scale(1.2)
-        fold_statement.to_edge(DOWN, buff=0.35)
+        fold_statement.to_edge(DOWN, buff=0.68)
         fold_box = SurroundingRectangle(fold_statement, color=ACCENT, buff=0.16)
 
         spoken = ssml(
@@ -479,7 +501,7 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
         )
         if implication_caption.width > config.frame_width - 1.0:
             implication_caption.scale_to_fit_width(config.frame_width - 1.0)
-        implication_caption.to_edge(DOWN, buff=0.42)
+        implication_caption.to_edge(DOWN, buff=0.52)
 
         spoken = ssml(
             "Autrement dit, élever au carré peut élargir l'ensemble des possibilités. "
@@ -566,7 +588,7 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
             font_size=30,
             color=ACCENT,
         )
-        condition_caption.to_edge(DOWN, buff=0.38)
+        condition_caption.to_edge(DOWN, buff=0.52)
 
         spoken = ssml(
             "La valeur parasite est apparue parce que le carré a effacé cette information "

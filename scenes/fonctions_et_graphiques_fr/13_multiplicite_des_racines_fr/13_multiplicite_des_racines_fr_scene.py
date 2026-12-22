@@ -49,6 +49,8 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    assert_card_fits,
+    capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -60,12 +62,20 @@ Tex.set_default(color=BLACK)
 MathTex.set_default(color=BLACK)
 
 
+WORKBOOK_ROWS = (
+    (r"\text{Expression}", r"x=0{,}9", r"x=1", r"x=1{,}1", r"\text{Courbe}"),
+    (r"x-1", r"-0{,}1", "0", r"0{,}1", r"\text{traverse}"),
+    (r"(x-1)^2", r"0{,}01", "0", r"0{,}01", r"\text{touche et repart}"),
+    (r"(x-1)^3", r"-0{,}001", "0", r"0{,}001", r"\text{traverse à plat}"),
+)
+
+
 SCRIPT = [
     {
-        "caption": "Une racine peut traverser ou toucher l’axe.",
+        "caption": "À une racine, la courbe traverse l’axe ou le touche sans le traverser.",
         "ssml": tts.ssml(
             "<bookmark mark='intro_recall'/>"
-            "Dans la première vidéo, nous avons vu qu’une racine est une valeur de "
+            "Une racine est une valeur de "
             f"{tts.char('x')} où la hauteur de la fonction vaut zéro. "
             "<break time='250ms'/>"
             "<bookmark mark='intro_question'/>"
@@ -161,7 +171,9 @@ SCRIPT = [
         "caption": "Impair traverse, pair touche.",
         "ssml": tts.ssml(
             "<bookmark mark='general_form'/>"
-            "Nous pouvons maintenant formuler la règle générale. "
+            f"On extrait toutes les copies du facteur {tts.X} moins {tts.char('a')}. "
+            f"Le polynôme restant ne s’annule pas en {tts.char('a')}. "
+            "Il garde donc le même signe près de cette racine. Seule la puissance décide du changement de signe. "
             "<bookmark mark='odd_rule'/>"
             "Si la multiplicité est impaire, le signe change et la courbe traverse l’axe. "
             "<bookmark mark='even_rule'/>"
@@ -228,12 +240,14 @@ class _NoVoiceTracker:
 LESSON_TITLE = 'Multiplicité des racines'
 LESSON_OBJECTIVE = 'Relier les facteurs répétés\nau comportement près d’une racine.'
 CHAPTERS = ('Traverser ou toucher', 'Compter les facteurs répétés', 'Déplacer une racine', 'Combiner les multiplicités')
-CHAPTER_CUES = ('Comparons une traversée et un contact avec l’axe.', 'Comptons les facteurs pour définir la multiplicité.', 'Déplaçons une racine sans changer sa multiplicité.', 'Étudions enfin deux multiplicités dans un même polynôme.')
+CHAPTER_CUES = ('Dans cette capsule, nous allons observer quand la courbe traverse ou touche l’axe, compter les facteurs répétés, déplacer une racine, puis combiner plusieurs multiplicités.', 'Comptons les facteurs pour définir la multiplicité.', 'Déplaçons une racine sans changer sa multiplicité.', 'Étudions enfin deux multiplicités dans un même polynôme.')
 RECAP = ('Une multiplicité impaire fait traverser l’axe.', 'Une multiplicité paire fait toucher l’axe.', 'Une racine double reste une seule valeur distincte.')
 PRACTICE_TEX = 'p(x)=\\frac12(x+2)(x-1)^2'
 PRACTICE_TASK = 'Donnez chaque racine et sa multiplicité,\npuis indiquez : traverser ou toucher.'
 
 class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Scene):
+    capsule_protocol = True
+
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
         if os.getenv("MANIM_DISABLE_VOICEOVER", "").lower() in {"1", "true", "yes"}:
@@ -261,7 +275,7 @@ class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Sc
     @contextmanager
     def narrated(self, item):
         if self._voiceover_enabled:
-            with self.voiceover(text=item["ssml"], subcaption=item["caption"]) as tracker:
+            with self.voiceover(text=item["ssml"], subcaption=tts.strip_ssml(item["ssml"])) as tracker:
                 yield tracker
         else:
             yield _NoVoiceTracker()
@@ -271,7 +285,7 @@ class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Sc
             super().wait_until_bookmark(mark)
 
     def _card_narration(self, spoken):
-        return self.narrated({"ssml": tts.ssml(spoken), "caption": spoken})
+        return self.narrated({"ssml": tts.ssml(spoken)})
 
     def _chapter(self, active, *, preserve_content=False):
         play_chapter_outline(self, CHAPTERS, active, CHAPTER_CUES[active],
@@ -297,10 +311,8 @@ class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Sc
         muted = BLACK
         pale = BLACK
 
-        title = Text("Pourquoi une racine traverse ou touche l’axe ?", font_size=39)
-        if title.width > config.frame_width - 0.8:
-            title.scale_to_fit_width(config.frame_width - 0.8)
-        title.to_edge(UP, buff=0.30)
+        title = capsule_heading("La courbe traverse-t-elle l’axe ?", font_size=37)
+        title.to_edge(UP, buff=0.38)
 
         # ------------------------------------------------------------------
         # Introduction: name the two possible behaviours before formalising.
@@ -341,7 +353,7 @@ class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Sc
             font_size=22,
         ).shift(DOWN * 0.35)
         axis_labels = axes.get_axis_labels(MathTex("x"), MathTex("y"))
-        formula_position = title.get_bottom() + DOWN * 0.35
+        formula_position = UP * (title.get_bottom()[1] - 0.35)
 
         formula_x = MathTex(r"f(x)=x").scale(1.05).move_to(formula_position)
         graph_x = axes.plot(lambda x: x, x_range=[-1.8, 1.8], color=BLACK, stroke_width=4)
@@ -457,9 +469,11 @@ class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Sc
         twice_label.next_to(factor_brace, DOWN, buff=0.16)
         multiplicity_label = VGroup(Text("multiplicité", font_size=30), MathTex("2", color=accent).scale(1.25)).arrange(RIGHT, buff=0.18)
         multiplicity_label.next_to(twice_label, DOWN, buff=0.32)
-        simple_formula = MathTex(r"x=x^1", r"\qquad", r"\text{multiplicité }1").scale(0.95)
-        simple_formula.to_edge(DOWN, buff=0.4)
-        simple_formula[0].set_color(accent)
+        simple_formula = VGroup(
+            MathTex(r"x=x^1", color=accent),
+            MathTex(r"\text{multiplicité }1"),
+        ).arrange(RIGHT, buff=0.8).scale(0.95)
+        simple_formula.to_edge(DOWN, buff=0.5)
 
         with self.narrated(SCRIPT[3]):
             self.wait_until_bookmark("repeat_factor")
@@ -574,7 +588,10 @@ class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Sc
         )
 
         # ------------------------------------------------------------------
-        self._chapter(3, preserve_content=True)
+        self.play(FadeOut(title), run_time=0.35)
+        self._workbook_example()
+        self._chapter(3)
+        self.play(FadeIn(title), run_time=0.35)
         # A single polynomial can combine a simple root and a double root.
         # ------------------------------------------------------------------
         product_axes = proportional_axes(
@@ -648,8 +665,9 @@ class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Sc
         # ------------------------------------------------------------------
         # Final rule and the common misconception about a double root.
         # ------------------------------------------------------------------
-        general_formula = MathTex(r"(x-a)^m", color=accent).scale(1.5).move_to(UP * 1.1)
-        exponent_brace = Brace(general_formula, UP, color=accent)
+        general_formula = MathTex(r"p(x)=", r"(x-a)^m", r"q(x),\quad q(a)\ne0",
+                                  color=accent).move_to(UP * 1.1)
+        exponent_brace = Brace(general_formula[1], UP, color=accent)
         exponent_label = Text("m = multiplicité", font_size=30, color=accent)
         exponent_label.next_to(exponent_brace, UP, buff=0.15)
         odd_rule = VGroup(
@@ -692,3 +710,35 @@ class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Sc
 
         self.wait(1.0)
         self._close_lesson()
+
+    def _workbook_example(self):
+        # MAT0339, cahier 5.3 A. Compare signs and distances on the same scale.
+        heading = capsule_heading("Que se passe-t-il de chaque côté de 1 ?")
+        rows = VGroup()
+        for index, values in enumerate(WORKBOOK_ROWS):
+            row = VGroup(*(MathTex(value, font_size=36) for value in values))
+            for cell, position in zip(row, (-4.8, -2.2, -0.35, 1.5, 4.5), strict=True):
+                cell.set_x(position)
+            rows.add(row.shift(DOWN * index * 1.15))
+        rows.move_to(DOWN * 0.3)
+        card = VGroup(heading, rows)
+        assert_card_fits(card)
+        self.play(FadeIn(heading), FadeIn(rows[0]), run_time=0.5)
+        with self._card_narration("Choisissons deux entrées à un dixième de la racine un. "
+                                  "Que devient le signe quand on élève la différence au carré, puis au cube ?"):
+            self.wait(3)
+        self.wait(2)
+        explanations = (
+            f"À gauche, {tts.X} moins un vaut moins un dixième. À droite, il vaut un dixième. "
+            "La droite traverse donc l’axe.",
+            "Le carré vaut un centième des deux côtés. Il reste positif de part et d’autre de un. "
+            "La parabole touche l’axe et repart.",
+            "Le cube garde le signe de la différence. Mais à la même distance de un, "
+            "la hauteur en valeur absolue passe d’un dixième à un millième. "
+            "La courbe traverse l’axe en s’aplatissant.",
+        )
+        for row, explanation in zip(rows[1:], explanations, strict=True):
+            self.play(FadeIn(row), run_time=0.5)
+            with self._card_narration(explanation):
+                self.wait(4)
+        self.play(FadeOut(card), run_time=0.5)

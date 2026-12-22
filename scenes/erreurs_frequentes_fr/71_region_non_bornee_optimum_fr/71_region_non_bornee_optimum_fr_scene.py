@@ -20,6 +20,7 @@ from manim import (
 
 from tools import tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -39,12 +40,14 @@ config.background_color = WHITE
 
 
 class RegionNonBorneeOptimumFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Commençons par décrire une région qui se prolonge sans limite.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons décrire une région, chercher un optimum, examiner le sens de variation de l’objectif, puis démontrer un nouvel optimum.',
             narration=narration,
         )
         self._question()
@@ -299,9 +302,21 @@ class RegionNonBorneeOptimumFR(TeachingScene):
                 'Prouver une borne atteinte.',
                 'Une région non bornée peut avoir un optimum.',
             ),
-            'D:\\quad x,y\\ge0,\\quad x+y\\ge2',
-            'Minimisez x + y, puis maximisez −x − y.\nQue devient le maximum de x + y ?',
+            r"D=\{(x,y):x\geq0,\ y\geq0,\ x+y\geq2\}",
+            'La somme des coordonnées a-t-elle un minimum ? Un maximum ?',
             recap_spoken='Séparez la région, la fonction objectif et le sens recherché. Une borne atteinte prouve un optimum. Une région non bornée peut avoir un optimum : il faut étudier chaque objectif.',
-            practice_spoken=f'Sur la région définie par x et {tts.char("y")} positifs ou nuls et leur somme au moins égale à deux, retrouvez le minimum de x plus {tts.char("y")}, le maximum de moins x moins {tts.char("y")}, puis étudiez le maximum de x plus {tts.char("y")}.',
+            practice_spoken=(
+                'Dans cette région, peut-on minimiser la somme des coordonnées ? Peut-on aussi la '
+                'maximiser ? Cherchez des points admissibles pour le prouver.'
+            ),
+            solution=PracticeSolution(
+                formula=r"(2,0):\ 2,\qquad (2+t,0):\ 2+t\longrightarrow +\infty\quad(t\to+\infty)",
+                insight='Le minimum vaut 2. Il n’existe aucun maximum.',
+                spoken=(
+                    'La contrainte impose une somme au moins égale à deux. Le point de coordonnées deux et '
+                    'zéro atteint cette borne. En avançant indéfiniment sur l’axe horizontal à partir de ce '
+                    'point, la somme augmente sans limite.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

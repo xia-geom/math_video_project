@@ -51,6 +51,9 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    assert_card_fits,
+    capsule_heading,
+    clear_lesson_content,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -75,7 +78,7 @@ class _NoVoiceTracker:
 LESSON_TITLE = 'Fonction définie par morceaux'
 LESSON_OBJECTIVE = 'Choisir la règle selon l’intervalle\net lire les points frontières.'
 CHAPTERS = ('Du contexte aux règles', 'Choisir l’intervalle', 'Construire le graphe', 'Lire une frontière')
-CHAPTER_CUES = ('Partons du tarif pour comprendre les différentes règles.', 'Choisissons maintenant la règle pour une entrée précise.', 'Construisons le graphe morceau par morceau.', 'Vérifions le choix de la règle à une frontière.')
+CHAPTER_CUES = ('Dans cette capsule, nous allons traduire une situation en plusieurs règles, choisir le bon intervalle, construire le graphe, puis examiner une frontière entre deux intervalles.', 'Choisissons maintenant la règle pour une entrée précise.', 'Construisons le graphe morceau par morceau.', 'Vérifions le choix de la règle à une frontière.')
 RECAP = ('L’entrée détermine d’abord son intervalle.', 'Une seule règle est active pour une entrée permise.', 'Les signes stricts ou larges décident des frontières.')
 PRACTICE_TEX = 'C(m)=\\begin{cases}5&0<m\\le1\\\\8&1<m\\le3\\\\12&3<m\\le5\\end{cases}'
 PRACTICE_TASK = 'Retrouvez C(1) et C(2,4),\nen justifiant le choix du morceau.'
@@ -86,6 +89,8 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
     Idée centrale : une même fonction peut utiliser des règles différentes,
     parce que l'entrée choisit d'abord l'intervalle où elle se trouve.
     """
+    capsule_protocol = True
+
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -187,6 +192,8 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
         self.acte_4_construire_le_graphe()
         self._chapter(3, preserve_content=True)
         self.acte_5_lire_une_frontiere()
+        clear_lesson_content(self)
+        self._workbook_example()
         self.acte_6_synthese()
 
         self.wait(1.5)
@@ -195,12 +202,12 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
     # Act 1 — Begin with the central question and one concrete change
     # ------------------------------------------------------------------
     def acte_1_question_et_intuition(self) -> None:
-        title = Text("Fonctions définies par morceaux", font_size=46).to_edge(UP, buff=0.38)
+        title = capsule_heading("Fonctions définies par morceaux", y=3.1)
         question = Text(
             "Comment une seule fonction peut-elle changer de formule ?",
             font_size=32,
             color=ACCENT,
-        ).next_to(title, DOWN, buff=0.34)
+        ).next_to(title, DOWN, buff=0.34).set_x(0)
 
         with self.narration(
             "Voici la question centrale. Comment une seule fonction peut-elle changer de formule ?",
@@ -273,18 +280,15 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
 
         self.play(
             FadeOut(VGroup(question, context, number_line, unit, marker, marker_label, badge, threshold, threshold_label, answer)),
-            title.animate.scale(0.84).to_edge(UP, buff=0.26),
+            FadeOut(title),
             run_time=1.0,
         )
-        self.section_title = title
 
     # ------------------------------------------------------------------
     # Act 2 — Build the notation from the already-understood situation
     # ------------------------------------------------------------------
     def acte_2_de_l_histoire_a_la_notation(self) -> None:
-        subtitle = Text("Trois intervalles, trois tarifs", font_size=33).next_to(
-            self.section_title, DOWN, buff=0.30
-        )
+        subtitle = capsule_heading("Trois intervalles, trois tarifs", y=3.1)
 
         line_1 = self.rule_line("C(m)=5", r"0<m\leq 1")
         line_2 = self.rule_line("C(m)=8", r"1<m\leq 3")
@@ -338,7 +342,8 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
         ).move_to(DOWN * 0.15)
 
         with self.narration(
-            "On regroupe ensuite ces trois règles sous un seul nom, C. Voilà une fonction définie par morceaux.",
+            f"On regroupe ensuite ces trois règles sous un seul nom, {tts.char('C')}. "
+            "Voilà une fonction définie par morceaux.",
         ):
             self.play(FadeOut(VGroup(condition_focus, reminder)), run_time=0.5)
             self.play(TransformMatchingTex(lines, piecewise), run_time=1.7)
@@ -346,7 +351,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
 
         single_name = Text("Un seul nom : C", font_size=29, color=ACCENT).next_to(piecewise, DOWN, buff=0.48)
         with self.narration(
-            "Le nom C apparaît une seule fois, parce qu'il s'agit bien d'une seule fonction.",
+            f"Le nom {tts.char('C')} apparaît une seule fois, parce qu'il s'agit bien d'une seule fonction.",
         ):
             self.play(Write(single_name), run_time=1.1)
             self.wait(1.5)
@@ -357,9 +362,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
     # Act 3 — One input selects one interval, then one rule
     # ------------------------------------------------------------------
     def acte_3_choisir_une_regle(self) -> None:
-        subtitle = Text("Calculer C(2,4)", font_size=33).next_to(
-            self.section_title, DOWN, buff=0.30
-        )
+        subtitle = capsule_heading("Calculer C(2,4)", y=3.1)
 
         number_line = NumberLine(
             x_range=[0, 5, 1],
@@ -372,7 +375,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
         marker_label = MathTex("2{,}4", font_size=31, color=ACCENT).next_to(marker, UP, buff=0.16)
 
         with self.narration(
-            "Pour calculer C de deux virgule quatre, on commence seulement par placer l'entrée.",
+            f"Pour calculer {tts.char('C')} de deux virgule quatre, on commence par placer l'entrée.",
         ):
             self.play(Write(subtitle), run_time=0.9)
             self.play(Create(number_line), FadeIn(marker), Write(marker_label), run_time=1.4)
@@ -391,7 +394,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
         rule_box = SurroundingRectangle(rule, color=ACCENT, stroke_width=2.8, buff=0.18)
 
         with self.narration(
-            "Cet intervalle sélectionne une seule règle : C de m égale huit.",
+            f"Cet intervalle sélectionne une seule règle. {tts.char('C')} de {tts.char('m')} vaut huit.",
         ):
             self.play(Write(rule), Create(rule_box), run_time=1.3)
             self.wait(1.5)
@@ -426,9 +429,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
     # Act 4 — Build the graph using the same example, one piece at a time
     # ------------------------------------------------------------------
     def acte_4_construire_le_graphe(self) -> None:
-        subtitle = Text("Le graphe se construit de la même façon", font_size=33).next_to(
-            self.section_title, DOWN, buff=0.30
-        )
+        subtitle = capsule_heading("Construire le graphe par morceaux", y=3.1)
 
         axes = Axes(
             x_range=[0, 5.5, 1],
@@ -452,7 +453,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
         points_3 = VGroup(self.open_point(axes.c2p(3, 12)), self.closed_point(axes.c2p(5, 12)))
 
         active_rule = self.rule_line("C(m)=5", r"0<m\leq 1", font_size=34)
-        active_rule.next_to(subtitle, DOWN, buff=0.28)
+        active_rule.next_to(subtitle, DOWN, buff=0.28).set_x(0)
 
         with self.narration(
             "Pour tracer le graphe, nous reprenons les règles une par une. Commençons avec le tarif de cinq dollars.",
@@ -498,9 +499,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
     # Act 5 — Explain one boundary without adding continuity terminology
     # ------------------------------------------------------------------
     def acte_5_lire_une_frontiere(self) -> None:
-        subtitle = Text("À m=1, quel tarif faut-il prendre ?", font_size=33).next_to(
-            self.section_title, DOWN, buff=0.30
-        )
+        subtitle = capsule_heading("Pour un kilogramme, quel tarif choisir ?", y=3.1)
 
         conditions = VGroup(
             self.rule_line("C(m)=5", r"0<m\leq 1", font_size=39),
@@ -508,7 +507,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.75).shift(UP * 0.25)
 
         with self.narration(
-            "Regardons maintenant une frontière. À m égal un, les deux tarifs sont proches, mais un seul s'applique.",
+            f"À la frontière, pour {tts.char('m')} égal à un, faut-il payer cinq ou huit dollars ?",
         ):
             self.play(Write(subtitle), run_time=0.9)
             self.play(Write(conditions), run_time=1.6)
@@ -518,7 +517,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
         first_box = SurroundingRectangle(conditions[0], color=ACCENT, stroke_width=2.8, buff=0.16)
 
         with self.narration(
-            "La première condition contient le signe inférieur ou égal. Elle accepte donc m égal un.",
+            f"La première condition contient le signe inférieur ou égal. Elle accepte donc {tts.char('m')} égal à un.",
         ):
             self.play(Create(first_box), Write(first_test), run_time=1.3)
             self.wait(1.5)
@@ -527,7 +526,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
         cross = Text("faux", font_size=27, color=ACCENT).next_to(second_test, DOWN, buff=0.15)
 
         with self.narration(
-            "La deuxième condition exige que m soit strictement plus grand que un. Elle refuse donc cette valeur.",
+            f"La deuxième condition exige que {tts.char('m')} soit strictement supérieur à un. Elle refuse donc cette valeur.",
         ):
             self.play(Write(second_test), Write(cross), run_time=1.2)
             self.wait(1.5)
@@ -535,12 +534,61 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
         result = MathTex(r"C(1)=5\,\$", font_size=50, color=ACCENT).to_edge(DOWN, buff=0.42)
 
         with self.narration(
-            "La valeur appartient donc au premier morceau, et C de un vaut cinq dollars.",
+            f"La valeur appartient donc au premier morceau, et {tts.char('C')} de un vaut cinq dollars.",
         ):
             self.play(Write(result), run_time=1.2)
             self.wait(1.8)
 
         self.play(FadeOut(VGroup(subtitle, conditions, first_test, first_box, second_test, cross, result)), run_time=1.0)
+
+    def _workbook_example(self):
+        x = tts.char("x")
+        heading = capsule_heading("Cahier 3.8 A · Où la règle change-t-elle ?")
+        axes = Axes(x_range=[-1, 5, 1], y_range=[-1, 5, 1], x_length=5.3, y_length=5.3,
+                    axis_config={"color": BLACK, "stroke_width": 1.6, "tip_width": 0.16, "tip_height": 0.16})
+        axes.move_to(3.65 * LEFT + 0.57 * DOWN)
+        labels = VGroup(MathTex("x", font_size=30).next_to(axes.c2p(5, 0), DOWN, buff=0.1),
+                        MathTex("y", font_size=30).next_to(axes.c2p(0, 5), RIGHT, buff=0.1))
+        for n in range(1, 5):
+            labels.add(MathTex(str(n), font_size=27).next_to(axes.c2p(n, 0), DOWN, buff=0.21))
+            side = RIGHT if n == 3 else LEFT
+            labels.add(MathTex(str(n), font_size=27).next_to(axes.c2p(0, n), side, buff=0.24))
+        vertex = axes.c2p(2, 1)
+        left, right = (Arrow(vertex, axes.c2p(end, 4), buff=0, color=BLACK, stroke_width=4)
+                       for end in (-1, 5))
+        points = VGroup(*(Dot(axes.c2p(n, abs(n - 2) + 1), radius=0.08, color=BLACK)
+                          for n in range(5)))
+        table = MathTex(r"\begin{array}{c|ccccc}x&0&1&2&3&4\\\hline f(x)&3&2&1&2&3\end{array}", font_size=37)
+        question = MathTex(r"f(x)=|x-2|+1", font_size=43)
+        negative = MathTex(r"x<2:\quad -(x-2)+1=3-x", font_size=37)
+        positive = MathTex(r"x\ge2:\quad (x-2)+1=x-1", font_size=37)
+        check = MathTex(r"3-2=2-1=1\quad\text{sommet }(2,1)", font_size=35)
+        work = VGroup(question, negative, positive, table, check).arrange(DOWN, buff=0.49)
+        work.move_to(3 * RIGHT + 0.38 * DOWN)
+        card = VGroup(heading, axes, labels, left, right, points, work)
+        assert_card_fits(card)
+
+        self.play(FadeIn(heading), FadeIn(question), FadeIn(axes), FadeIn(labels))
+        with self._card_narration(f"Pour quelles valeurs de {x} la quantité entre les barres est-elle négative ? "
+                                  "Cherchez d’abord où elle s’annule."):
+            self.wait(9)
+        self.play(FadeIn(negative), Create(left))
+        with self._card_narration(f"À gauche de deux, {x} moins deux est négatif. Sa valeur absolue est donc son opposé. "
+                                  f"En ajoutant un, on obtient trois moins {x}. La droite descend."):
+            self.wait(5)
+        self.play(FadeIn(positive), Create(right))
+        with self._card_narration(f"À partir de deux, {x} moins deux est positif ou nul. On le garde tel quel "
+                                  f"et on ajoute un. On obtient {x} moins un. La droite monte."):
+            self.wait(5)
+        self.play(FadeIn(table), FadeIn(points))
+        with self._card_narration("Vérifions cinq valeurs. Un et trois sont à la même distance de deux. "
+                                  "Ils donnent la même hauteur, deux. Zéro et quatre donnent tous les deux trois."):
+            self.wait(5)
+        self.play(FadeIn(check), Indicate(points[2], color=BLACK, scale_factor=1.7))
+        with self._card_narration("À la frontière, la deuxième règle donne un. La première formule donnerait "
+                                  "aussi un. Les deux branches se rejoignent donc au sommet de coordonnées deux et un."):
+            self.wait(5)
+        self.play(FadeOut(card), run_time=0.5)
 
     # ------------------------------------------------------------------
     # Act 6 — A sparse final frame that answers the opening question

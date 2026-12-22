@@ -46,7 +46,9 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    capsule_heading,
     play_chapter_outline,
+    play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
@@ -81,16 +83,8 @@ def proportional_axes(x_range, y_range, unit_size=0.6, **kwargs):
     ).set_color(BLACK)
 
 
-def fit_width(mobject, max_width=13.0):
-    if mobject.width > max_width:
-        mobject.scale_to_fit_width(max_width)
-    return mobject
-
-
 def section_heading(text):
-    heading = fit_width(Text(text, font_size=31, color=BLACK), 12.8)
-    heading.to_edge(UP, buff=0.35)
-    return heading
+    return capsule_heading(text, font_size=35).to_edge(UP, buff=0.42)
 
 
 def validate_layout(name, mobjects, separated_pairs=(), margin=0.16):
@@ -155,7 +149,7 @@ SCRIPT = [
     {
         "caption": "Appliquer f puis sa réciproque ramène au départ.",
         "body": (
-            f"En général, si {F_SSML} envoie {X_SSML} vers {Y_SSML}, "
+            f"Si une fonction admet une réciproque et que {F_SSML} envoie {X_SSML} vers {Y_SSML}, "
             f"alors la réciproque envoie {Y_SSML} vers {X_SSML}. "
             f"Ainsi, {F_SSML} exposant moins un de {F_SSML} de {X_SSML} "
             f"redonne {X_SSML}. Le trajet fonctionne aussi dans l'autre sens."
@@ -233,12 +227,14 @@ class _NoVoiceTracker:
 LESSON_TITLE = 'Fonction réciproque'
 LESSON_OBJECTIVE = 'Retrouver une entrée à partir d’une sortie\net vérifier l’existence de la réciproque.'
 CHAPTERS = ('Revenir à l’entrée', 'Construire la règle inverse', 'Échanger les coordonnées', 'Vérifier l’unicité')
-CHAPTER_CUES = ('Comprenons comment revenir de la sortie à l’entrée.', 'Retrouvons maintenant la règle de la fonction réciproque.', 'Relions cette règle à la réflexion du graphe.', 'Vérifions quand le retour donne une entrée unique.')
-RECAP = ('La réciproque retrouve l’entrée ; ce n’est pas 1/f.', 'Chaque sortie visée doit avoir un unique antécédent.', 'Échanger les coordonnées réfléchit le graphe sur y = x.')
+CHAPTER_CUES = ('Dans cette capsule, nous allons retrouver une entrée, construire la règle réciproque, échanger les coordonnées sur le graphe, puis vérifier l’unicité de l’entrée.', 'Retrouvons maintenant la règle de la fonction réciproque.', 'Relions cette règle à la réflexion du graphe.', 'Vérifions quand le retour donne une entrée unique.')
+RECAP = ('La réciproque retrouve l’entrée.', 'Chaque sortie visée doit avoir un unique antécédent.', 'Les graphes sont symétriques par rapport à y = x.')
 PRACTICE_TEX = 'f(x)=2x+1'
 PRACTICE_TASK = 'Retrouvez la réciproque de f,\npuis vérifiez le retour de 3 vers 1.'
 
 class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Scene):
+    capsule_protocol = True
+
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
         if os.getenv("MANIM_DISABLE_VOICEOVER", "").lower() in {"1", "true", "yes"}:
@@ -267,7 +263,7 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
     def narrated(self, item):
         text = tts.ssml(item["body"])
         if self._voiceover_enabled:
-            with self.voiceover(text=text, subcaption=item["caption"]) as tracker:
+            with self.voiceover(text=text, subcaption=tts.strip_ssml(text)) as tracker:
                 yield tracker
         else:
             yield _NoVoiceTracker()
@@ -279,7 +275,7 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
             self.wait(fallback)
 
     def _card_narration(self, spoken):
-        return self.narrated({"body": spoken, "caption": spoken})
+        return self.narrated({"body": spoken})
 
     def _chapter(self, active, *, preserve_content=False):
         play_chapter_outline(self, CHAPTERS, active, CHAPTER_CUES[active],
@@ -289,8 +285,10 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=f'La réciproque retrouve l’entrée ; ce n’est pas un divisé par f. Chaque sortie visée doit avoir un unique antécédent. Échanger les coordonnées réfléchit le graphe sur la droite {tts.char("y")} égale x.',
-            practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
+            recap_spoken=(
+                'La réciproque retrouve l’entrée. Chaque sortie visée doit avoir un unique antécédent. '
+                f'Les graphes sont symétriques par rapport à la droite {Y_SSML} égale {X_SSML}.'),
+            practice_spoken=f'Retrouvez la réciproque de {F_SSML}, puis vérifiez le retour de trois vers un.',
             narration=self._card_narration,
         )
 
@@ -305,8 +303,7 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
         inverse_color = BLACK
         muted = BLACK
 
-        title = Text("Fonction réciproque", font_size=44)
-        title.to_edge(UP, buff=0.25)
+        title = section_heading("De la sortie à l’entrée")
 
         # ------------------------------------------------------------------
         # Act 1 — Create the need for an inverse before naming it.
@@ -315,7 +312,7 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
             "Comment retrouver l'entrée à partir de la sortie ?",
             font_size=34,
         )
-        question.next_to(title, DOWN, buff=0.65)
+        question.next_to(title, DOWN, buff=0.65).set_x(0)
 
         input_box = RoundedRectangle(
             width=1.55,
@@ -484,7 +481,7 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
             "On part de la sortie et on retrouve l'entrée.",
             font_size=29,
             color=muted,
-        ).next_to(heading_alg, DOWN, buff=0.42)
+        ).next_to(heading_alg, DOWN, buff=0.42).set_x(0)
 
         eq1 = MathTex(r"y=2x+1", font_size=46)
         eq2 = MathTex(r"y-1=2x", font_size=46)
@@ -600,7 +597,7 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
         )
         inv_graph_label.next_to(axes.c2p(3.3, 0.55), RIGHT, buff=0.08)
         mirror_label = MathTex(r"y=x", font_size=29, color=accent)
-        mirror_label.next_to(axes.c2p(4.65, 4.65), RIGHT, buff=0.1)
+        mirror_label.next_to(axes.c2p(4.65, 4.65), RIGHT, buff=0.32)
 
         p = Dot(axes.c2p(1, 3), color=BLACK, radius=0.075)
         q = Dot(axes.c2p(3, 1), color=inverse_color, radius=0.075)
@@ -630,8 +627,8 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
         point_row.move_to(coordinate_panel.get_center() + UP * 0.72)
 
         coordinate_words = VGroup(
-            Text("entrée", font_size=24, color=accent),
-            Text("sortie", font_size=24, color=inverse_color),
+            MathTex(r"\text{sur }f", font_size=33, color=accent),
+            MathTex(r"\text{sur }f^{-1}", font_size=33, color=inverse_color),
         ).arrange(RIGHT, buff=1.2)
         coordinate_words.next_to(point_row, DOWN, buff=0.24)
 
@@ -735,7 +732,7 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
             dash_length=0.12,
         )
         square_label = MathTex(r"f(x)=x^2", font_size=31)
-        square_label.next_to(square_axes.c2p(1.7, 3.2), RIGHT, buff=0.1)
+        square_label.next_to(square_axes.c2p(1.7, 3.2), RIGHT, buff=0.30)
 
         ambiguity_panel = RoundedRectangle(
             width=5.15,
@@ -830,20 +827,15 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
                 FadeOut(no_inverse),
                 run_time=0.7,
             )
-            self.play(Create(right_branch), FadeIn(restriction), run_time=1.1)
+            self.play(FadeOut(square_graph), FadeOut(left_square_dot), FadeOut(horizontal_test),
+                      FadeIn(right_branch), FadeIn(restriction), run_time=1.1)
             self.play(Write(restricted_rule), FadeIn(unique_note), run_time=1.1)
-            self.play(
-                FadeOut(left_square_dot),
-                FadeOut(horizontal_test),
-                run_time=0.7,
-            )
-            self.wait_for_narration(tracker, 3.6, fallback=1.0)
+            self.wait_for_narration(tracker, 2.9, fallback=1.0)
 
         condition_scene = VGroup(
             heading_condition,
             square_axes,
             square_labels,
-            square_graph,
             square_label,
             right_square_dot,
             right_branch,
@@ -853,9 +845,11 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
             unique_note,
         )
 
+        self.play(FadeOut(condition_scene), run_time=0.6)
+        self._workbook_example()
+
         # Preserve this distinct notation warning before the shared recap.
-        notation_title = Text("Attention à la notation", font_size=40, color=BLACK)
-        notation_title.to_edge(UP, buff=0.45)
+        notation_title = section_heading("Attention à la notation")
         warning = MathTex(
             r"f^{-1}\ \text{ne signifie pas}\ \frac{1}{f}",
             font_size=39, color=BLACK,
@@ -863,12 +857,27 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
         warning_box = SurroundingRectangle(warning, buff=0.28, color=BLACK,
                                            stroke_width=3, corner_radius=0.16)
         with self._card_narration(
-            "La notation f exposant moins un désigne la fonction réciproque. "
-            "Elle ne désigne pas un divisé par f."
+            f"La notation {F_SSML} exposant moins un désigne la fonction réciproque. "
+            f"Elle ne désigne pas un divisé par {F_SSML}."
         ) as tracker:
-            self.play(FadeOut(condition_scene), run_time=0.6)
             self.play(FadeIn(notation_title), FadeIn(warning), Create(warning_box),
                       run_time=0.8)
-            self.wait_for_narration(tracker, 1.4, fallback=5.0)
+            self.wait_for_narration(tracker, 0.8, fallback=5.0)
 
         self._close_lesson()
+
+    def _workbook_example(self):
+        # MAT0339, cahier 3.5 B. Verify both compositions on the chosen branch.
+        play_formula_steps(self, "Pourquoi garder la branche de droite ?", [
+            (r"\sqrt{(-2)^2}=\sqrt{4}=2\ne-2",
+             "Essayons de retrouver moins deux. Son carré vaut quatre. "
+             "La racine carrée de quatre donne deux. Où a-t-on perdu le signe ?", 5),
+            (r"\sqrt{x^2}=|x|",
+             f"La racine carrée est toujours positive ou nulle. Elle redonne la valeur absolue de {X_SSML}.", 3),
+            (r"x\ge 0\quad\Longrightarrow\quad f^{-1}(f(x))=\sqrt{x^2}=x",
+             "Sur la branche de droite, l’entrée est positive ou nulle. "
+             "La valeur absolue laisse donc cette entrée inchangée.", 4),
+            (r"y\ge 0\quad\Longrightarrow\quad f(f^{-1}(y))=(\sqrt{y})^2=y",
+             f"Vérifions l’autre trajet. Pour toute sortie {Y_SSML} positive ou nulle, "
+             f"on prend sa racine carrée, puis on élève au carré. On retrouve bien {Y_SSML}.", 4),
+        ], narration=self._card_narration)

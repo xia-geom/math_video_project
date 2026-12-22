@@ -32,6 +32,8 @@ MathTex.set_default(color=BLACK)
 
 
 class TrigonometrieTriangleFR(TeachingScene):
+    capsule_protocol = True
+
     def chapter_narration(self, spoken):
         return self.voiceover(text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken))
 
@@ -61,7 +63,7 @@ class TrigonometrieTriangleFR(TeachingScene):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, 'Trigonométrie du triangle', 'Choisir un rapport trigonométrique\nen repérant l’angle et les côtés.', narration=narration)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par les données et la question.', narration=narration)
+        play_chapter_outline(self, CHAPTERS, 0, 'Dans cette capsule, nous allons choisir un angle et nommer les côtés, construire les rapports trigonométriques, puis les utiliser et vérifier le résultat.', narration=narration)
         a, b, c = [-1.8, -1, 0], [1.2, -1, 0], [1.2, 1.25, 0]
         base = Line(a, b, color=BLACK)
         opposite = Line(b, c, color=BLACK)

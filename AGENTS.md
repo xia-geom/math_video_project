@@ -13,10 +13,10 @@ Preserve scene class names and existing paths. New lesson sources follow
 folders and PascalCase scene classes.
 
 Teaching lessons follow [docs/TEACHING_STANDARD.md](docs/TEACHING_STANDARD.md).
-Capsule 31 is the opt-in [presentation protocol pilot](docs/CAPSULE_PROTOCOL.md):
-green titles, a title-only opening and an explicitly narrated plan. Use that
-profile for this pilot; retain the established format for other lessons until
-their rollout is requested.
+All catalogue lessons use the [presentation protocol](docs/CAPSULE_PROTOCOL.md)
+piloted in capsule 31. Keep the opening to the title, narrate the complete
+agenda, and reserve green for headings. Author new problems with a separate
+solution, allowing time to think before the answer appears.
 Read [scenes/AGENTS.md](scenes/AGENTS.md) and
 [curriculum/README.md](curriculum/README.md). The unified
 [catalogue](curriculum/programme_principal_fr.yaml) owns lesson identities,
@@ -77,7 +77,7 @@ that matches the requested scope; a source edit is not an instruction to publish
 ## Make teaching scenes readable
 
 Use the established whiteboard style: white background, black teaching ink,
-light neutral fills and no decorative effects. The capsule-31 protocol uses
+light neutral fills and no decorative effects. The capsule protocol uses
 `#008100` for headings while its mathematical content keeps the established ink.
 Use labels, bold, boxes and line
 styles for emphasis; the Faculty signature keeps its reference colors. Typical title

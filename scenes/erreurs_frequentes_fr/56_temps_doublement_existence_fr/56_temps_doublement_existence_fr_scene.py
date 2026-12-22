@@ -20,6 +20,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -42,12 +43,14 @@ MathTex.set_default(color=BLACK)
 
 
 class TempsDoublementExistenceFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Demandons d’abord si la quantité peut atteindre le double.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons examiner la cible à atteindre, interpréter le temps calculé, distinguer les autres cas, puis vérifier un modèle croissant.',
             narration=narration,
         )
         self._question()
@@ -237,9 +240,21 @@ class TempsDoublementExistenceFR(TeachingScene):
                 'La formule de doublement a des hypothèses.',
                 'Contrôler que le temps trouvé atteint la cible.',
             ),
-            'R(t)=80(1{,}25)^t,\\qquad t\\ge0',
-            'Temps en heures :\njustifiez et calculez le doublement.',
+            r"Q(t)=100(0{,}85)^t,\quad t\geq 0",
+            'La perte est-elle constante ? Peut-on atteindre 200 ?',
             recap_spoken='Vérifier la cible et le domaine du temps. La formule de doublement a des hypothèses. Contrôler que le temps trouvé atteint la cible.',
-            practice_spoken='Reprenez le modèle de quatre-vingts multiplié par un virgule vingt-cinq puissance t, pour un temps réel non négatif en heures. Justifiez le doublement futur et calculez son temps exact.',
+            practice_spoken=(
+                'La quantité est multipliée par zéro virgule quatre-vingt-cinq à chaque période. Comparez '
+                'les deux premières pertes. Peut-on doubler la valeur initiale ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"100\ \longrightarrow\ 85\ \longrightarrow\ 72{,}25,\qquad Q(t)\leq 100",
+                insight='Le taux de baisse reste de 15 %, le montant perdu change.',
+                spoken=(
+                    'On perd d’abord quinze unités, puis douze virgule soixante-quinze. Le taux de baisse est '
+                    'le même, mais la base diminue. La quantité reste au plus égale à cent. Aucun doublement '
+                    'futur n’est possible.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

@@ -80,7 +80,10 @@ def geometry_selection(statements, names):
 def build_geometry(lesson_id, statements, methods=()):
     import manim
 
-    namespace = dict(vars(manim), ACCENT=manim.BLACK, RESULT=manim.BLACK,
+    from tools.teaching_chapters import CAPSULE_GREEN, CAPSULE_LEFT_MARGIN, capsule_heading
+
+    namespace = dict(vars(manim), capsule_heading=capsule_heading, CAPSULE_GREEN=CAPSULE_GREEN,
+                     CAPSULE_LEFT_MARGIN=CAPSULE_LEFT_MARGIN, ACCENT=manim.BLACK, RESULT=manim.BLACK,
                      GOOD=manim.BLACK, WARN=manim.BLACK, PALE=manim.GRAY, SOFT=manim.GRAY,
                      SECONDARY=manim.GRAY, ERROR=manim.BLACK)
     entry = resolve(lesson_id, load_catalog()[1])

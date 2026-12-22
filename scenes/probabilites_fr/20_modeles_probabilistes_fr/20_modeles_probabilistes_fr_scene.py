@@ -1,7 +1,7 @@
 """S03 — elementary probability models, not just counting outcomes."""
 from fractions import Fraction
 
-from manim import BLACK, RIGHT, WHITE, MathTex, Square, Tex, Text, VGroup, config
+from manim import BLACK, DOWN, RIGHT, WHITE, MathTex, Square, Tex, Text, VGroup, config
 
 from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
@@ -36,6 +36,51 @@ CHAPTERS = ('Univers et événements', 'Choisir les probabilités', 'Combiner de
 
 
 class ModelesProbabilistesFR(TeachingScene):
+    capsule_protocol = True
+
+    def two_dice(self):
+        """Cahier 8.1 A. A cell is an ordered pair, its entry is the sum."""
+        grid = VGroup()
+        highlights = VGroup()
+        for red in range(1, 7):
+            grid.add(self.formula(str(red), 33).move_to([0, -0.57 * red, 0]))
+            grid.add(self.formula(str(red), 33).move_to([0.57 * red, 0, 0]))
+            for blue in range(1, 7):
+                cell = Square(side_length=0.57, color=BLACK, stroke_width=1.4)
+                cell.move_to([0.57 * blue, -0.57 * red, 0])
+                grid.add(cell, self.formula(str(red + blue), 29).move_to(cell))
+                if red + blue == 8:
+                    highlights.add(cell.copy().set_fill(BLACK, opacity=0.18).set_stroke(width=3))
+        axes = self.words('Ligne  •  dé rouge     Colonne  •  dé bleu', 24)
+        table = VGroup(axes, VGroup(grid, highlights)).arrange(DOWN, buff=0.22)
+        sample = self.formula(r"\Omega=\{1,\ldots,6\}^2", 38)
+        question = self.words("Quels couples donnent 8 ?", 28)
+        pairs = self.formula(r"A=\left\{\begin{gathered}(2,6),(3,5),(4,4),\\(5,3),(6,2)\end{gathered}\right\}", 35)
+        answer = self.formula(r"P(A)=\frac{5}{36}", 40)
+        column = VGroup(sample, question, pairs, answer).arrange(DOWN, buff=0.38)
+        body = VGroup(table, column).arrange(RIGHT, buff=0.9)
+        self.new_page('Deux dés, une même somme', body)
+        self.explain(
+            "Lançons deux dés équilibrés de manière indépendante. La ligne indique le dé rouge, "
+            "la colonne le dé bleu. Chaque case correspond à un couple ordonné. "
+            "Le nombre inscrit dans la case est la somme des deux dés.",
+            axes, grid, sample, hold=5,
+        )
+        self.explain(
+            "Quels couples donnent une somme de huit ? Cherchez une case par ligne. "
+            "La première ligne en contient-elle une ?", question, hold=4, pause_after=5,
+        )
+        self.explain(
+            "Avec un sur le dé rouge, il faudrait sept sur le dé bleu. C’est impossible. "
+            "En revanche, deux et six conviennent, tout comme six et deux. "
+            "Ces deux couples occupent des cases différentes.", highlights, pairs, hold=5,
+        )
+        self.explain(
+            "Les trente-six couples sont équiprobables. Cinq donnent huit, d’où cinq sur trente-six. "
+            "Comparez avec la somme douze. Une seule case la donne. Les sommes ne sont donc pas équiprobables.",
+            answer, hold=5,
+        )
+
     def outcomes(self, selected=()):
         cells = []
         for i in range(1, 7):
@@ -66,7 +111,7 @@ class ModelesProbabilistesFR(TeachingScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Univers et événements. Définissons les résultats possibles et les événements.',
+                             'Dans cette capsule, nous allons décrire l’univers et les événements, attribuer des probabilités, combiner des événements, puis vérifier nos calculs sur un exemple.',
                              narration=self._chapter_narration)
         a = self.outcomes()
         b = self.panel(self.formula(r'\Omega=\{1,2,3,4,5,6\}', 40))
@@ -122,6 +167,7 @@ class ModelesProbabilistesFR(TeachingScene):
         a = self.words('Trois issues favorables sur six : forcément une moitié ?')
         b = self.panel(self.formula(r'\text{Le comptage seul ne suffit pas.}', 32))
         self.guided_examples('modeles_probabilistes')
+        self.two_dice()
         self.new_page('À vous : quelle hypothèse manque ?', a, b)
         self.explain('Une personne compte trois issues favorables parmi six. Sa réponse d’une moitié est-elle toujours justifiée ?', a, hold=6, pause_after=6)
         self.explain('Non. Il faut connaître les probabilités des issues. Le quotient des effectifs est justifié dans le modèle équiprobable ; pour un autre modèle, on additionne les poids des issues favorables.', b, hold=4)

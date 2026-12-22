@@ -33,7 +33,9 @@ from manim import (
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    capsule_heading,
     play_chapter_outline,
+    play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
@@ -71,12 +73,14 @@ class _NoVoiceTracker:
 LESSON_TITLE = 'Compléter le carré'
 LESSON_OBJECTIVE = 'Passer à la forme canonique\net comprendre la résolution quadratique.'
 CHAPTERS = ('Construire le carré', 'Traduire en algèbre', 'Lire la forme canonique', 'Résoudre une équation')
-CHAPTER_CUES = ('Partons de la géométrie du carré à compléter.', 'Traduisons la construction en égalités algébriques.', 'Lisons le sommet dans la forme canonique.', 'Utilisons enfin le carré complété pour résoudre.')
+CHAPTER_CUES = ('Dans cette capsule, nous allons construire un carré, traduire la figure en algèbre, lire la forme canonique, puis résoudre une équation.', 'Traduisons la construction en égalités algébriques.', 'Lisons le sommet dans la forme canonique.', 'Utilisons enfin le carré complété pour résoudre.')
 RECAP = ('Ajouter puis retrancher la même quantité.', 'La forme canonique révèle le sommet.', 'Dans les réels, vérifier le discriminant avant la racine.')
 PRACTICE_TEX = 'f(x)=x^2+6x+2'
 PRACTICE_TASK = 'Retrouvez la forme canonique\net les coordonnées du sommet.'
 
 class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene):
+    capsule_protocol = True
+
 
     # ------------------------------------------------------------------
     # Boilerplate: pacing + voiceover (same pattern as other scenes)
@@ -161,6 +165,7 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         self._scene3_algebra()
         self._chapter(2)
         self._scene4_vertex_form()
+        self._workbook_example()
         self._chapter(3)
         self._scene5_quadratic_formula()
         self._close_lesson()
@@ -174,8 +179,8 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         question = Text("Où est le sommet ? Où sont les racines ?", font_size=30, color=BLACK).next_to(eq_standard, DOWN, buff=0.5)
 
         with self.narrated(
-            "Prenons f de x égal x carré plus six x plus deux. "
-            "En forme standard, impossible de voir où est le sommet, ni où la courbe coupe l'axe des x."
+            f"Prenons {tts.char('f')} de {tts.X} égale {tts.X} au carré plus six {tts.X} plus deux. "
+            "Comment lire les coordonnées du sommet à partir de cette forme développée ?"
         ) as _:
             self.play_paced(Write(eq_standard), run_time=1.5)
             self.play_paced(FadeIn(question), run_time=0.8)
@@ -191,9 +196,8 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         parabola = axes.plot(lambda x: x**2 + 6*x + 2, x_range=[-6.8, 0.8], color=BLACK, stroke_width=3)
 
         with self.narrated(
-            "La courbe existe, elle a un sommet, elle a des racines. "
-            "Mais la forme standard ne nous le dit pas directement. "
-            "Il faut transformer l'expression — et c'est là qu'intervient l'idée géométrique."
+            "Le graphe suggère deux racines et un sommet sous l’axe horizontal. "
+            "Pour trouver leurs valeurs exactes, transformons l’expression à l’aide d’un dessin."
         ) as _:
             self.play_paced(Create(axes), run_time=1.0)
             self.play_paced(Create(parabola), run_time=1.8)
@@ -205,7 +209,7 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
     # SCÈNE 2 — Détour géométrique : l'aire et le coin manquant
     # ==================================================================
     def _scene2_geometry(self):
-        geo_title = Text("L'idée géométrique", font_size=40).to_edge(UP, buff=0.5)
+        geo_title = capsule_heading("Construire le carré", y=3.18)
 
         with self.narrated("Voici l'idée géométrique. On va construire des formes.") as _:
             self.play_paced(FadeIn(geo_title), run_time=0.8)
@@ -215,11 +219,12 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         sq = Square(side_length=sq_size, color=BLACK, fill_color=BLACK, fill_opacity=0.25, stroke_width=3)
         sq.move_to(LEFT * 2.8 + UP * 0.6)
         sq_label = MathTex(r"x^2", font_size=40, color=BLACK).move_to(sq.get_center())
-        side_label_x1 = MathTex(r"x", font_size=32, color=BLACK).next_to(sq, DOWN, buff=0.15)
+        side_label_x1 = MathTex(r"x", font_size=32, color=BLACK).next_to(sq, UP, buff=0.15)
         side_label_x2 = MathTex(r"x", font_size=32, color=BLACK).next_to(sq, LEFT, buff=0.15)
 
         with self.narrated(
-            "x carré, c'est un carré de côté x. Sa surface est x carré."
+            f"Pour le dessin, choisissons une longueur {tts.X} strictement positive. "
+            f"Le carré de côté {tts.X} a pour aire {tts.X} au carré."
         ) as _:
             self.play_paced(DrawBorderThenFill(sq), run_time=1.2)
             self.play_paced(Write(sq_label), Write(side_label_x1), Write(side_label_x2), run_time=0.8)
@@ -244,11 +249,11 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         rect_right_label = MathTex(r"3x", font_size=32, color=BLACK).move_to(rect_right.get_center())
         rect_bottom_label = MathTex(r"3x", font_size=32, color=BLACK).move_to(rect_bottom.get_center())
         side_3_r = MathTex(r"3", font_size=28, color=BLACK).next_to(rect_right, UP, buff=0.12)
-        side_3_b = MathTex(r"3", font_size=28, color=BLACK).next_to(rect_bottom, RIGHT, buff=0.12)
+        side_3_b = MathTex(r"3", font_size=28, color=BLACK).next_to(rect_bottom, LEFT, buff=0.12)
 
         with self.narrated(
-            "Maintenant, six x, c'est un rectangle de côtés six et x. "
-            "On le coupe en deux rectangles de côtés trois et x, "
+            f"Six {tts.X} est l’aire d’un rectangle de côtés six et {tts.X}. "
+            f"On le coupe en deux rectangles de côtés trois et {tts.X}, "
             "et on en place un à droite du carré, un en dessous."
         ) as _:
             self.play_paced(DrawBorderThenFill(rect_right), run_time=0.9)
@@ -258,11 +263,11 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
             self.wait_paced(0.8)
 
         # Label the total area of the visible L-shaped figure.
-        area_note = MathTex(r"x^2 + 6x", font_size=38).to_edge(RIGHT, buff=0.8).shift(UP * 0.5)
-        area_note_label = Text("Aire totale :", font_size=26, color=BLACK).next_to(area_note, UP, buff=0.1)
+        area_note = MathTex(r"x^2 + 6x", font_size=42).move_to(RIGHT * 3.45 + DOWN * 0.35)
+        area_note_label = Text("Aire avant l’ajout du coin", font_size=27).next_to(area_note, UP, buff=0.3)
 
         with self.narrated(
-            "La surface totale de cette forme en L, c'est x carré plus six x."
+            f"L’aire totale de cette forme en équerre vaut {tts.X} au carré plus six {tts.X}."
         ) as _:
             self.play_paced(FadeIn(area_note_label), Write(area_note), run_time=0.9)
             self.wait_paced(0.8)
@@ -282,6 +287,7 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         ) as _:
             self.play_paced(FadeIn(corner_q, scale=0.5), run_time=0.6)
             self.play_paced(corner_q.animate.scale(1.3), rate_func=there_and_back, run_time=0.7)
+            self.play_paced(FadeOut(area_note), FadeOut(area_note_label), run_time=0.4)
             self.play_paced(DrawBorderThenFill(corner), FadeOut(corner_q), run_time=1.0)
             self.play_paced(Write(corner_label), run_time=0.6)
             self.wait_paced(0.6)
@@ -293,16 +299,16 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
             color=BLACK, stroke_width=3, fill_opacity=0,
         ).align_to(sq, UL)
         big_side_label = MathTex(r"x + 3", font_size=32).next_to(big_sq_outline, DOWN, buff=0.2)
-        big_side_label2 = MathTex(r"x + 3", font_size=32).next_to(big_sq_outline, LEFT, buff=0.2)
+        big_side_label2 = MathTex(r"x + 3", font_size=32).next_to(big_sq_outline, RIGHT, buff=0.2)
 
         completed_eq = MathTex(
             r"\begin{gathered}x^2 + 6x + 9\\=(x+3)^2\end{gathered}",
-            font_size=40, color=BLACK,
-        ).to_edge(RIGHT, buff=0.6).shift(DOWN * 0.5)
+            font_size=44, color=BLACK,
+        ).move_to(RIGHT * 3.45 + DOWN * 0.35)
 
         with self.narrated(
-            "Le grand carré a pour côté x plus trois, donc son aire est x plus trois, le tout au carré. "
-            "On vient de compléter le carré — littéralement."
+            f"Le grand carré a pour côté {tts.X} plus trois. Son aire vaut donc le carré de cette somme. "
+            "En développant, on vérifie que cette identité reste vraie pour tout réel, même négatif."
         ) as _:
             self.play_paced(Create(big_sq_outline), run_time=0.8)
             self.play_paced(Write(big_side_label), Write(big_side_label2), run_time=0.7)
@@ -315,7 +321,7 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
             rect_bottom, rect_bottom_label, side_3_b,
             corner, corner_label,
             big_sq_outline, big_side_label, big_side_label2,
-            area_note, area_note_label, completed_eq,
+            completed_eq,
         )
         self.play_paced(FadeOut(geo_group), run_time=1.2)
 
@@ -323,7 +329,7 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
     # SCÈNE 3 — Traduction algébrique
     # ==================================================================
     def _scene3_algebra(self):
-        alg_title = Text("Traduction algébrique", font_size=40).to_edge(UP, buff=0.5)
+        alg_title = capsule_heading("Traduction algébrique", y=3.18)
 
         with self.narrated("Maintenant, traduisons ce geste géométrique en algèbre.") as _:
             self.play_paced(FadeIn(alg_title), run_time=0.7)
@@ -331,7 +337,7 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         # Step by step: x² + 6x + 2
         step0 = MathTex(r"x^2 + 6x + 2", font_size=52).shift(UP * 2.2)
 
-        with self.narrated("On part de x carré plus six x plus deux.") as _:
+        with self.narrated(f"On part de {tts.X} au carré plus six {tts.X} plus deux.") as _:
             self.play_paced(Write(step0), run_time=1.2)
             self.wait_paced(0.6)
 
@@ -367,7 +373,7 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         step2[0].set_color(BLACK)
 
         with self.narrated(
-            "Les trois premiers termes forment un trinôme carré parfait : x plus trois, le tout au carré. "
+            f"Les trois premiers termes donnent le carré de la somme de {tts.X} et de trois. "
             "Le reste, c'est moins neuf plus deux, soit moins sept."
         ) as _:
             self.play_paced(FadeOut(add_note), FadeOut(sub_note), run_time=0.5)
@@ -382,8 +388,7 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         box = SurroundingRectangle(step3, color=BLACK, buff=0.18, stroke_width=3)
 
         with self.narrated(
-            "Et voilà la forme vertex : x plus trois, le tout au carré, moins sept. "
-            "C'est la même fonction — réécrite pour révéler sa structure."
+            f"On obtient la forme canonique. C’est {tts.X} plus trois, le tout au carré, moins sept."
         ) as _:
             self.play_paced(Write(step3), run_time=1.3)
             self.play_paced(Create(box), run_time=0.8)
@@ -393,14 +398,13 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         self.play_paced(FadeOut(alg_group), run_time=1.0)
 
     # ==================================================================
-    # SCÈNE 4 — Forme vertex : la parabole est x² déguisé
+    # SCÈNE 4 — Forme canonique et sommet
     # ==================================================================
     def _scene4_vertex_form(self):
-        vf_title = Text("La forme vertex", font_size=40).to_edge(UP, buff=0.5)
-
         with self.narrated(
-            "La forme vertex révèle que notre parabole est simplement x carré, déplacé."
+            "Ici, la forme canonique révèle une translation du graphe de la fonction carré."
         ) as _:
+            vf_title = capsule_heading("La forme canonique", y=3.32)
             self.play_paced(FadeIn(vf_title), run_time=0.7)
 
         # Show general vertex form
@@ -409,8 +413,9 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         k_note = MathTex(r"k = -7 \text{ : décalage vertical (sommet)}", font_size=30, color=BLACK).next_to(h_note, DOWN, buff=0.2)
 
         with self.narrated(
-            f"La forme générale est {tts.char('a')} multiplié par le carré de la différence x moins h, plus k. "
-            "h est le décalage horizontal du sommet, k est sa hauteur."
+            f"Dans la forme canonique, le coefficient {tts.char('a')} est non nul. "
+            f"Le carré s’annule quand {tts.X} vaut {tts.char('h')}. "
+            f"Le sommet a donc pour abscisse {tts.char('h')} et pour ordonnée {tts.char('k')}."
         ) as _:
             self.play_paced(Write(general), run_time=1.2)
             self.play_paced(FadeIn(h_note), FadeIn(k_note), run_time=0.9)
@@ -424,8 +429,8 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
             axis_config={"color": BLACK, "stroke_width": 1.5},
         ).to_edge(DOWN, buff=0.5).shift(RIGHT * 2.4)
 
-        base_curve = axes.plot(lambda x: x**2, x_range=[-3.2, 3.2], color=BLACK, stroke_width=2.5)
-        base_label = MathTex(r"x^2", font_size=26, color=BLACK).next_to(axes.c2p(2.3, 5.29), RIGHT, buff=0.2)
+        base_curve = axes.plot(lambda x: x**2, x_range=[-3.2, 2.5], color=BLACK, stroke_width=2.5)
+        base_label = MathTex(r"x^2", font_size=26, color=BLACK).next_to(axes.c2p(2.5, 6.25), RIGHT, buff=0.2)
 
         shifted_curve = axes.plot(lambda x: (x+3)**2 - 7, x_range=[-6.8, 0.8], color=BLACK, stroke_width=3)
         shifted_label = MathTex(r"(x+3)^2-7", font_size=26, color=BLACK).move_to(axes.c2p(-3, -3.5))
@@ -434,9 +439,9 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         vertex_label = MathTex(r"(-3,\,-7)", font_size=26, color=BLACK).next_to(vertex_dot, DR, buff=0.1)
 
         with self.narrated(
-            "Voici la courbe de x carré et notre parabole, chacune repérée par sa formule. Elles ont exactement la même forme, "
-            "déplacée trois unités à gauche et sept unités vers le bas. "
-            "Le sommet est au point moins trois, moins sept."
+            "Le signe plus trois dans la parenthèse indique un déplacement vers la gauche. "
+            "En effet, c’est en moins trois que la parenthèse s’annule. "
+            "On descend ensuite de sept unités. Le sommet est au point moins trois, moins sept."
         ) as _:
             self.play_paced(Create(axes), run_time=0.9)
             self.play_paced(Create(base_curve), Write(base_label), run_time=1.2)
@@ -448,22 +453,44 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
                           shifted_curve, shifted_label, vertex_dot, vertex_label)
         self.play_paced(FadeOut(vf_group), run_time=1.0)
 
+    def _workbook_example(self):
+        # MAT0339, cahier 4.2 A. Keep the factor 2 through the compensation.
+        play_formula_steps(self, "Et si le coefficient du carré vaut 2 ?", [
+            (r"f(x)=2x^2-8x+5=2(x^2-4x)+5",
+             "Cherchez le minimum de cette nouvelle fonction. "
+             "Mettons deux en évidence dans les deux premiers termes. Que faut-il ajouter dans la parenthèse ?", 5),
+            (r"f(x)=2\big[(x^2-4x+4)-4\big]+5",
+             "La moitié de moins quatre vaut moins deux. Son carré vaut quatre. "
+             "Ajoutons et retranchons quatre dans le crochet.", 4),
+            (r"f(x)=2(x-2)^2-8+5=2(x-2)^2-3",
+             "Le facteur deux multiplie aussi la correction. Il faut donc retirer huit, "
+             "puis ajouter cinq.", 4),
+            (r"2(x^2-4x+4)-3=2x^2-8x+5",
+             "Vérifions en développant. Deux fois quatre donne huit. "
+             "Huit moins trois redonne bien la constante cinq.", 3),
+            (r"\text{Axe }x=2,\qquad S(2,-3),\qquad f(x)\ge f(2)=-3",
+             "Le coefficient deux est positif. La parabole s’ouvre vers le haut. "
+             "Son axe de symétrie passe par le sommet d’abscisse deux. "
+             "Le carré s’y annule, et le minimum vaut moins trois.", 5),
+        ], narration=self._card_narration)
+
     # ==================================================================
     # SCÈNE 5 — La formule quadratique comme corollaire
     # ==================================================================
     def _scene5_quadratic_formula(self):
-        qf_title = Text("La formule quadratique — sans magie", font_size=38).to_edge(UP, buff=0.5)
+        qf_title = capsule_heading("Retrouver la formule quadratique", y=3.18)
 
         with self.narrated(
-            "Enfin, la formule quadratique. On ne la mémorise plus — on la retrouve."
+            "Pour retrouver la formule quadratique, appliquons la même méthode à une équation générale."
         ) as _:
             self.play_paced(FadeIn(qf_title), run_time=0.7)
 
         # Start from general vertex form set to zero
-        eq0 = MathTex(r"ax^2 + bx + c = 0,\qquad a\ne0", font_size=46).shift(UP * 2.8)
+        eq0 = MathTex(r"ax^2 + bx + c = 0,\qquad a\ne0", font_size=46)
+        eq0.next_to(qf_title, DOWN, buff=0.3).set_x(0)
 
         with self.narrated(
-            f"On part de {tts.char('a')} multiplié par x au carré, plus b multiplié par x, plus c égal zéro, avec des coefficients réels "
+            f"Les trois coefficients {tts.char('a')}, {tts.char('b')} et {tts.char('c')} sont réels, "
             f"et {tts.char('a')} non nul. Cette condition permet de diviser par {tts.char('a')}."
         ) as _:
             self.play_paced(Write(eq0), run_time=1.0)
@@ -473,7 +500,8 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
             MathTex(r"a\!\left(x^2 + \tfrac{b}{a}x\right) + c = 0", font_size=44),
             MathTex(r"a\!\left(x + \tfrac{b}{2a}\right)^{\!2} - \tfrac{b^2}{4a} + c = 0", font_size=44),
             MathTex(r"a\!\left(x + \tfrac{b}{2a}\right)^{\!2} = \tfrac{b^2}{4a} - c", font_size=44),
-            MathTex(r"\left(x + \tfrac{b}{2a}\right)^{\!2} = \tfrac{b^2 - 4ac}{4a^2}", font_size=44),
+            MathTex(r"\left(x + \tfrac{b}{2a}\right)^{\!2} = \tfrac{b^2 - 4ac}{4a^2}"
+                    r"\qquad \sqrt{4a^2}=2|a|", font_size=44),
             MathTex(
                 r"x + \tfrac{b}{2a} = \pm\,\tfrac{\sqrt{b^2 - 4ac}}{2a}"
                 r"\quad\text{si }b^2-4ac\ge0",
@@ -483,19 +511,24 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
         ]
         narrations = [
             f"On factorise {tts.char('a')}.",
-            f"On complète le carré à l'intérieur des parenthèses — le coin manquant est le carré de la fraction ayant b au numérateur et deux fois {tts.char('a')} au dénominateur.",
+            f"La moitié du coefficient de {tts.X} est {tts.char('b')} sur deux fois {tts.char('a')}. "
+            "On complète le carré et on compense le terme ajouté en tenant compte du facteur extérieur.",
             "On isole le carré parfait d'un côté.",
-            f"On divise par {tts.char('a')}.",
-            f"Si le discriminant b au carré moins quatre fois {tts.char('a')} fois c est positif ou nul, "
-            "on prend la racine carrée des deux côtés, avec plus ou moins. "
+            f"On divise par {tts.char('a')}. La racine carrée du dénominateur "
+            f"est deux fois la valeur absolue de {tts.char('a')}.",
+            f"Si le discriminant {tts.char('b')} au carré moins quatre fois {tts.char('a')} fois {tts.char('c')} est positif ou nul, "
+            f"on retient les deux signes. Si {tts.char('a')} est négatif, écrire deux fois "
+            f"{tts.char('a')} au dénominateur échange simplement les deux signes. "
+            "Ils donnent la même solution si le discriminant est nul. "
             "S'il est négatif, l'équation n'a pas de solution réelle.",
-            "Et voilà la formule quadratique. Elle n'est pas magique — c'est juste compléter le carré, dans le cas général.",
+            f"Soustrayons enfin {tts.char('b')} sur deux fois {tts.char('a')} pour isoler {tts.X}. "
+            "Nous obtenons la formule quadratique.",
         ]
 
         prev = eq0
         step_objs = []
         for step_tex, narr in zip(steps[:-1], narrations[:-1]):
-            step_tex.next_to(prev, DOWN, buff=0.45)
+            step_tex.next_to(prev, DOWN, buff=0.32)
             with self.narrated(narr) as _:
                 self.play_paced(Write(step_tex), run_time=1.1)
                 self.wait_paced(0.5)

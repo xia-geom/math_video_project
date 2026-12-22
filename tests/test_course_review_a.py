@@ -249,7 +249,10 @@ class LayoutGeometryTests(unittest.TestCase):
             cls.set_default(color=self.manim.BLACK)
 
     def geometry_namespace(self, tree):
-        namespace = dict(vars(self.manim))
+        from tools.teaching_chapters import CAPSULE_GREEN, CAPSULE_LEFT_MARGIN, capsule_heading
+
+        namespace = dict(vars(self.manim), capsule_heading=capsule_heading,
+                         CAPSULE_GREEN=CAPSULE_GREEN, CAPSULE_LEFT_MARGIN=CAPSULE_LEFT_MARGIN)
         for node in tree.body:
             if isinstance(node, ast.Assign):
                 try:

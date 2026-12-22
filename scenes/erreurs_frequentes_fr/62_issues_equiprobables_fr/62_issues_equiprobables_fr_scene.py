@@ -15,6 +15,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -36,12 +37,14 @@ MathTex.set_default(color=BLACK)
 
 
 class IssuesEquiprobablesFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Revenons aux issues élémentaires des deux lancers de pièce.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons décrire les issues élémentaires, choisir un modèle de probabilité et une règle de calcul, puis lancer deux dés.',
             narration=narration,
         )
         self._question()
@@ -261,9 +264,20 @@ class IssuesEquiprobablesFR(TeachingScene):
                 'Le rapport des cas exige l’équiprobabilité.',
                 'Sinon, additionner les probabilités favorables.',
             ),
-            'P(S\\ge10)=\\ ?',
-            'Deux dés équilibrés et indépendants,\ndistingués par leur numéro ; S est leur somme.',
+            r"S=D_1+D_2,\qquad P(S>10)=\ ?",
+            'Deux dés équilibrés et indépendants. Et si on exclut 10 ?',
             recap_spoken='Une catégorie peut regrouper plusieurs issues. Utiliser un rapport de nombres de cas exige des issues équiprobables. Sinon, additionnez les probabilités des issues favorables.',
-            practice_spoken='Reprenez deux dés équilibrés, indépendants et distinguables. S désigne leur somme. Calculez la probabilité que S soit au moins égal à dix en comptant les couples favorables.',
+            practice_spoken=(
+                'Reprenons deux dés équilibrés et indépendants. On demande maintenant une somme '
+                'strictement supérieure à dix. Quels couples restent favorables ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"(5,6),\ (6,5),\ (6,6)\quad\Longrightarrow\quad P(S>10)=\frac3{36}=\frac1{12}",
+                insight='Les trois couples de somme 10 ont disparu.',
+                spoken=(
+                    'Il reste deux couples de somme onze et un seul de somme douze. Trois couples sur '
+                    'trente-six donnent un douzième. En excluant dix, on a divisé la probabilité par deux.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

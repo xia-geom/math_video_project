@@ -62,6 +62,7 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -182,6 +183,8 @@ CHAPTERS = ('Additionner et multiplier par un scalaire', 'Appliquer et composer'
 
 class OperationsMatricesFR(BaseScene):
     """Addition, multiplication scalaire et multiplication matricielle."""
+    capsule_protocol = True
+
 
     # ------------------------------------------------------------------
     # Voiceover
@@ -242,10 +245,7 @@ class OperationsMatricesFR(BaseScene):
         self.clear()
 
     def make_heading(self, text: str) -> Text:
-        heading = Text(text, font_size=36, weight=SEMIBOLD)
-        if heading.width > 12.2:
-            heading.scale_to_fit_width(12.2)
-        return heading.to_edge(UP, buff=0.35)
+        return capsule_heading(text, font_size=36, y=3.12)
 
     def make_matrix(self, entries: list[list[object]], *, font_size: int = 42) -> Matrix:
         return Matrix(
@@ -413,19 +413,18 @@ class OperationsMatricesFR(BaseScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Additionner et multiplier par un scalaire. Commençons par les opérations entrée par entrée.',
+                             'Dans cette capsule, nous allons additionner des matrices et les multiplier par un scalaire, composer deux transformations, construire leur produit, puis vérifier les dimensions et l’ordre.',
                              narration=self._chapter_narration)
 
         # --------------------------------------------------------------
         # 0. Central question
         # --------------------------------------------------------------
-        title = Text("Opérations sur les matrices", font_size=48, weight=SEMIBOLD)
+        title = capsule_heading("Somme ou produit ?")
         question = Text(
             "Pourquoi deux règles de calcul différentes ?",
             font_size=34,
         )
-        title.shift(UP * 0.95)
-        question.next_to(title, DOWN, buff=0.48)
+        question.next_to(title, DOWN, buff=0.48).set_x(0)
         addition_icon = MathTex(
             r"\begin{pmatrix}a&b\\c&d\end{pmatrix}"
             r"+"
@@ -949,7 +948,7 @@ class OperationsMatricesFR(BaseScene):
             r"A=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad "
             r"B=\begin{pmatrix}1&0\\0&2\end{pmatrix},\qquad p=(1,2)",
             font_size=36,
-        ).next_to(heading, DOWN, buff=0.32)
+        ).next_to(heading, DOWN, buff=0.32).set_x(0)
         left_plane = self.make_plane(
             x_range=(0, 6, 1),
             y_range=(0, 5, 1),

@@ -22,6 +22,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -44,6 +45,8 @@ MathTex.set_default(color=BLACK)
 
 class TrajetDeplacementNormeFR(TeachingScene):
     """Additionner les déplacements avant de prendre la norme du déplacement total."""
+    capsule_protocol = True
+
 
     def construct(self):
         self.setup_narration()
@@ -52,7 +55,7 @@ class TrajetDeplacementNormeFR(TeachingScene):
             self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration,
         )
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Comparons le détour parcouru et la liaison directe.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons comparer la longueur du trajet et celle du déplacement, en déduire une règle générale, puis calculer avec les composantes.',
             narration=narration,
         )
         self._question()
@@ -219,9 +222,20 @@ class TrajetDeplacementNormeFR(TeachingScene):
                 'Sa norme mesure la liaison directe.',
                 'Le trajet additionne les longueurs des étapes.',
             ),
-            '\\vec u=(3,0),\\qquad\\vec v=(0,4)',
-            'Deux étapes droites :\ncalculez le trajet et la norme du déplacement.',
+            '(4,1)+(-2,3)+(1,-5)=(3,-1)',
+            'Quel déplacement ramène au départ ? Quelle distance ajoute-t-il ?',
             recap_spoken='Le déplacement additionne les composantes. Sa norme mesure la liaison directe. Le trajet additionne les longueurs des étapes.',
-            practice_spoken='Reprenez trois mètres horizontalement puis quatre mètres verticalement, avec deux étapes droites. Calculez la longueur du trajet et la norme du déplacement total.',
+            practice_spoken=(
+                'Le marcheur termine à trois unités à droite et une unité plus bas. Quel déplacement '
+                'rectiligne le ramène au départ ? De combien le trajet s’allonge-t-il ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"\vec r=(-3,1),\quad \lVert\vec r\rVert=\sqrt{10},\quad (3,-1)+\vec r=\vec 0",
+                insight='Le déplacement final est nul. La distance parcourue augmente.',
+                spoken=(
+                    'Pour revenir au départ, on inverse les deux composantes. Le retour ajoute la racine de '
+                    'dix unités au trajet. Les vecteurs se compensent, mais leurs longueurs s’additionnent.'
+                ),
+            ),
             narration=narration,
         )

@@ -23,6 +23,7 @@ from manim import (
 
 from tools import tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -45,12 +46,14 @@ MathTex.set_default(color=BLACK)
 
 
 class RefroidissementEcartEquilibreFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Mesurons d’abord l’écart à la température ambiante.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons mesurer l’écart à l’équilibre, déterminer quand une température sera atteinte, vérifier les limites du modèle, puis changer de modèle.',
             narration=narration,
         )
         self._question()
@@ -325,9 +328,21 @@ class RefroidissementEcartEquilibreFR(TeachingScene):
                 'Appliquer la demi-vie à cet écart.',
                 'Vérifier le seuil et le domaine du temps.',
             ),
-            'T(t)=20+60\\cdot2^{-t/10},\\qquad t\\ge0',
-            't en minutes ; T en °C.\nRetrouvez T(10) et le délai pour atteindre 40 °C.',
+            r"T(t)=T_a+(T_0-T_a)e^{-kt},\qquad k>0",
+            'Quelle quantité tend vers zéro ? Quelle est la limite de T ?',
             recap_spoken='Soustrayez la température d’équilibre avant d’appliquer la demi-vie à l’écart, puis ajoutez-la pour retrouver la température. Vérifiez aussi le seuil et le domaine du temps.',
-            practice_spoken='Reprenez le modèle vingt plus soixante fois deux puissance moins t sur dix, pour un temps positif ou nul en minutes. Calculez la température après dix minutes, puis le délai pour atteindre quarante degrés Celsius.',
+            practice_spoken=(
+                'Dans ce modèle de refroidissement, soustrayez la température ambiante. Quelle quantité '
+                'tend vers zéro ? Vers quelle valeur tend la température ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"T(t)-T_a=(T_0-T_a)e^{-kt}\longrightarrow 0,\quad T(t)\longrightarrow T_a",
+                insight='C’est l’écart à la température ambiante qui s’annule à la limite.',
+                spoken=(
+                    'Comme le coefficient de refroidissement est strictement positif, le facteur exponentiel '
+                    'tend vers zéro quand le temps augmente indéfiniment. L’écart initial multiplié par ce '
+                    'facteur disparaît. La température tend vers celle du milieu.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

@@ -21,6 +21,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -42,6 +43,8 @@ MathTex.set_default(color=BLACK)
 
 
 class LogarithmeSommeFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
@@ -49,7 +52,7 @@ class LogarithmeSommeFR(TeachingScene):
             self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration,
         )
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Testons la séparation proposée avec des nombres simples.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons tester une fausse règle sur les sommes, justifier la règle du produit, puis comparer les deux expressions.',
             narration=narration,
         )
         self._tempting_rule()
@@ -251,9 +254,21 @@ class LogarithmeSommeFR(TeachingScene):
                 'Le logarithme transforme un produit en somme.',
                 'Une somme ne se sépare pas en général.',
             ),
-            '\\ln(2+3)\\quad\\overset{?}{=}\\quad\\ln2+\\ln3',
-            'Réécrivez chaque côté avec un seul logarithme.',
+            r"\ln(1+1)\ \overset{?}{=}\ \ln 1+\ln 1",
+            'Un seul essai peut-il réfuter la règle ?',
             recap_spoken='Vérifier que les arguments sont positifs. Le logarithme transforme un produit en somme. Une somme ne se sépare pas en général.',
-            practice_spoken='Comparez de nouveau le logarithme de deux plus trois avec la somme du logarithme de deux et du logarithme de trois. Réécrivez chaque côté avec un seul logarithme.',
+            practice_spoken=(
+                'Prenez deux arguments égaux à un. Comparez le logarithme de la somme à la somme des '
+                'logarithmes.'
+            ),
+            solution=PracticeSolution(
+                formula=r"\ln 2>0,\qquad \ln 1+\ln 1=0",
+                insight='La somme des logarithmes correspond au produit.',
+                spoken=(
+                    'À gauche, le logarithme de deux est strictement positif. À droite, chaque terme vaut '
+                    'zéro. Ce contre-exemple réfute la règle pour la somme. C’est le produit des arguments qui '
+                    'convient.'
+                ),
+            ),
             narration=narration,
         )

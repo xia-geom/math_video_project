@@ -3,8 +3,9 @@ from contextlib import contextmanager
 from types import SimpleNamespace
 
 import pytest
-from manim import FadeIn, FadeOut, Scene, Text, VGroup, config, tempconfig
+from manim import FadeIn, FadeOut, Mobject, Scene, Text, VGroup, config, tempconfig
 
+from scripts.render_course_coherence import validate_cards
 from tools.teaching_chapters import (
     ACCENT,
     CAPSULE_GREEN,
@@ -12,6 +13,7 @@ from tools.teaching_chapters import (
     ERROR,
     INK,
     SUCCESS,
+    PracticeSolution,
     assert_card_fits,
     chapter_card,
     contrast_ratio,
@@ -78,6 +80,49 @@ class ClockScene:
 
     def remove(self, *objects):
         self.mobjects = [obj for obj in self.mobjects if obj not in objects]
+
+
+def test_solution_follows_full_speech_and_reflection_and_keeps_prompt(tmp_path):
+    scene = ClockScene()
+    scene.capsule_protocol = True
+    heard = []
+
+    @contextmanager
+    def narration(text):
+        heard.append(text)
+        if text == 'Expliquez.':
+            assert scene.mobjects == [scene.presented[-1]]
+        if text == 'Voici le calcul.':
+            assert scene.mobjects == scene.presented[-2:]
+            assert scene.mobjects[0].get_bottom()[1] > scene.mobjects[1].get_top()[1]
+        yield
+        scene.wait(12)
+
+    with tempconfig({'media_dir': str(tmp_path)}):
+        play_lesson_opening(scene, 'Une fraction', 'Objectif de conception')
+        for i in range(len(TITLES)):
+            play_chapter_outline(scene, TITLES, i, 'Présentation.')
+        play_lesson_closing(
+            scene, 'Une fraction', ('Un.', 'Deux.', 'Trois.'), '6/9', 'Simplifiez.',
+            practice_spoken='Expliquez.', recap_spoken='En résumé, retenez ceci.',
+            solution=PracticeSolution('6/9=2/3', 'On divise par trois.', 'Voici le calcul.'),
+            narration=narration,
+        )
+    events = scene.chapter_review_events
+    question, solution, recap, final = events[-4:]
+    assert heard == ['Expliquez.', 'Voici le calcul.', 'En résumé, retenez ceci.']
+    assert question['speech_end'] - question['visible_from'] == pytest.approx(12)
+    assert question['reflection_end'] - question['speech_end'] == pytest.approx(8)
+    assert solution['start'] == question['reflection_end']
+    assert solution['speech_end'] < recap['start'] < final['start']
+    assert scene.mobjects == [scene.presented[-1]]
+    scene.mobjects.append(Mobject())  # Manim's point-free Wait placeholder
+    validate_cards(events, scene, [])
+    with pytest.raises(ValueError, match='incomplete'):
+        validate_cards(events[:2] + events[3:], scene, [])
+    scene.mobjects.pop(0)
+    with pytest.raises(ValueError, match='signature'):
+        validate_cards(events, scene, [])
 
 
 def test_card_waits_for_complete_speech_and_clears_stale_updaters():

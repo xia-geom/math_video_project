@@ -2,7 +2,12 @@
 from manim import BLACK, DOWN, RIGHT, WHITE, VGroup, config
 
 from tools import tts
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.teaching_chapters import (
+    PracticeSolution,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 from tools.teaching_layout import TeachingScene, panel
 
 CHAPTERS = ('Tester la règle et ses hypothèses', 'Comprendre les cas interdits', 'Justifier et vérifier les signes')
@@ -11,6 +16,8 @@ config.background_color = WHITE
 
 
 class RacineProduitHypothesesFR(TeachingScene):
+    capsule_protocol = True
+
     def chapter_narration(self, spoken):
         return self.voiceover(text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken))
 
@@ -18,7 +25,7 @@ class RacineProduitHypothesesFR(TeachingScene):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, 'Racine d’un produit', 'Vérifier les hypothèses réelles\navant de séparer les racines.', narration=narration)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par les données et la question.', narration=narration)
+        play_chapter_outline(self, CHAPTERS, 0, 'Dans cette capsule, nous allons tester la règle de la racine d’un produit, examiner les cas interdits, puis justifier la règle en vérifiant les signes.', narration=narration)
         self._opening_question()
         self._working_example()
         self._reveal_hypotheses()
@@ -30,8 +37,20 @@ class RacineProduitHypothesesFR(TeachingScene):
         self._sign_table()
         play_lesson_closing(
             self, 'Racine d’un produit', ('Dans les réels, vérifier les deux facteurs.', 'La règle s’applique si chacun est positif ou nul.', 'Une racine définie ne garantit pas les deux autres.'),
-            'a=b=-1:\\quad\\sqrt{ab}\\ \\overset{?}{=}\\ \\sqrt a\\,\\sqrt b', 'Déterminez quelles expressions existent dans ℝ.',
-            recap_spoken='Dans les réels, vérifier les deux facteurs. La règle s’applique si chacun est positif ou nul. Une racine définie ne garantit pas les deux autres.', practice_spoken=f'Reprenez {tts.char("a")} et b égaux à moins un. Quelles expressions existent dans les réels ? Peut-on séparer les racines ?', narration=narration,
+            r"a,b\geq 0,\qquad\sqrt{a+b}\ \overset{?}{=}\ \sqrt a+\sqrt b", 'Quand la racine se distribue-t-elle sur cette somme ?',
+            recap_spoken='Dans les réels, vérifier les deux facteurs. La règle s’applique si chacun est positif ou nul. Une racine définie ne garantit pas les deux autres.', practice_spoken=(
+                'Pour deux réels positifs ou nuls, quand peut-on séparer la racine de leur somme ? '
+                'Comparez les carrés des deux membres.'
+            ),
+            solution=PracticeSolution(
+                formula=r"a+b=a+b+2\sqrt{ab}\quad\Longleftrightarrow\quad ab=0",
+                insight='Il faut et il suffit qu’au moins un terme soit nul.',
+                spoken=(
+                    'Les deux membres sont positifs ou nuls. On peut donc comparer leurs carrés. Le double '
+                    'produit doit disparaître. Cela arrive exactement quand l’un des deux nombres est nul.'
+                ),
+            ),
+            narration=narration,
         )
 
     def _opening_question(self):

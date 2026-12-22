@@ -15,6 +15,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -33,12 +34,14 @@ config.background_color = WHITE
 
 
 class DephasageFactorisationFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Commençons par factoriser et retrouver le zéro de l’argument.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons factoriser l’argument du sinus, vérifier le déplacement du motif, puis appliquer la règle à un nouvel exemple.',
             narration=narration,
         )
         self._question()
@@ -193,9 +196,20 @@ class DephasageFactorisationFR(TeachingScene):
                 'Contrôler un point caractéristique.',
                 'Une période de plus donne la même courbe.',
             ),
-            'g(x)=\\sin(4x-\\pi)',
-            'Factorisez l’argument et lisez le décalage.',
+            r"f(x)=3\sin(2x-\pi/2)-1",
+            'Quel est le décalage horizontal ? Vérifiez la période.',
             recap_spoken='Factoriser le coefficient de x. Contrôler un point caractéristique. Une période de plus donne la même courbe.',
-            practice_spoken='Reprenez le sinus de quatre x moins pi. Factorisez exactement son argument et donnez le déplacement horizontal obtenu.',
+            practice_spoken=(
+                'Factorisez l’argument du sinus. De combien le graphe est-il décalé vers la droite ? '
+                'Quelle est sa période ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"2x-\frac{\pi}{2}=2\left(x-\frac{\pi}{4}\right),\qquad T=\frac{2\pi}{2}=\pi",
+                insight='Le décalage vers la droite vaut un quart de la période.',
+                spoken=(
+                    'Après factorisation, on lit un décalage de pi sur quatre vers la droite. La période est '
+                    'pi. Le décalage représente donc un quart de la période.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

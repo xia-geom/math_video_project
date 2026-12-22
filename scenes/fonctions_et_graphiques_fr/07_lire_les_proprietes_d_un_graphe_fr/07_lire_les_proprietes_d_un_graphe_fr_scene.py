@@ -63,6 +63,8 @@ from manim import (
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    assert_card_fits,
+    capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -135,30 +137,30 @@ SCRIPT = {
 
     # Section 2 — Properties
     "S2_intro": (
-        "Passons aux propriétés des fonctions. "
-        "On va voir : croissante, paire, impaire, et périodique."
+        "Comment reconnaître les variations, les symétries et les répétitions sur un graphe ?"
     ),
     "S2_increasing": (
-        f"Une fonction est croissante sur un intervalle si, quand {X_SSML} grandit, "
-        f"f de {X_SSML} grandit aussi. "
-        "Ici, le point se déplace vers la droite et monte."
+        "Sur un intervalle où la fonction est croissante, la hauteur ne diminue jamais "
+        "quand on se déplace vers la droite. Ici, à partir de zéro, la hauteur augmente "
+        "strictement. Elle ne reste jamais constante entre deux points distincts."
     ),
     "S2_even": (
-        f"Une fonction est paire si f de moins {X_SSML} égale f de {X_SSML} pour tout {X_SSML}. "
+        f"Pour tester la parité, vérifions d’abord que si {X_SSML} est dans le domaine, "
+        "son opposé appartient aussi au domaine. Si les deux hauteurs sont toujours égales, la fonction est paire. "
         f"Le graphe est symétrique par rapport à l'axe des {tts.char('y')}. "
-        f"Ici, le point à x égal {tts.char('a')} et le point à x égal moins {tts.char('a')} ont la même hauteur."
+        f"Comparez les hauteurs aux abscisses {tts.char('a')} et moins {tts.char('a')}."
     ),
     "S2_odd": (
-        f"Une fonction est impaire si f de moins {X_SSML} égale moins f de {X_SSML}. "
+        "Sur un domaine symétrique par rapport à zéro, la fonction est impaire si deux entrées opposées "
+        "donnent toujours deux sorties opposées. "
         "Le graphe est symétrique par rotation de cent quatre-vingts degrés autour de l'origine. "
-        f"Si x égal {tts.char('a')} donne f de {tts.char('a')}, alors x égal moins {tts.char('a')} donne moins f de {tts.char('a')}."
+        f"Comparez cette fois les signes des hauteurs en {tts.char('a')} et en moins {tts.char('a')}."
     ),
     "S2_periodic": (
-        f"Une fonction est périodique s'il existe un nombre {T_SSML} strictement positif "
-        f"tel que f de {X_SSML} plus {T_SSML} égale f de {X_SSML} pour tout {X_SSML}. "
-        f"La valeur {T_SSML} est la période. "
-        "Le graphe se répète exactement tous les T unités. "
-        "Ici, la période du sinus est deux pi."
+        f"Une fonction définie sur tous les réels est périodique s’il existe un nombre {T_SSML} "
+        f"strictement positif tel que, pour tout {X_SSML}, les entrées {X_SSML} et {X_SSML} plus "
+        f"{T_SSML} donnent la même valeur. Pour le sinus, deux pi est la plus petite période positive. "
+        "Quatre pi est aussi une période."
     ),
 
     # Section 3 — Polynomial
@@ -171,9 +173,9 @@ SCRIPT = {
         "Les racines sont x égal trois, et x égal moins un."
     ),
     "S3_vertex": (
-        "Le sommet, c'est le minimum de la parabole. "
-        # "La dérivée donne x égal un, et f de un égal moins quatre. "
-        "La parabole s'ouvre vers le haut, donc ce sommet est un minimum."
+        "Le sommet se trouve à mi-chemin entre les deux racines. La moyenne de moins un et trois vaut un. "
+        f"En un, {tts.char('f')} vaut moins quatre. La parabole s’ouvre vers le haut, "
+        "donc moins quatre est son minimum."
     ),
     "S3_not_even_odd": (
         "Est-ce que f est paire ou impaire ? "
@@ -183,14 +185,12 @@ SCRIPT = {
         "Et zéro n'est pas l'opposé de moins quatre, donc f n'est pas impaire non plus."
     ),
     "S3_not_periodic": (
-        "Est-ce que f est périodique ? "
-        "Non, car un polynôme de degré deux tend vers l'infini. "
-        "Il ne peut pas se répéter."
+        f"La fonction {tts.char('f')} est-elle périodique ? Une période reproduirait le minimum "
+        "à droite du sommet. Or, cette parabole atteint son minimum en un seul point."
     ),
     "S3_monotone": (
-        "Par contre, f est décroissante sur moins l'infini virgule un, "
-        "et croissante sur un virgule plus l'infini. "
-        "Le sommet à x égal un est le point de transition."
+        "En parcourant la parabole de gauche à droite, on descend jusqu’à l’abscisse un, "
+        "puis on monte. L’abscisse du sommet appartient aux deux intervalles de variation."
     ),
 
     # Section 4 — Graph transformations
@@ -291,12 +291,17 @@ class _NoVoiceTracker:
 LESSON_TITLE = 'Lire les propriétés d’un graphe'
 LESSON_OBJECTIVE = 'Lire restrictions, variations et symétries,\npuis comprendre les transformations.'
 CHAPTERS = ('Croiser des restrictions', 'Lire les propriétés', 'Étudier un polynôme', 'Transformer un graphe')
-CHAPTER_CUES = ('Croisons d’abord les restrictions demandées.', 'Observons les variations, symétries et répétitions.', 'Appliquons ces lectures à un polynôme.', 'Étudions enfin les transformations du graphe.')
+CHAPTER_CUES = ('Dans cette capsule, nous allons combiner des restrictions, lire les propriétés d’une fonction, étudier un polynôme, puis transformer son graphe.', 'Observons les variations, symétries et répétitions.', 'Appliquons ces lectures à un polynôme.', 'Étudions enfin les transformations du graphe.')
 RECAP = ('Une intersection impose toutes les restrictions.', 'Lire variations, symétries et périodicité sur le graphe.', 'Relier une transformation aux entrées ou aux sorties.')
 PRACTICE_TEX = 'f(x)=x^2-2x-3'
 PRACTICE_TASK = 'Retrouvez les racines et le minimum\nde ce polynôme étudié.'
 
+WORKBOOK_POINTS = ((-3, -2), (-1, 2), (1, 1), (2, 3), (4, -3))
+
+
 class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
+    capsule_protocol = True
+
 
     # ── Pacing helpers ────────────────────────────────────────────────
 
@@ -428,7 +433,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             "ET logique : y > 0  ET  x < 3", font_size=30, color=BLACK,
         ).to_edge(UP)
 
-        title_s1 = Text("Restrictions et intersection", font_size=36).to_edge(UP)
+        title_s1 = capsule_heading("Restrictions et intersection", font_size=36, y=3.15)
 
         # Beat 1: full plane
         with self.narrated(SCRIPT["S1_full_plane"]):
@@ -521,6 +526,58 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
         self._prop_even()
         self._prop_odd()
         self._prop_periodic()
+        self._workbook_example()
+
+    def _workbook_example(self):
+        heading = capsule_heading("Cahier 3.7 A et B · Quel sommet est le plus haut ?")
+        axes = Axes(x_range=[-4, 5, 1], y_range=[-4, 4, 1], x_length=6.03, y_length=5.36,
+                    axis_config={"color": BLACK, "stroke_width": 1.6, "tip_width": 0.16, "tip_height": 0.16})
+        axes.move_to(3.42 * LEFT + 0.52 * DOWN)
+        labels = VGroup(MathTex("x", font_size=30).next_to(axes.c2p(5, 0), DOWN, buff=0.12),
+                        MathTex("y", font_size=30).next_to(axes.c2p(0, 4), RIGHT, buff=0.10))
+        points = [axes.c2p(*point) for point in WORKBOOK_POINTS]
+        path = VGroup(*(Line(a, b, stroke_width=4, color=BLACK) for a, b in zip(points, points[1:])))
+        vertices = VGroup(*(Dot(point, radius=0.063, color=BLACK) for point in points))
+        for (x, y), point, direction in zip(WORKBOOK_POINTS, points, (DOWN, LEFT, DOWN, RIGHT, LEFT), strict=True):
+            labels.add(MathTex(f"({x},{y})", font_size=26).next_to(point, direction, buff=0.11))
+        crossings = VGroup(*(Dot(axes.c2p(x, y), radius=0.08, color=BLACK)
+                             for x, y in ((-2, 0), (3, 0), (0, 1.5))))
+        for x, side in ((-2, RIGHT), (3, LEFT)):
+            crossings.add(MathTex(str(x), font_size=27).next_to(
+                axes.c2p(x, 0), DOWN, buff=0.20).shift(0.21 * side))
+        readings = VGroup(*(
+            MathTex(formula, font_size=35) for formula in (
+                r"f(-2)=f(3)=0",
+                r"f(0)=\frac{2+1}{2}=\frac32",
+                r"f(-1)=2\quad\text{maximum local}",
+                r"f(2)=3\quad\text{maximum global}",
+                r"f(4)=-3\quad\text{minimum global}",
+            )
+        )).arrange(DOWN, buff=0.44, aligned_edge=LEFT).move_to(3.18 * RIGHT + 0.4 * DOWN)
+        card = VGroup(heading, axes, labels, path, vertices, crossings, readings)
+        assert_card_fits(card)
+
+        self.play(FadeIn(heading), FadeIn(axes), FadeIn(vertices), FadeIn(labels))
+        with self._card_narration("Voici une construction possible entre moins trois et quatre. "
+                                  "On relie les cinq points sans lever le crayon. "
+                                  "Où sont les deux zéros ? Les deux sommets jouent-ils le même rôle ?"):
+            self.play(Create(path), run_time=2)
+            self.wait(9)
+        self.play(FadeIn(crossings), FadeIn(readings[0]), FadeIn(readings[1]))
+        with self._card_narration("Les zéros sont moins deux et trois. Pour l’ordonnée à l’origine, "
+                                  "zéro est à mi-chemin entre moins un et un. Sur ce segment, "
+                                  "on prend donc la moyenne des hauteurs deux et un, soit trois demis."):
+            self.wait(6)
+        self.play(FadeIn(readings[2]), FadeIn(readings[3]))
+        with self._card_narration("En moins un, la hauteur deux dépasse les hauteurs voisines. "
+                                  "C’est un maximum local. En deux, la hauteur trois dépasse toutes les autres "
+                                  "sur le domaine entier. Ce maximum local est aussi global."):
+            self.wait(6)
+        self.play(FadeIn(readings[4]))
+        with self._card_narration("N’oublions pas les extrémités. Le point le plus bas est tout à droite. "
+                                  "En quatre, on atteint le minimum global, moins trois."):
+            self.wait(5)
+        self.play(FadeOut(card), run_time=0.5)
 
     # ── (a) Increasing ────────────────────────────────────────────────
 
@@ -542,7 +599,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
         lbl_curve = MathTex(
             r"f(x) = \frac{x^2}{4} + 0.5", font_size=32, color=C_INC,
         ).to_corner(UR).shift(DOWN * 0.5)
-        prop_title = Text("Croissante", font_size=40, color=C_INC).to_edge(UP)
+        prop_title = Text("Fonction croissante", font_size=40, color="#008100").to_edge(UP).to_edge(LEFT, buff=0.65)
 
         x_tracker = ValueTracker(0.1)
 
@@ -564,7 +621,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
         up_arrow = always_redraw(make_up_arrow)
 
         with self.narrated(SCRIPT["S2_increasing"]):
-            cap = self._show_caption("f est croissante : quand x grandit, f(x) grandit aussi.")
+            cap = self._show_caption("Ici, pour x ≥ 0, la fonction est strictement croissante.")
             self.play_paced(
                 Create(axes), Write(ax_labels), Create(curve),
                 FadeIn(lbl_curve), Write(prop_title),
@@ -604,7 +661,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
 
         curve = axes.plot(f_even, x_range=[-3.0, 3.0], color=C_EVEN, stroke_width=4)
         lbl_curve = MathTex(r"f(x) = x^2", font_size=34, color=C_EVEN).to_corner(UR).shift(DOWN * 0.5)
-        prop_title = Text("Paire : f(-x) = f(x)", font_size=36, color=C_EVEN).to_edge(UP)
+        prop_title = Text("Fonction paire", font_size=36, color="#008100").to_edge(UP).to_edge(LEFT, buff=0.65)
 
         y_axis_line = DashedLine(
             axes.c2p(0, -0.5), axes.c2p(0, 9.5),
@@ -682,7 +739,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
         lbl_curve = MathTex(
             r"f(x) = \frac{x^3}{5}", font_size=34, color=C_ODD,
         ).to_corner(UR).shift(DOWN * 0.5)
-        prop_title = Text("Impaire : f(-x) = -f(x)", font_size=36, color=C_ODD).to_edge(UP)
+        prop_title = Text("Fonction impaire", font_size=36, color="#008100").to_edge(UP).to_edge(LEFT, buff=0.65)
 
         a_tracker = ValueTracker(2.0)
 
@@ -755,7 +812,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
         lbl_curve = MathTex(
             r"f(x) = \sin(x)", font_size=34, color=C_PER,
         ).to_corner(UR).shift(DOWN * 0.5)
-        prop_title = Text("Périodique : f(x+T) = f(x)", font_size=36, color=C_PER).to_edge(UP)
+        prop_title = Text("Fonction périodique", font_size=36, color="#008100").to_edge(UP).to_edge(LEFT, buff=0.65)
 
         p_start = axes.c2p(0, 0)
         p_end   = axes.c2p(2 * np.pi, 0)
@@ -829,7 +886,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
         lbl_factor = MathTex(
             r"= (x-3)(x+1)", font_size=30,
         ).next_to(lbl_f, DOWN, buff=0.15, aligned_edge=RIGHT)
-        prop_title = Text("Application : polynôme de degré 2", font_size=34).to_edge(UP)
+        prop_title = Text("Polynôme de degré 2", font_size=34, color="#008100").to_edge(UP).to_edge(LEFT, buff=0.65)
 
         # Beat 1: intro + plot
         with self.narrated(SCRIPT["S3_intro"]):
@@ -931,11 +988,11 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
 
         # Beat 5: NOT periodic
         not_per_lbl = Text(
-            "Non périodique : tend vers ∞.", font_size=28, color=BLACK,
+            "Aucune période positive", font_size=28, color=BLACK,
         ).next_to(not_odd_lbl, DOWN, buff=0.2, aligned_edge=RIGHT)
 
         with self.narrated(SCRIPT["S3_not_periodic"]):
-            cap = self._show_caption("Non périodique : le polynôme tend vers l'infini.")
+            cap = self._show_caption("Le minimum est atteint une seule fois. La fonction ne peut pas être périodique.")
             self.play_paced(FadeIn(not_per_lbl), run_time=0.8)
             self.wait_paced(1.5)
             self._hide_caption(cap)
@@ -945,16 +1002,16 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
         curve_inc = axes.plot(f, x_range=[1.0,  4.2], color=C_INC, stroke_width=5)
 
         lbl_dec = MathTex(
-            r"\text{décroissante sur } (-\infty,\,1]",
+            r"\text{décroissante sur } ]-\infty,\,1]",
             font_size=24, color=C_DEC,
         ).to_corner(UL).shift(DOWN * 1.5 + RIGHT * 0.2)
         lbl_inc = MathTex(
-            r"\text{croissante sur } [1,\,+\infty)",
+            r"\text{croissante sur } [1,\,+\infty[",
             font_size=24, color=C_INC,
         ).next_to(lbl_dec, DOWN, buff=0.18, aligned_edge=LEFT)
 
         with self.narrated(SCRIPT["S3_monotone"]):
-            cap = self._show_caption("Décroissante sur (-∞, 1], croissante sur [1, +∞).")
+            cap = self._show_caption("Décroissante sur ]−∞, 1], croissante sur [1, +∞[.")
             self.play_paced(
                 FadeOut(curve_full),
                 Create(curve_dec), Create(curve_inc),
@@ -1042,7 +1099,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             return VGroup(*pieces), reason
 
         with self.narrated(SCRIPT["S4_intro"]):
-            title = Text("Transformer un graphe", font_size=42).to_edge(UP)
+            title = capsule_heading("Transformer un graphe", y=3.1)
             outside = VGroup(
                 Text("extérieur de f", font_size=30, color=c_out),
                 MathTex(r"f(x)+k,\quad -f(x)", font_size=34, color=c_out),
@@ -1080,13 +1137,14 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             x_range=[-5, 5, 1],
             y_range=[-4, 6, 1],
         ).shift(LEFT * 1.3 + UP * 0.05)
-        section_title = Text("Transformations de graphiques", font_size=38).to_edge(UP, buff=0.25)
+        section_title = Text("Transformations de graphes", font_size=38, color="#008100").to_edge(
+            UP, buff=0.25).to_edge(LEFT, buff=0.65)
 
         base_range = [-2.4, 2.4]
         graph_f = axes.plot(base_f, x_range=base_range, color=BLACK, stroke_width=4)
         formula_base = colored_formula([r"y=", r"f", r"(", r"x", r")"], scale=1.12)
         # Reserve room for the widest later formula without crossing tick 6.
-        formula_base.next_to(section_title, DOWN, buff=0.10).shift(RIGHT * 1.4)
+        formula_base.next_to(section_title, DOWN, buff=0.10).set_x(1.4)
         current_formula = formula_base
 
         with self.narrated(SCRIPT["S4_base"]):
@@ -1403,7 +1461,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
                 run_time=0.7,
             )
             self._sync_bookmark("parabola_start")
-            p_formula = MathTex(r"y=x^2", font_size=42).next_to(section_title, DOWN, buff=0.1).shift(RIGHT * 1.4)
+            p_formula = MathTex(r"y=x^2", font_size=42).next_to(section_title, DOWN, buff=0.1).set_x(1.4)
             p_graph = axes.plot(lambda x: x ** 2, x_range=[-2.1, 2.1], color=BLACK, stroke_width=4)
             self.play_paced(FadeIn(p_formula), Create(p_graph), run_time=1.1)
 
@@ -1455,7 +1513,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
                 MathTex(r"-f(x)", r"\quad\Rightarrow\quad", r"\text{miroir axe }x", font_size=30),
                 MathTex(r"f(-x)", r"\quad\Rightarrow\quad", r"\text{miroir axe }y", font_size=30),
             ).arrange(DOWN, aligned_edge=LEFT, buff=0.16)
-            summary.next_to(section_title, DOWN, buff=0.65)
+            summary.next_to(section_title, DOWN, buff=0.65).set_x(0)
             box = SurroundingRectangle(summary, color=BLACK, buff=0.16, stroke_width=2)
             self.play_paced(FadeIn(box), FadeIn(summary), run_time=0.9)
             self.wait_paced(2.2)

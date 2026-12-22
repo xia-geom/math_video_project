@@ -126,6 +126,13 @@ def test_next_answer_starts_after_the_thinking_pause(monkeypatch, tmp_path):
 
 
 def test_every_new_self_check_has_an_explicit_thinking_pause():
+    # The six-second self-check remains mandatory. Additional workbook
+    # predictions have a separate, shorter pause before their own answers.
+    predictions = {
+        'fonctions_rationnelles': [3],
+        'modeles_probabilistes': [5],
+        'fonctions_trigonometriques_inverses': [5],
+    }
     for entry in load_catalog()[1]:
         if entry['legacy_id'] is not None and not entry['legacy_id'].startswith('S'):
             continue
@@ -133,9 +140,9 @@ def test_every_new_self_check_has_an_explicit_thinking_pause():
         calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)
                  and getattr(n.func, 'attr', '') == 'explain'
                  and any(k.arg == 'pause_after' for k in n.keywords)]
-        assert len(calls) == 1, entry['lesson_id']
-        keywords = {k.arg: ast.literal_eval(k.value) for k in calls[0].keywords}
-        assert keywords['pause_after'] == 6
+        pauses = sorted(ast.literal_eval(k.value) for call in calls
+                        for k in call.keywords if k.arg == 'pause_after')
+        assert pauses == [*predictions.get(entry['lesson_id'], []), 6], entry['lesson_id']
 
 
 def test_timing_records_cannot_claim_speech_completed_early():

@@ -49,7 +49,10 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    capsule_heading,
+    clear_lesson_content,
     play_chapter_outline,
+    play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
@@ -70,13 +73,15 @@ class _NoVoiceTracker:
 LESSON_TITLE = 'Inéquations et nombres négatifs'
 LESSON_OBJECTIVE = 'Expliquer pourquoi un facteur négatif\ninverse le sens d’une inégalité.'
 CHAPTERS = ('Lire l’ordre sur la droite', 'Réfléchir autour de zéro', 'Énoncer la règle', 'Résoudre et vérifier')
-CHAPTER_CUES = ('Lisons d’abord l’ordre sur la droite numérique.', 'Voyons ce que fait un facteur négatif.', 'Formulons maintenant la règle générale.', 'Appliquons la règle, puis vérifions les solutions.')
+CHAPTER_CUES = ('Dans cette capsule, nous allons situer des nombres sur la droite, observer leur réflexion autour de zéro, en déduire la règle de changement de sens, puis résoudre et vérifier une inéquation.', 'Voyons ce que fait un facteur négatif.', 'Formulons maintenant la règle générale.', 'Appliquons la règle, puis vérifions les solutions.')
 RECAP = ('Un facteur positif conserve l’ordre.', 'Un facteur négatif inverse l’ordre.', 'Vérifier les solutions dans l’inéquation de départ.')
 PRACTICE_TEX = '-3x<6'
 PRACTICE_TASK = 'Résolvez l’inéquation, puis testez\nune solution et la valeur frontière.'
 
 class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None else Scene):
     """Pourquoi une inégalité change-t-elle de sens avec un facteur négatif ?"""
+    capsule_protocol = True
+
 
     ACCENT = BLACK
     ACCENT_2 = BLACK
@@ -188,6 +193,27 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
             narration=self._card_narration,
         )
 
+    def _workbook_example(self):
+        x = tts.char("x")
+        play_formula_steps(
+            self, "Cahier 2.4 A · Quand inverser l’ordre ?",
+            (
+                (r"-3(2x-1)>5x+7",
+                 "À quelle étape faut-il inverser le sens de l’inégalité ? Essayez de résoudre cette inéquation.", 8),
+                (r"-6x+3>5x+7\quad\Longleftrightarrow\quad -11x>4",
+                 "On développe le membre de gauche. Moins trois fois moins un donne plus trois. "
+                 f"On soustrait cinq {x}, puis trois, des deux côtés. L’ordre est conservé.", 6),
+                (r"\frac{-11x}{-11}<\frac{4}{-11}\quad\Longleftrightarrow\quad x<-\frac4{11}",
+                 "C’est maintenant qu’on divise les deux membres par un nombre négatif, moins onze. "
+                 f"L’ordre s’inverse. La solution est {x} strictement inférieur à moins quatre onzièmes.", 6),
+                (r"x=-1:\ 9>2\quad\checkmark\qquad x=0:\ 3\not>7",
+                 "Vérifions dans l’inéquation initiale. Moins un convient, car neuf dépasse deux. "
+                 "Zéro ne convient pas, car trois est inférieur à sept. À la frontière, "
+                 "les deux membres sont égaux. L’inégalité stricte exclut donc la frontière.", 7),
+            ),
+            narration=self._card_narration,
+        )
+
     def construct(self) -> None:
         self.camera.background_color = WHITE
         self._setup_voiceover()
@@ -199,11 +225,7 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         # ------------------------------------------------------------------
         # Act 1 — Central question
         # ------------------------------------------------------------------
-        title = Text(
-            "Pourquoi le signe change-t-il ?",
-            font_size=46,
-            weight="BOLD",
-        ).to_edge(UP, buff=0.55)
+        title = capsule_heading("Pourquoi le sens change-t-il ?", y=3.1)
 
         question = MathTex(
             r"2<5",
@@ -216,7 +238,7 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
 
         intro = (
             "Pourquoi deux est-il inférieur à cinq, mais moins deux devient-il supérieur "
-            "à moins cinq ? Nous allons voir que le changement de signe n'est pas une règle "
+            "à moins cinq ? Nous allons voir que le changement de sens n'est pas une règle "
             "à apprendre par cœur. Il vient d'un mouvement très simple sur la droite numérique."
         )
         with self.narrated(intro) as tracker:
@@ -225,11 +247,7 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
             self.play(Write(question), run_time=0.30 * duration)
             self.wait(0.46 * duration)
 
-        self.play(
-            title.animate.scale(0.78).to_edge(UP, buff=0.28),
-            FadeOut(question),
-            run_time=0.8,
-        )
+        self.play(FadeOut(question), run_time=0.8)
 
         # ------------------------------------------------------------------
         # Act 2 — Order means left and right
@@ -237,7 +255,7 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         line, number_labels = self.make_number_line()
         point_2 = self.make_point(line, 2, "2", self.ACCENT)
         point_5 = self.make_point(line, 5, "5", self.ACCENT_2)
-        inequality = MathTex(r"2<5", font_size=54).next_to(title, DOWN, buff=0.42)
+        inequality = MathTex(r"2<5", font_size=54).next_to(title, DOWN, buff=0.42).set_x(0)
 
         relation_arrow = Arrow(
             line.n2p(2) + UP * 0.55,
@@ -448,13 +466,13 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
                     reversed_label,
                     key_box,
                     key_text,
+                    title,
                 )
             ),
             run_time=0.8,
         )
 
-        rule_title = Text("La règle générale", font_size=39, weight="BOLD")
-        rule_title.next_to(title, DOWN, buff=0.45)
+        rule_title = capsule_heading("La règle générale", y=3.1)
 
         premise = MathTex(r"a<b", font_size=54)
         positive_rule = MathTex(
@@ -473,9 +491,9 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         ).move_to(ORIGIN + DOWN * 0.15)
 
         narration = (
-            f"Nous pouvons maintenant écrire la règle générale. Si {tts.char('a')} est inférieur à b, "
-            "multiplier par un nombre positif conserve le sens. Multiplier par un nombre négatif "
-            "inverse le sens. Cette règle résume exactement les deux mouvements que nous venons de voir."
+            f"Supposons que {tts.char('a')} soit strictement inférieur à {tts.char('b')}. "
+            "Multiplier les deux membres par un nombre positif conserve le sens de l’inégalité. "
+            "Un facteur négatif inverse ce sens. Et si on multiplie par zéro ? Les deux membres deviennent égaux."
         )
         with self.narrated(narration) as tracker:
             duration = max(tracker.duration, 5.4)
@@ -492,18 +510,14 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         self._chapter(3, preserve_content=True)
         # Act 6 — Worked example
         # ------------------------------------------------------------------
-        example_title = Text(
-            "Exemple : résoudre une inéquation",
-            font_size=39,
-            weight="BOLD",
-        ).next_to(title, DOWN, buff=0.45)
+        example_title = capsule_heading("Résoudre une inéquation", y=3.1)
 
         equation = MathTex(r"-3x<6", font_size=62)
         equation.move_to(UP * 0.35)
 
         narration = (
-            f"Résolvons maintenant moins trois fois {X} est inférieur à six. "
-            "Notre objectif est d'isoler x, comme dans une équation, mais en surveillant le signe du nombre par lequel nous divisons."
+            f"Pour quelles valeurs de {X} le produit de moins trois par {X} est-il inférieur à six ? "
+            f"Pour isoler {X}, surveillons le signe du nombre par lequel nous divisons."
         )
         with self.narrated(narration) as tracker:
             duration = max(tracker.duration, 4.3)
@@ -526,8 +540,8 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
 
         narration = (
             "Nous divisons les deux membres par moins trois. Puisque moins trois est négatif, "
-            "la division réfléchit l'ordre. Le signe inférieur devient donc supérieur. "
-            "Six divisé par moins trois vaut moins deux. La solution est x supérieur à moins deux."
+            "la division inverse l’ordre. Le signe inférieur devient donc supérieur. "
+            f"Six divisé par moins trois vaut moins deux. On obtient {X} strictement supérieur à moins deux."
         )
         with self.narrated(narration) as tracker:
             duration = max(tracker.duration, 5.4)
@@ -595,12 +609,12 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         # ------------------------------------------------------------------
         self.play(
             FadeOut(VGroup(solution_line, solution_labels, open_circle, ray, interval)),
+            FadeOut(example_title),
             equation.animate.to_edge(LEFT, buff=1.1).shift(UP * 0.15),
             run_time=0.8,
         )
 
-        tests_title = Text("Vérifions trois valeurs", font_size=34, weight="BOLD")
-        tests_title.next_to(example_title, DOWN, buff=0.48)
+        tests_title = capsule_heading("Vérifions trois valeurs", y=3.1)
         test_good = self.make_check_row(r"x=0:\quad -3(0)=0<6", "✓", self.ACCENT)
         test_boundary = self.make_check_row(r"x=-2:\quad -3(-2)=6\not<6", "✗", self.ERROR)
         test_bad = self.make_check_row(r"x=-3:\quad -3(-3)=9\not<6", "✗", self.ERROR)
@@ -609,7 +623,7 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
             aligned_edge=LEFT,
             buff=0.45,
         )
-        tests.next_to(tests_title, DOWN, buff=0.48)
+        tests.move_to(RIGHT * 1.4)
 
         narration = (
             "Testons plusieurs cas. Zéro est à droite de moins deux, et il vérifie l'inéquation. "
@@ -633,12 +647,11 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
             run_time=0.7,
         )
 
-        mistake_title = Text("Erreur fréquente", font_size=39, weight="BOLD", color=self.ERROR)
-        mistake_title.next_to(example_title, DOWN, buff=0.55)
+        mistake_title = capsule_heading("Erreur fréquente", y=3.1)
         wrong = MathTex(
             r"-3x<6", r"\quad\Longrightarrow\quad", r"x<-2", font_size=52
         )
-        wrong.next_to(mistake_title, DOWN, buff=0.48)
+        wrong.next_to(mistake_title, DOWN, buff=1.1).set_x(0)
         wrong[2].set_color(self.ERROR)
         wrong_cross = Cross(wrong, stroke_color=self.ERROR, stroke_width=6)
 
@@ -652,10 +665,10 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         correct.next_to(contradiction, DOWN, buff=0.58)
 
         narration = (
-            "L'erreur fréquente consiste à diviser par moins trois sans inverser le signe. "
-            "On obtiendrait alors x inférieur à moins deux. Mais cette réponse accepterait moins trois, "
-            "alors que moins trois produit neuf inférieur à six, ce qui est faux. "
-            "Le test révèle immédiatement l'erreur."
+            "Que se passerait-il si on divisait par moins trois sans inverser le sens de l’inégalité ? "
+            f"On obtiendrait {X} inférieur à moins deux. Cette réponse accepterait donc moins trois. "
+            "Or, moins trois fois moins trois donne neuf. Neuf est plus grand que six. "
+            "Le test révèle immédiatement l’erreur."
         )
         with self.narrated(narration) as tracker:
             duration = max(tracker.duration, 6.0)
@@ -666,4 +679,6 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
             self.wait(0.12 * duration)
 
         # ------------------------------------------------------------------
+        clear_lesson_content(self)
+        self._workbook_example()
         self._close_lesson()

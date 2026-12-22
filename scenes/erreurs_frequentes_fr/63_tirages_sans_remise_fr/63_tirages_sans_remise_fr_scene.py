@@ -18,6 +18,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -40,12 +41,14 @@ MathTex.set_default(color=BLACK)
 
 
 class TiragesSansRemiseFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Regardons ce qui reste dans le sac après une première boule rouge.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons examiner le contenu du sac après un tirage, calculer les probabilités des chemins favorables, distinguer les modèles, puis changer de sac.',
             narration=narration,
         )
         self._question()
@@ -286,9 +289,21 @@ class TiragesSansRemiseFR(TeachingScene):
                 'Multiplier le long d’un chemin.',
                 'Additionner les chemins favorables disjoints.',
             ),
-            '3R+2B,\\qquad P(\\text{une de chaque})=\\ ?',
-            'Deux tirages uniformes sans remise.\nR : rouge ; B : bleue.',
+            r"3R,\quad 2B,\qquad P(R_1\cap R_2)=\ ?",
+            'Deux rouges sans remise. Que changerait la remise ?',
             recap_spoken='Après chaque tirage connu, actualisez le sac. Multipliez les probabilités conditionnelles le long d’un chemin. Additionnez ensuite les chemins favorables disjoints.',
-            practice_spoken='Reprenez un sac de trois boules rouges et deux bleues. Deux tirages sont uniformes et sans remise. Quelle est la probabilité d’obtenir une boule de chaque couleur ?',
+            practice_spoken=(
+                'Un sac contient trois boules rouges et deux bleues. On tire au hasard. Comparez la '
+                'probabilité de deux rouges sans remise et avec remise.'
+            ),
+            solution=PracticeSolution(
+                formula=r"\frac35\cdot\frac24=\frac3{10}\quad<\quad\frac35\cdot\frac35=\frac9{25}",
+                insight='Sans remise, on perd à la fois une rouge et une boule au total.',
+                spoken=(
+                    'Après une première rouge sans remise, il reste deux rouges parmi quatre boules. La '
+                    'probabilité des deux rouges vaut trois dixièmes. Avec remise, on retrouve trois rouges '
+                    'sur cinq à chaque tirage, ce qui donne neuf vingt-cinquièmes.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

@@ -23,6 +23,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -44,12 +45,14 @@ MathTex.set_default(color=BLACK)
 
 
 class SolutionsTrigonometriquesCompletesFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Commençons par les deux angles qui ont le même sinus.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons repérer les angles possibles, construire les familles de solutions, sélectionner les angles demandés, puis vérifier nos réponses.',
             narration=narration,
         )
         self._shortcut()
@@ -230,9 +233,20 @@ class SolutionsTrigonometriquesCompletesFR(TeachingScene):
                 'Les symétries et les tours donnent les familles.',
                 'L’intervalle filtre les solutions, bornes comprises.',
             ),
-            '\\sin(2x)=\\frac{\\sqrt3}{2},\\qquad x\\in[0,2\\pi]',
-            'En radians, donner toutes les solutions.\nContrôler les extrémités.',
+            r"\sin x=\frac{\sqrt3}{2},\qquad x\in[0,2\pi]",
+            'Résolvez sur un tour, puis sur tous les réels.',
             recap_spoken='La valeur principale ne donne pas toute la liste. Les symétries et les tours donnent les familles. L’intervalle filtre les solutions, et ses extrémités doivent être vérifiées.',
-            practice_spoken='Reprenez sinus de deux x égal à la racine carrée de trois divisée par deux, avec x entre zéro et deux pi. En radians, trouvez toutes les solutions et contrôlez les extrémités.',
+            practice_spoken=(
+                'Sur le cercle, trouvez les deux angles du premier tour qui donnent cette hauteur. Comment '
+                'décrire ensuite toutes les solutions réelles ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"x=\frac{\pi}{3}+2k\pi\quad\text{ou}\quad x=\frac{2\pi}{3}+2k\pi,\qquad k\in\mathbb Z",
+                insight='Les deux points du premier tour correspondent à k = 0.',
+                spoken=(
+                    'Au premier tour, on lit pi sur trois et deux pi sur trois. Pour chaque angle, on ajoute '
+                    'un nombre entier de tours, positifs ou négatifs. Les deux familles sont nécessaires.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

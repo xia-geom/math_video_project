@@ -25,6 +25,7 @@ from manim import (
 
 from tools import tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -47,12 +48,14 @@ MathTex.set_default(color=BLACK)
 
 
 class PeriodeLongueurOndeFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Comparons une photographie et un enregistrement au même endroit.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons mesurer une distance et une durée, suivre la propagation d’une onde, relier ces mesures, puis les vérifier sur une autre onde.',
             narration=narration,
         )
         self._question()
@@ -330,9 +333,21 @@ class PeriodeLongueurOndeFR(TeachingScene):
                 'À position fixée, mesurer une durée.',
                 'La vitesse relie longueur d’onde et période.',
             ),
-            'y(x,t)=3\\sin\\left(\\frac{2\\pi}{5}x-4\\pi t\\right)',
-            'En mètres et secondes :\nlongueur d’onde, période, vitesse et sens ?',
+            r"y(x,t)=3\sin\left(\frac{2\pi}{5}x+4\pi t\right)",
+            'Le signe du terme en temps change. Dans quel sens va l’onde ?',
             recap_spoken='À temps fixé, mesurer une distance. À position fixée, mesurer une durée. La vitesse relie longueur d’onde et période.',
-            practice_spoken='Reprenez cette onde, avec positions et hauteurs en mètres et temps en secondes. Retrouvez la longueur d’onde, la période et la vitesse, en précisant le sens de propagation.',
+            practice_spoken=(
+                'Remplaçons le signe moins par un signe plus devant le terme en temps. Quels sont '
+                'maintenant le sens et la vitesse de propagation, en mètres par seconde ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"\frac{2\pi}{5}x+4\pi t=C\quad\Longrightarrow\quad x=x_0-10t",
+                insight='Même période et même longueur d’onde, mais sens opposé.',
+                spoken=(
+                    'Pour suivre une crête, gardons la phase constante. Quand le temps augmente d’une seconde, '
+                    'la position diminue de dix mètres. La célérité reste de dix mètres par seconde. C’est le '
+                    'sens de propagation qui s’inverse.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

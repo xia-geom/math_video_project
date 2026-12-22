@@ -26,13 +26,35 @@ Les énoncés et les réponses du manuel et du cahier sont inchangés.
 | Capsules | Ancrage dans le cours | Ce que l’étudiant peut vérifier |
 | --- | --- | --- |
 | 01 | Manuel 2.1, cahier 2.1 A | Distinguer le signe du coefficient et celui de la valeur substituée. Le degré total vaut 3 et la valeur au point (2, −1) vaut −15. La lettre Q distingue cet exemple du polynôme à une variable tracé ensuite. |
+| 02–05 | Cahier 2.4 A, 1.4 C, 1.2 B et 3.1 B | Vérifier de quel côté de la borne une inéquation est vraie, conserver la valeur absolue en extrayant un carré, distinguer le signe de la base et celui du résultat, puis croiser deux conditions de domaine. |
 | 06 | Manuel 4.1–4.2, cahier 4.5 A | Comprendre le rôle du coefficient non nul. Retirer les carrés des entrées révèle une suite de pas 4. Le modèle obtenu reproduit les cinq observations. |
+| 07–09 | Cahier 3.7, 3.8 et 3.4 | Distinguer un extremum local du maximum global, déterminer quelle règle s’applique à une frontière et conserver le domaine du quotient après simplification. |
+| 10–11 | Cahier 3.4 et 3.5 | Calculer les composées dans les deux sens. Restreindre une parabole à une branche avant d’inverser la correspondance. |
+| 12–15 | Cahier 4.3 B, 5.3 A, 4.2 A et 5.1 B | Relier un minimum strictement positif à l’absence de racine réelle, interpréter les multiplicités, compléter géométriquement le carré, puis distinguer un trou d’une asymptote. |
 | 16 | Manuel 6.1 | Déduire le facteur d’une demi-heure, puis passer des puissances rationnelles aux exposants réels. L’existence et l’unicité du prolongement continu sont admises. |
+| 17 | Cahier 7.1 C | Lire dans un arbre pourquoi trois premiers choix suivis chacun de quatre possibilités donnent douze résultats. |
 | 18–19 | Manuel 7.2–7.4 | Relier chaque division à des groupes de même taille. Compter la sélection vide et distinguer l’ordre d’un comité des étiquettes invisibles d’un mot. |
+| 20–21 | Cahier 8.1 A et 9.1 A | Choisir les issues élémentaires d’un modèle de probabilité et distinguer les coordonnées d’un point de celles d’un déplacement. |
 | 22–24 | Manuel 9.2 et 9.8, cahier 9.8 B, manuel et cahier 10.5 | Déduire le milieu d’un demi-déplacement, introduire le produit scalaire en coordonnées et vérifier l’appartenance à un plan. Quand la somme imposée passe de 4 à 6, le paramètre passe de 1/2 à 3/2. |
 | 25–27 | Sections 11.1, 11.3–11.4 et 12.5 | Lire une entrée de matrice, comparer les ordres de composition, expliquer une puissance par une transformation répétée et vérifier l’inverse par multiplication. |
 | 28–30 | Cahier 12.2, 12.6, 12.8 et 13.2–13.3 | Éliminer les deux inconnues à tour de rôle. Distinguer les colonnes de Cramer. Justifier la borne 14 en additionnant les contraintes et vérifier où elle est atteinte. |
 | 31–33 | Cahier 14.2 B, 15.1 B, 15.2 A et 15.3 A | Distinguer le point du cercle et celui du graphe. Choisir la tangente pour une hauteur et reconnaître l’angle compris pour calculer le côté opposé. |
+| 34–37 | Cahier 16.3 B et 15.1 A, deux activités autonomes | Vérifier la branche choisie pour une fonction trigonométrique réciproque, relier le demi-périmètre du disque à son aire, comparer les aires dans une preuve de Pythagore et développer une somme indicée. |
+
+## Des exemples aux erreurs fréquentes
+
+Les 36 capsules de diagnostic donnent un temps de recherche avant de montrer
+la correction. Le repère du cahier désigne le point de départ. Certaines
+questions finales modifient une hypothèse de l’exercice déjà résolu.
+
+| Capsule | Ce qui change | Contrôle attendu |
+| --- | --- | --- |
+| 45 | Le quotient peut maintenant être nul. | Inclure −2, sans réintroduire 3 qui annule le dénominateur. |
+| 52 | L’atelier doit fabriquer au moins une unité du second produit. | La borne passe de 10 à 9 et le couple (4, 1) l’atteint. |
+| 57 | Le signe du terme temporel change dans la phase. | La propagation s’inverse. La célérité reste de 10 m/s. |
+| 62 | « Au moins 10 » devient « plus de 10 ». | Trois couples sur 36 conviennent, donc la probabilité vaut 1/12. |
+| 68 | Le vecteur directeur est remplacé par son opposé. | La composante signée change de signe et le projeté reste inchangé. |
+| 72 | On observe le temps 8 entre le minimum et le maximum suivant. | La courbe remonte et passe par sa médiane de hauteur 9. |
 
 ## Contrôle et suite de la révision
 

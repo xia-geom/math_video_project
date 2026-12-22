@@ -16,6 +16,7 @@ from manim import (
     Axes,
     Circumscribe,
     Create,
+    DashedLine,
     Dot,
     FadeIn,
     FadeOut,
@@ -48,6 +49,8 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    assert_card_fits,
+    capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -153,6 +156,10 @@ SCRIPT = [
 ]
 
 
+def workbook_height(x):
+    return 2*x**2 + 4*x + 5
+
+
 def proportional_axes(x_range, y_range, unit_size=0.75, font_size=22):
     x_span = x_range[1] - x_range[0]
     y_span = y_range[1] - y_range[0]
@@ -180,12 +187,14 @@ class _NoVoiceTracker:
 LESSON_TITLE = 'Racines et hauteur zéro'
 LESSON_OBJECTIVE = 'Relier les racines d’une fonction\naux points du graphe de hauteur zéro.'
 CHAPTERS = ('Observer une hauteur zéro', 'Relier racine et facteur', 'Vérifier un produit')
-CHAPTER_CUES = ('Observons comment une hauteur devient nulle.', 'Relions maintenant la racine à un facteur algébrique.', 'Vérifions les racines d’un produit et les points du graphe.')
+CHAPTER_CUES = ('Dans cette capsule, nous allons repérer une hauteur nulle, relier une racine à un facteur, puis vérifier une factorisation.', 'Relions maintenant la racine à un facteur algébrique.', 'Vérifions les racines d’un produit et les points du graphe.')
 RECAP = ('Une racine est une valeur d’entrée où f(x) vaut zéro.', 'La racine a correspond au point (a, 0).', 'Vérifier les racines par substitution.')
 PRACTICE_TEX = 'g(x)=(x-2)(x+1)'
 PRACTICE_TASK = 'Retrouvez les racines\net les points correspondants sur le graphe.'
 
 class RacineHauteurZeroFR(VoiceoverScene if VoiceoverScene is not None else Scene):
+    capsule_protocol = True
+
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
         if os.getenv("MANIM_DISABLE_VOICEOVER", "").lower() in {"1", "true", "yes"}:
@@ -213,7 +222,7 @@ class RacineHauteurZeroFR(VoiceoverScene if VoiceoverScene is not None else Scen
     @contextmanager
     def narrated(self, item: dict[str, str]):
         if self._voiceover_enabled:
-            with self.voiceover(text=item["ssml"], subcaption=item["caption"]) as tracker:
+            with self.voiceover(text=item["ssml"], subcaption=tts.strip_ssml(item["ssml"])) as tracker:
                 yield tracker
         else:
             yield _NoVoiceTracker()
@@ -223,7 +232,7 @@ class RacineHauteurZeroFR(VoiceoverScene if VoiceoverScene is not None else Scen
             super().wait_until_bookmark(mark)
 
     def _card_narration(self, spoken):
-        return self.narrated({"ssml": tts.ssml(spoken), "caption": spoken})
+        return self.narrated({"ssml": tts.ssml(spoken)})
 
     def _chapter(self, active, *, preserve_content=False):
         play_chapter_outline(self, CHAPTERS, active, CHAPTER_CUES[active],
@@ -233,7 +242,10 @@ class RacineHauteurZeroFR(VoiceoverScene if VoiceoverScene is not None else Scen
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=f'Une racine est une valeur d’entrée où f de x vaut zéro. La racine {tts.char("a")} correspond au point d’abscisse {tts.char("a")} et d’ordonnée zéro. Vérifier les racines par substitution.',
+            recap_spoken=(
+                f'Une racine est une entrée pour laquelle {tts.char("f")} de {tts.X} vaut zéro. '
+                f'La racine {tts.char("a")} correspond au point d’abscisse {tts.char("a")} '
+                'et d’ordonnée zéro. Vérifiez les racines par substitution.'),
             practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
             narration=self._card_narration,
         )
@@ -248,8 +260,8 @@ class RacineHauteurZeroFR(VoiceoverScene if VoiceoverScene is not None else Scen
         accent = BLACK
         ink = BLACK
 
-        title = Text("Une racine, c'est une hauteur zéro", font_size=42)
-        title.to_edge(UP, buff=0.25)
+        title = capsule_heading("Une racine donne une hauteur nulle", font_size=37)
+        title.to_edge(UP, buff=0.38)
 
         # ------------------------------------------------------------------
         # Opening: begin with the question, not the formal notation.
@@ -291,7 +303,7 @@ class RacineHauteurZeroFR(VoiceoverScene if VoiceoverScene is not None else Scen
 
         graph = axes.plot(f, x_range=[-0.5, 3.5], color=ink, stroke_width=4)
         graph_label = MathTex(r"f(x)=x-2").scale(0.88)
-        graph_label.next_to(title, DOWN, buff=0.14)
+        graph_label.next_to(title, DOWN, buff=0.14).set_x(0)
 
         x_tracker = ValueTracker(3.25)
 
@@ -444,7 +456,7 @@ class RacineHauteurZeroFR(VoiceoverScene if VoiceoverScene is not None else Scen
         # Act 3: algebra now has its own uncluttered screen.
         # ------------------------------------------------------------------
         factor_title = Text("Pourquoi x − 2 donne-t-il une racine en 2 ?", font_size=31)
-        factor_title.next_to(title, DOWN, buff=0.28)
+        factor_title.next_to(title, DOWN, buff=0.28).set_x(0)
 
         factor_formula = MathTex(r"f(x)=x-2").scale(1.12)
         substitution = MathTex(r"f(2)=2-2=0").scale(1.12).set_color(accent)
@@ -500,7 +512,7 @@ class RacineHauteurZeroFR(VoiceoverScene if VoiceoverScene is not None else Scen
         # Act 4: calculations first, graph second. Nothing sits on the graph.
         # ------------------------------------------------------------------
         product_formula = MathTex(r"g(x)=(x-2)(x+1)").scale(1.08)
-        product_formula.next_to(title, DOWN, buff=0.18)
+        product_formula.next_to(title, DOWN, buff=0.18).set_x(0)
 
         calc_two = VGroup(
             MathTex(r"x=2").scale(1.0),
@@ -594,5 +606,58 @@ class RacineHauteurZeroFR(VoiceoverScene if VoiceoverScene is not None else Scen
             run_time=0.6,
         )
 
-        # ------------------------------------------------------------------
+        self.play(FadeOut(title), FadeOut(product_formula), run_time=0.5)
+        self._workbook_example()
         self._close_lesson()
+
+    def _workbook_example(self):
+        # MAT0339, cahier 4.3 B. Prove the bound beyond the graph's viewport.
+        heading = capsule_heading("Une parabole a-t-elle toujours un zéro ?")
+        formula = MathTex(r"p(x)=2x^2+4x+5", font_size=42)
+        square = MathTex(r"p(x)=2(x+1)^2+3", font_size=42)
+        bound = MathTex(r"(x+1)^2\ge 0\ \Longrightarrow\ p(x)\ge 3", font_size=38)
+        result = MathTex(r"p(-1)=3\quad\text{et aucun zéro réel}", font_size=36)
+        discriminant = MathTex(r"\Delta=4^2-4\cdot2\cdot5=-24<0", font_size=36)
+        work = VGroup(formula, square, bound, result, discriminant).arrange(DOWN, buff=0.48)
+
+        axes = Axes(x_range=[-3, 2, 1], y_range=[0, 7, 1], x_length=3.1,
+                    y_length=4.34, tips=False, axis_config={"color": BLACK})
+        labels = axes.get_axis_labels(MathTex("x", font_size=30), MathTex("y", font_size=30))
+        labels[1].next_to(axes.y_axis, UP, buff=0.12)
+        curve = axes.plot(workbook_height,
+                          x_range=[-1 - np.sqrt(2), -1 + np.sqrt(2)], color=BLACK)
+        vertex = Dot(axes.c2p(-1, 3), color=BLACK)
+        guides = VGroup(DashedLine(axes.c2p(-1, 0), vertex.get_center(), color=BLACK),
+                        DashedLine(axes.c2p(0, 3), vertex.get_center(), color=BLACK),
+                        MathTex("-1", font_size=28).next_to(axes.c2p(-1, 0), DOWN, buff=0.20),
+                        MathTex("3", font_size=28).next_to(axes.c2p(0, 3), RIGHT, buff=0.20))
+        plot = VGroup(axes, labels, curve, guides, vertex)
+        body = VGroup(plot, work).arrange(RIGHT, buff=1.2).move_to(DOWN * 0.55)
+        card = VGroup(heading, body)
+        assert_card_fits(card)
+
+        self.play(FadeIn(heading), FadeIn(formula), FadeIn(axes), FadeIn(labels), run_time=0.6)
+        with self._card_narration("Combien de zéros réels possède ce polynôme ? "
+                                  "Peut-on répondre sans résoudre l’équation ?"):
+            self.wait(3)
+        self.wait(2)
+        with self._card_narration(f"Développez le carré de {tts.X} plus un. "
+                                  "En doublant, on retrouve les deux premiers termes et une constante de deux. "
+                                  "Il faut encore ajouter trois pour obtenir cinq."):
+            self.play(FadeIn(square), run_time=0.5)
+            self.wait(4)
+        with self._card_narration("Un carré réel est toujours positif ou nul. "
+                                  "La hauteur est donc au moins trois, même au-delà du dessin."):
+            self.play(FadeIn(bound), Create(curve), run_time=1.2)
+            self.wait(3)
+        with self._card_narration("Pour moins un, le carré s’annule. La hauteur minimale vaut trois. "
+                                  "La parabole reste au-dessus de l’axe horizontal. Il n’y a aucun zéro réel."):
+            self.play(FadeIn(guides), FadeIn(vertex), FadeIn(result), run_time=0.6)
+            self.wait(4)
+        with self._card_narration("On peut vérifier avec le discriminant du chapitre quatre. "
+                                  "Le carré du coefficient du terme linéaire vaut seize. "
+                                  "On retire quatre fois deux fois cinq. On obtient moins vingt-quatre. "
+                                  "Ce signe négatif confirme l’absence de zéro réel."):
+            self.play(FadeIn(discriminant), run_time=0.5)
+            self.wait(4)
+        self.play(FadeOut(card), run_time=0.5)

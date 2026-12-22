@@ -27,7 +27,14 @@ from manim import (
 )
 from manim_voiceover import VoiceoverScene
 
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.teaching_chapters import (
+    CAPSULE_GREEN,
+    CAPSULE_LEFT_MARGIN,
+    PracticeSolution,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 from tools.teaching_voiceover import TeachingAzureService as AzureService
 from tools.tts import VOICE_ID, X, ssml, strip_ssml
 
@@ -49,6 +56,8 @@ class _NoVoiceTracker:
 
 
 class ImplicationEtEquivalenceFR(VoiceoverScene):
+    capsule_protocol = True
+
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -95,7 +104,7 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
     def construct(self) -> None:
         self._setup_voiceover()
         play_lesson_opening(self, 'Implication et équivalence', 'Distinguer une implication de sa réciproque\net vérifier les deux sens d’une équivalence.', narration=self.chapter_narration)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par la question et les données.', narration=self.chapter_narration)
+        play_chapter_outline(self, CHAPTERS, 0, 'Dans cette capsule, nous allons tester le sens d’une implication, comparer les ensembles de solutions, puis retrouver une équivalence.', narration=self.chapter_narration)
 
         self._opening_question()
         self._tempting_reversal()
@@ -108,9 +117,21 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
 
         play_lesson_closing(
             self, 'Implication et équivalence', ('Une implication affirme un seul sens.', 'Tester la réciproque séparément.', 'Une équivalence exige les deux sens.'),
-            'x^2=4\\quad\\Longrightarrow\\quad x=2\\ \\ ?', 'Trouvez un contre-exemple,\npuis une condition qui autorise le retour.',
+            r"x^2=4\quad\Longrightarrow\quad x=2\ \ ?", 'Dans quel sens l’implication est-elle vraie ?',
             recap_spoken='Une implication affirme un seul sens. Tester la réciproque séparément. Une équivalence exige les deux sens.',
-            practice_spoken='Reprenez x au carré égal quatre. Peut-on conclure que x vaut deux ? Cherchez un contre-exemple puis la condition manquante.', narration=self.chapter_narration,
+            practice_spoken=(
+                'Si le carré de x vaut quatre, peut-on affirmer que x vaut deux ? Testez aussi le sens '
+                'inverse.'
+            ),
+            solution=PracticeSolution(
+                formula=r"\{-2,2\}\not\subseteq\{2\},\qquad x=2\ \Longrightarrow\ x^2=4",
+                insight='Le nombre −2 réfute le premier sens.',
+                spoken=(
+                    'Moins deux a aussi pour carré quatre. La première implication est donc fausse. En '
+                    'revanche, si x vaut deux, son carré vaut bien quatre.'
+                ),
+            ),
+            narration=self.chapter_narration,
         )
 
 
@@ -125,8 +146,9 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
             weight="SEMIBOLD",
         )
         title.scale_to_fit_width(11.9)
-        header = VGroup(eyebrow, title).arrange(DOWN, buff=0.22)
-        header.to_edge(UP, buff=0.45)
+        title.set_color(CAPSULE_GREEN)
+        header = VGroup(eyebrow, title).arrange(DOWN, aligned_edge=LEFT, buff=0.22)
+        header.to_edge(UP, buff=0.5).to_edge(LEFT, buff=CAPSULE_LEFT_MARGIN)
 
         forward = MathTex(r"x=2", r"\Longrightarrow", r"x^2=4").scale(1.55)
         forward[1].set_color(ACCENT)
@@ -153,7 +175,7 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
             self.wait(1.0)
 
         self.play(
-            header.animate.scale(0.78).to_edge(UP, buff=0.28),
+            header.animate.scale(0.78).to_edge(UP, buff=0.5).to_edge(LEFT, buff=CAPSULE_LEFT_MARGIN),
             FadeOut(VGroup(forward, reverse, question_mark)),
             run_time=0.8,
         )
@@ -241,7 +263,7 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
             color=ACCENT,
             weight="SEMIBOLD",
         )
-        section_title.next_to(self.header, DOWN, buff=0.28)
+        section_title.set_color(CAPSULE_GREEN).next_to(self.header, DOWN, buff=0.28, aligned_edge=LEFT)
 
         p_label = MathTex(r"P:\quad x=2").scale(1.05)
         p_line = NumberLine(
@@ -269,7 +291,7 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
         q_plus_two = self._point_marker(q_line, 2, ACCENT)
 
         inclusion = MathTex(r"\{2\}\subset\{-2,2\}").scale(1.15)
-        inclusion.to_edge(RIGHT, buff=0.55).shift(DOWN * 0.5)
+        inclusion.to_edge(RIGHT, buff=0.73).shift(DOWN * 0.5)
         inclusion_box = SurroundingRectangle(inclusion, color=ACCENT, buff=0.17)
 
         spoken = ssml(
@@ -300,7 +322,7 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
 
         direction = MathTex(r"P\Longrightarrow Q").scale(1.28)
         direction.set_color(ACCENT)
-        direction.to_edge(DOWN, buff=0.32)
+        direction.to_edge(DOWN, buff=0.52)
 
         reverse_false = MathTex(r"Q\not\Longrightarrow P").scale(1.28)
         reverse_false.set_color(ERROR)
@@ -343,7 +365,7 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
             color=ACCENT,
             weight="SEMIBOLD",
         )
-        title.next_to(self.header, DOWN, buff=0.28)
+        title.set_color(CAPSULE_GREEN).next_to(self.header, DOWN, buff=0.28, aligned_edge=LEFT)
 
         q_box = RoundedRectangle(
             width=8.5,
@@ -384,7 +406,7 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
             r"S_P\subseteq S_Q",
         ).scale(1.15)
         implication[0].set_color(ACCENT)
-        implication.to_edge(DOWN, buff=0.36)
+        implication.to_edge(DOWN, buff=0.52)
 
         spoken = ssml(
             "Nous pouvons maintenant formuler l'idée générale. Dire P implique Q signifie que "
@@ -436,7 +458,7 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
             color=ACCENT,
             weight="SEMIBOLD",
         )
-        title.next_to(self.header, DOWN, buff=0.28)
+        title.set_color(CAPSULE_GREEN).next_to(self.header, DOWN, buff=0.28, aligned_edge=LEFT)
 
         statement = MathTex(r"x>2", r"\Longrightarrow", r"x^2>4").scale(1.35)
         statement[1].set_color(ACCENT)
@@ -499,7 +521,7 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
 
         reverse = MathTex(r"x^2>4", r"\not\Longrightarrow", r"x>2").scale(1.15)
         reverse[1].set_color(ERROR)
-        reverse.to_edge(DOWN, buff=0.28)
+        reverse.to_edge(DOWN, buff=0.52)
 
         spoken = ssml(
             f"Par exemple, {X} égale moins trois a un carré égal à neuf, donc supérieur à quatre. "
@@ -542,7 +564,7 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
             color=ACCENT,
             weight="SEMIBOLD",
         )
-        title.next_to(self.header, DOWN, buff=0.28)
+        title.set_color(CAPSULE_GREEN).next_to(self.header, DOWN, buff=0.28, aligned_edge=LEFT)
 
         broad_condition = MathTex(r"x^2=4").scale(1.35)
         broad_condition.move_to(UP * 1.55)
@@ -589,7 +611,7 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
             r"x^2=4\ \text{et}\ x\ge 0",
         ).scale(1.15)
         equivalence[1].set_color(GOOD)
-        equivalence.to_edge(DOWN, buff=0.3)
+        equivalence.to_edge(DOWN, buff=0.52)
 
         spoken = ssml(
             "On peut alors utiliser la double flèche. Une équivalence signifie que chaque direction "

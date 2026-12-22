@@ -55,6 +55,7 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -88,6 +89,8 @@ CHAPTERS = ('Lire un tableau organisé', 'Appliquer la matrice', 'Vérifier les 
 
 class MatricesLireEtAppliquerFR(BaseScene):
     """Interpret rows as outputs and columns as input components."""
+    capsule_protocol = True
+
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -122,8 +125,7 @@ class MatricesLireEtAppliquerFR(BaseScene):
 
     def _read_entry(self):
         """MAT0339 §11.1. Show why the order of the two indices matters."""
-        title = Text("Cahier 11.1 — Quelle est l’entrée demandée ?", font_size=38, weight="BOLD")
-        title.to_edge(UP, buff=0.6)
+        title = capsule_heading("Cahier 11.1 — Quelle est l’entrée demandée ?", font_size=38)
         matrix = Matrix([[1, 2, 3], [4, 5, 6]], left_bracket="(", right_bracket=")")
         question = VGroup(MathTex("A="), matrix, MathTex(r"\qquad a_{23}=\ ?")).arrange(RIGHT, buff=0.25)
         question.move_to(UP * 1.05)
@@ -170,19 +172,19 @@ class MatricesLireEtAppliquerFR(BaseScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Lire un tableau organisé. Donnons un sens aux lignes et aux colonnes.',
+                             'Dans cette capsule, nous allons lire un tableau de nombres, appliquer une matrice, vérifier les dimensions, puis observer une transformation du plan.',
                              narration=self._chapter_narration)
 
         # ------------------------------------------------------------------
         # 1. Central question
         # ------------------------------------------------------------------
-        title = Text("Du tableau à la règle", font_size=46, weight="BOLD")
+        title = capsule_heading("Du tableau à la règle")
         question = Text(
             "Une matrice est-elle seulement\nun tableau de nombres ?",
             font_size=35,
             line_spacing=0.92,
-        ).next_to(title, DOWN, buff=0.55)
-        title_group = VGroup(title, question).move_to(ORIGIN)
+        ).move_to(ORIGIN)
+        title_group = VGroup(title, question)
 
         caption = (
             "Une matrice est-elle seulement un tableau de nombres ? Non. Elle peut "

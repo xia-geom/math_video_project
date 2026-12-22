@@ -65,6 +65,7 @@ except ImportError:  # pragma: no cover - standalone syntax/preview fallback
     tts = _TTSFallback()
 
 from tools.teaching_chapters import (
+    capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -169,6 +170,8 @@ class VecteursR2R3FR(VoiceoverScene):
     est entièrement retiré avant le suivant, ce qui empêche les résidus de
     l'introduction UQAM et de la conclusion de se superposer au montage voisin.
     """
+    capsule_protocol = True
+
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -205,14 +208,10 @@ class VecteursR2R3FR(VoiceoverScene):
             self.wait(0.22)
 
     def _title(self, text: str, *, size: int = 44) -> Text:
-        title = Text(text, font_size=size, weight="SEMIBOLD")
-        title.to_edge(UP, buff=0.34)
-        return title
+        return capsule_heading(text, font_size=size, y=3.12)
 
     def _section_title(self, text: str) -> Text:
-        title = Text(text, font_size=33, weight="SEMIBOLD")
-        title.to_edge(UP, buff=0.30)
-        return title
+        return capsule_heading(text, font_size=33, y=3.12)
 
     @staticmethod
     def _place_left(mobject, *, x: float, y: float, max_width: float = 5.15):
@@ -292,6 +291,11 @@ class VecteursR2R3FR(VoiceoverScene):
         return origin + x * e_x + y * e_y + z * e_z
 
     def _chapter_narration(self, spoken):
+        # Speak the dimensions explicitly while keeping R² and R³ in the caption.
+        for symbol, dimension in (('R²', 'deux'), ('R³', 'trois')):
+            if self._voiceover_enabled and symbol in spoken:
+                name = tts.FRENCH_LETTER_NAMES['r']
+                spoken = spoken.replace(symbol, f'<sub alias="{name} {dimension}">{symbol}</sub>')
         return self.narrated(spoken)
 
     def _finish_lesson(self):
@@ -311,7 +315,7 @@ class VecteursR2R3FR(VoiceoverScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Déplacement et distance. Comparons deux trajets qui relient les mêmes points.',
+                             'Dans cette capsule, nous allons distinguer déplacement et distance, calculer une distance dans le plan, puis passer à trois dimensions.',
                              narration=self._chapter_narration)
 
         self._show_intro()
@@ -337,7 +341,7 @@ class VecteursR2R3FR(VoiceoverScene):
             "Deux positions, un milieu, une méthode",
             font_size=29,
             color=ACCENT,
-        ).next_to(title, DOWN, buff=0.22)
+        ).next_to(title, DOWN, buff=0.22).set_x(0)
 
         a = LEFT * 3.4 + DOWN * 1.05
         corner = a + RIGHT * 3.0  # Four units at the same 0.75 scale as the rise.

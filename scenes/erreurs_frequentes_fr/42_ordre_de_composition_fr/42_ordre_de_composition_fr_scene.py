@@ -41,7 +41,13 @@ except ImportError:
     AzureService = None
 
 import tools.tts as tts
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.teaching_chapters import (
+    PracticeSolution,
+    capsule_heading,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 
 CHAPTERS = ('Lire et calculer le premier ordre', 'Inverser l’ordre et comparer', 'Comparer les formules')
 
@@ -101,6 +107,8 @@ class _NoVoiceTracker:
 class CompositionNonCommutativeFR(
     VoiceoverScene if VoiceoverScene is not None else Scene
 ):
+    capsule_protocol = True
+
     def _setup_voiceover(self):
         self._voiceover_enabled = False
         if load_dotenv is not None:
@@ -221,14 +229,13 @@ class CompositionNonCommutativeFR(
         self.camera.background_color = WHITE
         self._setup_voiceover()
         play_lesson_opening(self, 'Ordre de composition', 'Comparer deux ordres de composition\navec les mêmes fonctions et la même entrée.', narration=self.narrated)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par la question et les données.', narration=self.narrated)
+        play_chapter_outline(self, CHAPTERS, 0, 'Dans cette capsule, nous allons calculer une première composition, inverser l’ordre des fonctions, puis comparer les deux formules.', narration=self.narrated)
 
         accent = BLACK
         reverse_color = BLACK
         warning = BLACK
 
-        title = Text("Erreur fréquente : changer l'ordre", font_size=42)
-        title.to_edge(UP, buff=0.28)
+        title = capsule_heading("Erreur fréquente : changer l'ordre", font_size=42, y=3.12)
         question = MathTex(r"g\circ f\stackrel{?}{=}f\circ g", font_size=52)
         question.move_to(UP * 0.6)
         prediction = Text(
@@ -242,7 +249,7 @@ class CompositionNonCommutativeFR(
             self.wait_for_narration(tracker, 1.7, fallback=1.8)
 
         definitions = self.definition_strip(accent)
-        definitions.next_to(title, DOWN, buff=0.22)
+        definitions.next_to(title, DOWN, buff=0.22).set_x(0)
 
         with self.narrated(SCRIPT["definitions"]) as tracker:
             self.play(FadeOut(question), FadeOut(prediction), run_time=0.6)
@@ -334,7 +341,7 @@ class CompositionNonCommutativeFR(
             self.wait_for_narration(tracker, 3.4)
 
         value_comparison = MathTex(r"25\neq 9", font_size=48, color=warning)
-        value_comparison.to_edge(DOWN, buff=0.25)
+        value_comparison.to_edge(DOWN, buff=0.52)
 
         with self.narrated(SCRIPT["compare_values"]) as tracker:
             self.play(Write(value_comparison), run_time=0.8)
@@ -393,7 +400,19 @@ class CompositionNonCommutativeFR(
             self.wait_for_narration(tracker, 2.1)
         play_lesson_closing(
             self, 'Ordre de composition', ('La fonction à droite s’applique en premier.', 'Comparer les deux ordres sur la même entrée.', 'La composition n’est pas commutative en général.'),
-            'f(x)=2x+1,\\quad g(x)=x^2,\\quad x=2', 'Calculez (g ∘ f)(2) et (f ∘ g)(2).',
+            r"f(x)=2x-3,\qquad g(x)=x^2+1", 'Les deux compositions coïncident-elles en zéro ?',
             recap_spoken='La fonction à droite s’applique en premier. Comparer les deux ordres sur la même entrée. La composition n’est pas commutative en général.',
-            practice_spoken='Reprenez f de x égal deux x plus un et g de x égal x au carré. Calculez les deux compositions en deux et comparez.', narration=self.narrated,
+            practice_spoken=(
+                'Appliquez les deux fonctions dans chaque ordre en partant de zéro. Les composées '
+                'peuvent-elles être égales ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"f(g(0))=f(1)=-1,\qquad g(f(0))=g(-3)=10",
+                insight='Un seul désaccord suffit à distinguer les composées.',
+                spoken=(
+                    'En commençant par g, on passe de zéro à un, puis à moins un. En commençant par f, on '
+                    'passe de zéro à moins trois, puis à dix. Les composées sont donc différentes.'
+                ),
+            ),
+            narration=self.narrated,
         )

@@ -18,6 +18,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -40,6 +41,8 @@ MathTex.set_default(color=BLACK)
 
 
 class InequationDenominateurSigneFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
@@ -47,7 +50,7 @@ class InequationDenominateurSigneFR(TeachingScene):
             self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration,
         )
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Vérifions pourquoi on ne peut pas effacer le dénominateur.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons repérer une multiplication risquée, étudier les signes, ramener une comparaison à zéro, puis vérifier les extrémités des intervalles.',
             narration=narration,
         )
         self._false_shortcut()
@@ -279,9 +282,20 @@ class InequationDenominateurSigneFR(TeachingScene):
                 'Comparer à zéro, puis étudier les signes.',
                 'Justifier chaque extrémité de la solution.',
             ),
-            '\\frac{x+2}{x-3}>0',
-            'Donnez les intervalles et leurs extrémités.',
+            r"\frac{x+2}{x-3}\geq 0",
+            'Que change le passage de > à ≥ aux extrémités ?',
             recap_spoken='Exclure les zéros du dénominateur. Comparer à zéro, puis étudier les signes. Justifier chaque extrémité de la solution.',
-            practice_spoken='Reprenez le quotient de x plus deux par x moins trois, strictement positif. Retrouvez les intervalles et justifiez leurs extrémités.',
+            practice_spoken=(
+                'Reprenez l’inéquation en autorisant aussi l’égalité à zéro. Quelle extrémité faut-il '
+                'inclure ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"S={]}\!-\infty,-2]\ \cup\ {]}3,+\infty[",
+                insight='Le zéro est admis. Le dénominateur nul reste interdit.',
+                spoken=(
+                    'Les facteurs ont le même signe à gauche de moins deux et à droite de trois. On ajoute '
+                    'moins deux, où la fraction vaut zéro. Trois reste interdit.'
+                ),
+            ),
             narration=narration,
         )

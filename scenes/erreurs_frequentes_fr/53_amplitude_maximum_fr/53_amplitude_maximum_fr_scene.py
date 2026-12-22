@@ -17,6 +17,7 @@ from manim import (
 )
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -35,12 +36,14 @@ config.background_color = WHITE
 
 
 class AmplitudeMaximumFR(TeachingScene):
+    capsule_protocol = True
+
     def construct(self):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE, narration=narration)
         play_chapter_outline(
-            self, CHAPTERS, 0, 'Commençons par distinguer coefficient, amplitude et maximum.',
+            self, CHAPTERS, 0, 'Dans cette capsule, nous allons distinguer les hauteurs du graphe, mesurer et vérifier l’amplitude, puis appliquer la règle générale à une autre fonction.',
             narration=narration,
         )
         self._question()
@@ -80,7 +83,7 @@ class AmplitudeMaximumFR(TeachingScene):
         oscillation = self.formula(r'-4\le-4\cos(3x)\le4', 46)
         shifted = self.formula(r'-2\le f(x)\le6', 52, BLACK)
         median = self.formula(r'D=2', 46, BLACK)
-        self.new_page('La translation change les hauteurs', cosine, oscillation,
+        self.new_page('Décaler la courbe verticalement', cosine, oscillation,
                       shifted, median, gap=0.38)
         self.explain(
             'Le cosinus prend toutes les valeurs entre moins un et un. En le '
@@ -200,12 +203,24 @@ class AmplitudeMaximumFR(TeachingScene):
             self, LESSON_TITLE,
             (
                 'L’amplitude est l’écart maximal à la médiane.',
-                'La translation change les hauteurs extrêmes.',
+                'Une translation verticale décale les extrêmes.',
                 'Le signe du coefficient réfléchit la courbe.',
             ),
-            'g(x)=3\\sin(2x)-1',
-            'Sur les réels :\namplitude, médiane, maximum et minimum ?',
-            recap_spoken='L’amplitude est l’écart maximal à la médiane. La translation change les hauteurs extrêmes. Le signe du coefficient réfléchit la courbe.',
-            practice_spoken='Reprenez trois sinus de deux x, moins un. Sur tous les réels, trouvez son amplitude, sa médiane, son maximum et son minimum.',
+            r"f(x)=-4\cos(3x)+2",
+            'Extrêmes, période et deux premiers maxima pour x > 0 ?',
+            recap_spoken='L’amplitude est l’écart maximal à la médiane. Une translation verticale décale les extrêmes. Le signe du coefficient réfléchit la courbe.',
+            practice_spoken=(
+                'Trouvez le minimum et le maximum. Quelle est la période ? Où se trouvent les deux '
+                'premiers maxima d’abscisse strictement positive ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"\min f=-2,\quad\max f=6,\quad T=\tfrac{2\pi}{3},\quad x_1=\tfrac{\pi}{3},\quad x_2=\pi",
+                insight='Le coefficient négatif place le maximum au cosinus −1.',
+                spoken=(
+                    'Quand le cosinus vaut un, on obtient moins deux. Quand il vaut moins un, on obtient six. '
+                    'Le premier maximum survient en pi sur trois. Ajoutez une période de deux pi sur trois. Le '
+                    'suivant survient en pi.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

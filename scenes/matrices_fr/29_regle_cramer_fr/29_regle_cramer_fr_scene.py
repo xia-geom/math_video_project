@@ -41,6 +41,8 @@ CHAPTERS = ('Système et condition', 'Remplacer une colonne', 'Vérifier et trai
 
 
 class RegleCramerFR(TeachingScene):
+    capsule_protocol = True
+
     def _chapter_narration(self, spoken):
         if self.silent:
             from contextlib import nullcontext
@@ -63,7 +65,7 @@ class RegleCramerFR(TeachingScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Système et condition. Écrivons le système et vérifions le déterminant.',
+                             'Dans cette capsule, nous allons vérifier la condition d’application de la règle de Cramer, remplacer une colonne, traiter le cas du déterminant nul, puis nous exercer.',
                              narration=self._chapter_narration)
         a = self.panel(self.formula(r'\begin{cases}2x+y=5\\x-y=1\end{cases}', 40))
         b = self.formula(r'\begin{pmatrix}2&1\\1&-1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}5\\1\end{pmatrix}', 38)

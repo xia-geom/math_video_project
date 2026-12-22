@@ -24,6 +24,7 @@ from manim import (
 
 from tools import tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -260,9 +261,22 @@ class CasAmbiguSinusFR(TeachingScene):
                 'Chaque candidat doit laisser un angle positif.',
                 'Une figure aplatie ne compte pas.',
             ),
-            'A=30^\\circ,\\qquad a=7,\\qquad b=10',
-            'Combien de triangles non aplatis ?\nDéterminer leurs angles.',
+            r"A=40^\circ,\qquad a=7,\qquad b=10",
+            'Combien de triangles ? Vérifiez les deux angles possibles.',
             recap_spoken='Un même sinus peut donner deux angles. Chaque candidat doit laisser un troisième angle strictement positif. Une figure aplatie ne compte pas comme triangle.',
-            practice_spoken=f'Reprenez un angle A de trente degrés et les côtés {tts.char("a")} de longueur sept et b de longueur dix, opposés aux angles de même lettre. Combien de triangles non aplatis obtient-on ? Déterminez leurs angles.',
+            practice_spoken=(
+                'L’angle mesure quarante degrés. Le côté opposé mesure sept et l’autre côté connu mesure '
+                'dix. Combien de triangles peut-on construire ?'
+            ),
+            solution=PracticeSolution(
+                formula=r"\sin B=\frac{10\sin40^\circ}{7},\quad B\approx66{,}7^\circ\ \text{ou}\ 113{,}3^\circ",
+                insight='Les angles restants valent environ 73,3° et 26,7°.',
+                spoken=(
+                    'La loi des sinus donne un premier angle d’environ soixante-six virgule sept degrés. Son '
+                    'supplémentaire vaut environ cent treize virgule trois degrés. En ajoutant quarante '
+                    'degrés, les deux sommes restent inférieures à cent quatre-vingts degrés. Deux triangles '
+                    'conviennent.'
+                ),
+            ),
             narration=None if self.silent else self.chapter_narration,
         )

@@ -39,6 +39,8 @@ def cosine_side(a, b, angle_radians):
 
 
 class LoisSinusCosinusFR(TeachingScene):
+    capsule_protocol = True
+
     def chapter_narration(self, spoken):
         return self.voiceover(text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken))
 
@@ -68,7 +70,7 @@ class LoisSinusCosinusFR(TeachingScene):
         self.setup_narration()
         narration = None if self.silent else self.chapter_narration
         play_lesson_opening(self, 'Lois des sinus et des cosinus', 'Choisir une loi adaptée aux données\net associer chaque côté à l’angle opposé.', narration=narration)
-        play_chapter_outline(self, CHAPTERS, 0, 'Commençons par les données et la question.', narration=narration)
+        play_chapter_outline(self, CHAPTERS, 0, 'Dans cette capsule, nous allons associer côtés et angles avec la loi des sinus, appliquer la loi des cosinus, puis choisir et vérifier la loi qui convient à un triangle.', narration=narration)
         pa, pb, pc = [-2, -0.9, 0], [2, -0.9, 0], [0.6, 1.4, 0]
         sa, sb, sc = Line(pb, pc, color=BLACK), Line(pa, pc, color=BLACK), Line(pa, pb, color=BLACK)
         diagram = VGroup(sa, sb, sc,

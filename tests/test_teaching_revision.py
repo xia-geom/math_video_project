@@ -17,6 +17,7 @@ from pydub import AudioSegment
 from tools import tts
 from tools.branding import INTRO_TIMING, play_uqam_intro
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -196,6 +197,9 @@ def test_mat0339_authored_cards_fit_at_their_actual_sizes(entry, tmp_path, monke
     recap, practice_tex, task = map(ast.literal_eval, closing.args[2:5])
     spoken = {kw.arg: spoken_literal(kw.value) for kw in closing.keywords
               if kw.arg in {'recap_spoken', 'practice_spoken'}}
+    reveal = next(kw.value for kw in closing.keywords if kw.arg == 'solution')
+    assert isinstance(reveal, ast.Call) and reveal.func.id == 'PracticeSolution'
+    solution = PracticeSolution(**{kw.arg: spoken_literal(kw.value) for kw in reveal.keywords})
     chapters = authored['CHAPTERS']
     assert len(chapters) in {3, 4}
     boundaries = sorted(
@@ -221,6 +225,17 @@ def test_mat0339_authored_cards_fit_at_their_actual_sizes(entry, tmp_path, monke
             play_chapter_outline(scene, chapters, active, ast.literal_eval(boundary.args[3]))
         play_lesson_closing(scene, authored['LESSON_TITLE'], recap, practice_tex, task,
                             **spoken)
+        # Preserve legacy geometry coverage above. The real course now holds
+        # both the prompt and the correction on screen at the same time.
+        capsule = SimpleNamespace(mobjects=[], page=None, camera=SimpleNamespace(),
+                                  renderer=scene.renderer, play=scene.play, wait=scene.wait,
+                                  remove=scene.remove, capsule_protocol=True)
+        play_lesson_opening(capsule, authored['LESSON_TITLE'], authored['LESSON_OBJECTIVE'])
+        for active, boundary in enumerate(boundaries):
+            play_chapter_outline(capsule, chapters, active, ast.literal_eval(boundary.args[3]))
+        play_lesson_closing(capsule, authored['LESSON_TITLE'], recap, practice_tex, task,
+                            solution=solution, **spoken)
+        assert capsule.chapter_review_events[-3]['math'] == solution.formula
 
 
 def test_card_narration_uses_the_shared_ssml_profile_and_plain_caption():

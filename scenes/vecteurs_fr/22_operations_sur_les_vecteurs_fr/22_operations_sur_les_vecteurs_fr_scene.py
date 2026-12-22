@@ -67,6 +67,7 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -186,6 +187,8 @@ CHAPTERS = ('Additionner des déplacements', 'Multiplier par un scalaire', 'Sous
 
 class OperationsVecteursFR(BaseScene):
     """Addition, soustraction et multiplication scalaire des vecteurs."""
+    capsule_protocol = True
+
 
     # ------------------------------------------------------------------
     # Voiceover
@@ -239,10 +242,7 @@ class OperationsVecteursFR(BaseScene):
         self.wait(0.12)
 
     def make_heading(self, text: str) -> Text:
-        heading = Text(text, font_size=36, weight=SEMIBOLD)
-        if heading.width > 12.2:
-            heading.scale_to_fit_width(12.2)
-        return heading.to_edge(UP, buff=0.35)
+        return capsule_heading(text, font_size=36, y=3.12)
 
     def make_plane(
         self,
@@ -379,7 +379,7 @@ class OperationsVecteursFR(BaseScene):
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
                             narration=self._chapter_narration)
         play_chapter_outline(self, CHAPTERS, 0,
-                             'Additionner des déplacements. Relions deux déplacements et additionnons leurs composantes.',
+                             'Dans cette capsule, nous allons additionner des déplacements, multiplier un vecteur par un scalaire, soustraire à l’aide du vecteur opposé, puis calculer dans l’espace.',
                              narration=self._chapter_narration)
         # Some branding helpers retain their final logo as a scene mobject.
         # Start the lesson on a clean frame regardless of the helper version.
@@ -389,15 +389,14 @@ class OperationsVecteursFR(BaseScene):
         # --------------------------------------------------------------
         # 0. Central question
         # --------------------------------------------------------------
-        title = Text("Vecteurs — opérations", font_size=48, weight=SEMIBOLD)
+        title = capsule_heading("Enchaîner deux déplacements")
         question = Text(
             "Comment les coordonnées décrivent-elles un déplacement ?",
             font_size=33,
         )
         if question.width > 11.8:
             question.scale_to_fit_width(11.8)
-        opening_copy = VGroup(title, question).arrange(DOWN, buff=0.34)
-        opening_copy.to_edge(UP, buff=0.58)
+        question.next_to(title, DOWN, buff=0.34).set_x(0)
         start = LEFT * 2.7 + DOWN * 1.0
         corner = LEFT * 0.4 + DOWN * 0.15
         end = RIGHT * 1.45 + UP * 1.35

@@ -37,6 +37,7 @@ from manim_voiceover import VoiceoverScene
 
 from tools.teaching_chapters import (
     play_chapter_outline,
+    play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
@@ -64,7 +65,7 @@ class _NoVoiceTracker:
 LESSON_TITLE = 'Racine carrée et valeur absolue'
 LESSON_OBJECTIVE = 'Distinguer une racine carrée\ndes solutions d’une équation.'
 CHAPTERS = ('Tester une formule', 'Racine ou équation ?', 'Comprendre la valeur absolue', 'Démontrer par cas')
-CHAPTER_CUES = ('Testons la formule avec des nombres des deux signes.', 'Distinguons une racine carrée des solutions d’une équation.', 'Examinons ce que le carré conserve et ce qu’il perd.', 'Démontrons maintenant la formule selon le signe.')
+CHAPTER_CUES = ('Dans cette capsule, nous allons tester une formule, distinguer une racine carrée des solutions d’une équation, interpréter la valeur absolue, puis démontrer la formule par cas.', 'Distinguons une racine carrée des solutions d’une équation.', 'Examinons ce que le carré conserve et ce qu’il perd.', 'Démontrons maintenant la formule selon le signe.')
 RECAP = ('La racine carrée désigne une valeur non négative.', 'Une équation peut avoir plusieurs solutions.', 'La racine du carré de x vaut sa valeur absolue.')
 PRACTICE_TEX = '\\sqrt{(-4)^2}\\qquad u^2=16'
 PRACTICE_TASK = 'Calculez la racine carrée,\npuis donnez toutes les solutions de l’équation.'
@@ -76,6 +77,8 @@ class RacineCarreeValeurAbsolueFR(VoiceoverScene):
     distinguishes an equation from the principal square root, shows where the
     sign is lost, and finishes with a proof by cases.
     """
+    capsule_protocol = True
+
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -118,7 +121,8 @@ class RacineCarreeValeurAbsolueFR(VoiceoverScene):
 
     @staticmethod
     def heading(text: str) -> Text:
-        return Text(text, font_size=42, weight=BOLD).to_edge(UP, buff=0.30)
+        return Text(text, font_size=40, weight=BOLD, color="#008100").to_edge(
+            UP, buff=0.40).to_edge(LEFT, buff=0.65)
 
     @staticmethod
     def fit_width(mobject: Mobject, max_width: float = SAFE_WIDTH) -> Mobject:
@@ -183,6 +187,26 @@ class RacineCarreeValeurAbsolueFR(VoiceoverScene):
             narration=self._card_narration,
         )
 
+    def _workbook_example(self):
+        play_formula_steps(
+            self, "Cahier 1.4 C · Quel facteur peut-on sortir ?",
+            (
+                (r"\sqrt{180}-2\sqrt{20}+\sqrt{45}",
+                 "Quel carré parfait peut-on isoler sous chacune de ces trois racines ? "
+                 "Cherchez un facteur commun aux trois termes.", 9),
+                (r"\sqrt{36\cdot5}-2\sqrt{4\cdot5}+\sqrt{9\cdot5}",
+                 "On écrit chaque nombre comme un carré parfait multiplié par cinq. "
+                 "Les facteurs sont positifs, on peut donc séparer les racines.", 5),
+                (r"6\sqrt5-4\sqrt5+3\sqrt5=(6-4+3)\sqrt5=5\sqrt5",
+                 "Attention au terme du milieu. Moins deux fois la racine de quatre donne moins quatre. "
+                 "Il reste six moins quatre plus trois, soit cinq fois la racine de cinq.", 6),
+                (r"\sqrt{(-6)^2\cdot5}=|-6|\sqrt5=6\sqrt5",
+                 "Et si on écrit trente-six comme le carré de moins six ? La racine carrée reste "
+                 "non négative. On extrait donc la valeur absolue de moins six, c’est-à-dire six.", 6),
+            ),
+            narration=self._card_narration,
+        )
+
     def construct(self) -> None:
         self._setup_voiceover()
         play_lesson_opening(self, LESSON_TITLE, LESSON_OBJECTIVE,
@@ -193,11 +217,7 @@ class RacineCarreeValeurAbsolueFR(VoiceoverScene):
         # ------------------------------------------------------------------
         # PART 0 — Central question
         # ------------------------------------------------------------------
-        title = Text(
-            "Racine carrée et valeur absolue",
-            font_size=48,
-            weight=BOLD,
-        ).to_edge(UP, buff=0.42)
+        title = self.heading("Racine carrée et valeur absolue")
         question = MathTex(r"\sqrt{x^2}\stackrel{?}{=}x").scale(1.78)
         question.shift(UP * 0.42)
         prompt = Text(
@@ -231,7 +251,7 @@ class RacineCarreeValeurAbsolueFR(VoiceoverScene):
         # ------------------------------------------------------------------
         section = self.heading("Tester la formule")
         case_label = Text("Premier essai : x = 4", font_size=29, color=ACCENT)
-        case_label.next_to(section, DOWN, buff=0.46)
+        case_label.next_to(section, DOWN, buff=0.46).set_x(0)
 
         calculation = MathTex(r"\sqrt{4^2}=\sqrt{16}=4").scale(1.38)
         calculation.move_to(UP * 0.65)
@@ -510,7 +530,7 @@ class RacineCarreeValeurAbsolueFR(VoiceoverScene):
             "La valeur absolue conserve la distance à zéro",
             font_size=32,
             weight=BOLD,
-        ).next_to(section, DOWN, buff=0.45)
+        ).next_to(section, DOWN, buff=0.45).set_x(0)
         number_line = NumberLine(
             x_range=[-5, 5, 1],
             length=10.2,
@@ -593,7 +613,7 @@ class RacineCarreeValeurAbsolueFR(VoiceoverScene):
             "Une racine carrée est toujours non négative.",
             font_size=29,
             color=ACCENT,
-        ).next_to(section, DOWN, buff=0.42)
+        ).next_to(section, DOWN, buff=0.42).set_x(0)
 
         positive_box = self.card(5.65, 4.15)
         negative_box = self.card(5.65, 4.15)
@@ -666,4 +686,5 @@ class RacineCarreeValeurAbsolueFR(VoiceoverScene):
         self.clear_stage()
 
         # ------------------------------------------------------------------
+        self._workbook_example()
         self._close_lesson()
