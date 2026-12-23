@@ -168,6 +168,55 @@ readability, motion and final-resolution checks, plus resolved findings.
 Narrated completion additionally requires full listening and audiovisual timing.
 Publication approval remains separate and `release_ready` stays false.
 
+## Check the narrated MP4 and SRT together
+
+Use the same reviewed teaching environment and the same voice and pacing
+settings as the render. Keep the original audit directory, including its
+`videos/` tree and retained audio evidence. The narrated runner checks the
+matching UTF-8 SRT before cleaning up its media cache. It records the number
+of cues and the subtitle SHA-256 in each lesson's `STATUS.json`. Reconciliation
+checks those values when present. Older evidence without a caption record
+can still document a listening review. It cannot supply a checked package.
+
+After the approved narrated `qh` reviews are available, these commands only
+read existing renders and build local copies. Replace the example directory
+names with the actual `course_audit.py` output directories inside the checkout.
+
+```sh
+# Inspect one global lesson without rendering, synthesizing or copying media.
+python scripts/render_curriculum.py --track all --order 31 \
+  --review-root review_artifacts/course_review/programme-qh --validate
+
+# Reuse the exact reviewed media from disjoint batches for both complete tracks.
+python scripts/render_curriculum.py --track all --validate --package \
+  --review-root review_artifacts/course_review/programme-qh \
+  --review-root review_artifacts/course_review/errors-qh
+```
+
+Each selected lesson needs exactly one matching narrated 1080p60 review.
+The check verifies source and runtime fingerprints, retained narration evidence,
+and the MP4 and SRT hashes. It rejects malformed, empty or overlapping cues,
+unconverted speech markup and cues extending beyond the available audio or
+picture track. A silent logo after the last cue is allowed. A matching digest
+cannot establish that every phrase is audible, correctly pronounced, captioned
+or synchronized. Keep the full playback and independent listening checks.
+
+The default review packages are under
+`review_artifacts/checked_packages/dist/`. Their playlists, indexes, captions
+and checksums stay local. The packager checks the staged copies before replacing
+each collection. The `--review-root` option rejects `--render` and `--drive`.
+
+For the separate curriculum renderer, `--resume`, `--validate` and `--package`
+check a local `*.render.json` receipt beside the media. A successful
+`render_curriculum.py --render` writes a receipt tied to the lesson inputs,
+runtime, quality, narration settings and exact MP4/SRT bytes. Standalone
+`render.sh` output and legacy masters without a matching receipt cannot be
+reused as current curriculum renders. Check with `--validate` first.
+`--render --resume` **can synthesize speech again** for a missing or stale
+receipt. Keep paid runs on the existing explicitly selected, reviewed
+`main` workflow. Use `--quality ql --disable-voiceover` for silent curriculum
+previews. Use the isolated course audit for full-size silent inspection.
+
 ## Reconcile later coherence and narration records
 
 Include the October 15 records in the same ledger rather than maintaining a

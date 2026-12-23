@@ -207,8 +207,7 @@ class MatricesLireEtAppliquerFR(BaseScene):
         # ------------------------------------------------------------------
         # 2. Matrix as an organized table
         # ------------------------------------------------------------------
-        header = Text("Deux recettes, deux ingrédients", font_size=34, weight="BOLD")
-        header.to_edge(UP, buff=0.42)
+        header = capsule_heading("Deux recettes, deux ingrédients", font_size=34, y=3.25)
 
         recipe_matrix = Matrix(
             [[2, 1], [1, 3]],
@@ -299,11 +298,9 @@ class MatricesLireEtAppliquerFR(BaseScene):
 
         # 3. The matrix becomes a rule: one row, one output
         # ------------------------------------------------------------------
-        calculation_header = Text(
-            "La matrice devient une règle de calcul",
-            font_size=34,
-            weight="BOLD",
-        ).move_to(header)
+        calculation_header = capsule_heading(
+            "La matrice devient une règle de calcul", font_size=34, y=3.25
+        )
 
         matrix_target = recipe_matrix.copy().scale(0.76)
         input_vector = Matrix(
@@ -633,8 +630,7 @@ class MatricesLireEtAppliquerFR(BaseScene):
 
         # 7. Geometric example: swapping coordinates reflects across y=x
         # ------------------------------------------------------------------
-        geometry_header = Text("Une transformation du plan", font_size=34, weight="BOLD")
-        geometry_header.to_edge(UP, buff=0.42)
+        geometry_header = capsule_heading("Une transformation du plan", font_size=34, y=3.25)
         axes = Axes(
             x_range=[-1, 4, 1],
             y_range=[-1, 4, 1],

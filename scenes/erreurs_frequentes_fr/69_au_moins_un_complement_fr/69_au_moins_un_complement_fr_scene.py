@@ -182,9 +182,9 @@ class AuMoinsUnComplementFR(TeachingScene):
         self.new_page("À vous : deux sens du mot un", model, first, second, cue, gap=0.65)
         self.explain(
             "À vous. Une chaîne contient huit symboles, chacun égal à zéro ou "
-            "à un. Comptez d'abord les chaînes avec au moins un un, puis celles "
-            "avec exactement un un. Pour la première question, décrivez le "
-            "complément; pour la seconde, identifiez les choix qui restent.",
+            "à un. Comptez les chaînes où le chiffre un apparaît au moins une fois, "
+            "puis celles où il apparaît exactement une fois. Pour la première question, "
+            "décrivez le complément. Pour la seconde, identifiez les choix qui restent.",
             model, first, second, cue, pause_after=6,
         )
 
@@ -196,14 +196,14 @@ class AuMoinsUnComplementFR(TeachingScene):
         self.new_page("Au moins un : 255 chaînes", first, none, gap=0.8)
         self.explain(
             "Il existe deux puissance huit chaînes, soit deux cent cinquante-six. "
-            "Une seule n'a aucun un : huit zéros. Nous obtenons donc deux cent "
-            "cinquante-cinq chaînes avec au moins un un.",
+            "Une seule chaîne est composée de huit zéros. Il reste donc deux cent "
+            "cinquante-cinq chaînes où le chiffre un apparaît au moins une fois.",
             first, none,
         )
         self.new_page("Exactement un : seulement 8 chaînes", second, why, gap=0.8)
         self.explain(
-            "Pour exactement un un, il suffit de choisir sa position parmi "
-            "huit. Les sept autres symboles sont imposés à zéro. La réponse "
+            "Si le chiffre un apparaît exactement une fois, il suffit de choisir "
+            "sa position parmi les huit possibles. Les sept autres symboles sont des zéros. La réponse "
             "est huit, et non deux cent cinquante-cinq.",
             second, why, hold=1.5,
         )

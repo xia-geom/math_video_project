@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import os
 import shutil
@@ -19,7 +18,10 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.course_catalog import load_catalog  # noqa: E402
+from tools.course_delivery import validate_subtitles  # noqa: E402
+from tools.course_review import input_hashes, renderer_runtime_versions, sha256, signature  # noqa: E402
 from tools.course_timing import assess_duration, load_duration_policy, seconds  # noqa: E402
+from tools.narration_provenance import audio_runtime, requested_context  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = PROJECT_ROOT / "curriculum" / "programme_principal_fr.yaml"
@@ -157,8 +159,14 @@ def validate_media(
     ]
     if not video_streams:
         errors.append("no video stream")
+    elif len(video_streams) != 1:
+        errors.append("expected one video stream")
     if require_audio and not audio_streams:
         errors.append("no audio stream")
+    elif require_audio and len(audio_streams) != 1:
+        errors.append("expected one narration stream")
+    elif not require_audio and audio_streams:
+        errors.append("silent preview has an audio stream")
     if require_subtitle and not subtitle_path.is_file():
         errors.append(f"missing SRT: {subtitle_path}")
 
@@ -171,6 +179,12 @@ def validate_media(
                 errors.append("narrated duration is outside the documented course range")
     except (TypeError, ValueError):
         errors.append("duration is invalid")
+    else:
+        if require_subtitle and subtitle_path.is_file():
+            try:
+                validate_subtitles(subtitle_path, duration, metadata.get("streams", []))
+            except (ValueError, OSError) as exc:
+                errors.append(f"invalid SRT {subtitle_path}: {exc}")
 
     if quality and video_streams:
         expected_width, expected_height, expected_rate = QUALITY_SPECS[quality]
@@ -191,6 +205,85 @@ def validate_media(
     return errors
 
 
+def render_signature(entry: Entry, quality: str, narrated: bool) -> str:
+    """Bind the delivery to actual lesson dependencies, not just the Git revision."""
+    sources = input_hashes({"scene_file": entry.scene_file}, root=PROJECT_ROOT)
+    if entry.scene_file not in sources:
+        raise FileNotFoundError(entry.scene_file)
+    return signature({
+        "lesson_id": entry.lesson_id,
+        "scene_class": entry.scene_class,
+        "quality": quality,
+        "inputs": sources,
+        "renderer": renderer_runtime_versions(),
+        "narration": [requested_context(), audio_runtime()] if narrated else None,
+    })
+
+
+def render_receipt(video: Path, input_signature: str, narrated: bool) -> dict[str, Any]:
+    return {
+        "version": 1,
+        "input_signature": input_signature,
+        "video_sha256": sha256(video),
+        "subtitle_sha256": sha256(video.with_suffix(".srt")) if narrated else None,
+    }
+
+
+def checked_delivery(entry: Entry, quality: str, *, silent: bool = False) -> dict[str, Any]:
+    """Check an existing output before reuse. Never stamp a legacy file here."""
+    narrated = entry.is_production_lesson and not silent
+    video = entry.rendered_video(quality)
+    errors = validate_media(
+        entry, quality=quality, require_audio=narrated, require_subtitle=narrated,
+        video_path=video, subtitle_path=entry.rendered_subtitle(quality),
+    )
+    if errors:
+        raise ValueError("; ".join(errors))
+    path = video.with_suffix(".render.json")
+    try:
+        recorded = json.loads(path.read_text(encoding="utf-8"))
+        current = render_receipt(video, render_signature(entry, quality, narrated), narrated)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"missing or invalid render receipt or inputs: {exc}") from exc
+    if recorded != current:
+        raise ValueError(f"stale render inputs or modified MP4/SRT: {path}")
+    return current
+
+
+def validate_delivery(entry: Entry, quality: str, *, silent: bool = False) -> list[str]:
+    try:
+        checked_delivery(entry, quality, silent=silent)
+    except ValueError as exc:
+        return [str(exc)]
+    return []
+
+
+def checked_review(entry: Entry, roots: list[Path]) -> tuple[Path, str, str]:
+    """Locate exactly one full-size course_audit result and verify the original evidence."""
+    from scripts.course_review import inspect_artifact
+
+    candidates = [root / "videos" / entry.delivery_name / "STATUS.json" for root in roots]
+    matches = [path for path in candidates if path.is_file()]
+    if len(matches) != 1:
+        raise ValueError(f"{entry.delivery_name}: expected exactly one review, found {len(matches)}")
+    path = matches[0]
+    status = json.loads(path.read_text(encoding="utf-8"))
+    required = {
+        "global_number": entry.order, "lesson_id": entry.lesson_id,
+        "scene": entry.scene_class, "quality": "qh", "mode": "azure_review", "render": "passed",
+    }
+    if any(status.get(key) != value for key, value in required.items()):
+        raise ValueError(f"{path}: expected a matching narrated qh review")
+    source = {"scene_file": entry.scene_file}
+    artifact = inspect_artifact(path, status, source, input_hashes(source, root=PROJECT_ROOT))
+    if (not artifact or artifact["provenance"] != "current"
+            or artifact.get("stream_check") != "passed"
+            or not artifact.get("subtitle_sha256")
+            or artifact.get("narration_evidence", {}).get("status") != "verified"):
+        raise ValueError(f"{path}: invalid or outdated video, caption or narration evidence")
+    return PROJECT_ROOT / artifact["path"], artifact["video_sha256"], artifact["subtitle_sha256"]
+
+
 def render_entries(
     entries: list[Entry],
     *,
@@ -198,24 +291,26 @@ def render_entries(
     resume: bool,
     disable_voiceover: bool,
 ) -> None:
+    if disable_voiceover and quality == "qh":
+        raise ValueError("Use ql or qm for silent previews to protect the narrated masters.")
+    if not disable_voiceover and os.getenv("MANIM_DISABLE_VOICEOVER", "").lower() in {"1", "true", "yes"}:
+        raise ValueError("MANIM_DISABLE_VOICEOVER is set. Use --disable-voiceover for previews.")
     failures: list[str] = []
     for position, entry in enumerate(entries, start=1):
         if resume:
-            errors = validate_media(
-                entry,
-                quality=quality if entry.is_production_lesson else None,
-                require_subtitle=entry.is_production_lesson and not disable_voiceover,
-                require_audio=entry.is_production_lesson and not disable_voiceover,
-                video_path=entry.rendered_video(quality),
-                subtitle_path=entry.rendered_subtitle(quality),
-            )
+            errors = validate_delivery(entry, quality, silent=disable_voiceover)
             if not errors:
                 print(f"[{position}/{len(entries)}] Reusing {entry.delivery_name}")
                 continue
 
         print(f"[{position}/{len(entries)}] Rendering {entry.delivery_name}")
+        narrated = entry.is_production_lesson and not disable_voiceover
+        before = render_signature(entry, quality, narrated)
+        video = entry.rendered_video(quality)
+        previous = video.stat() if video.exists() else None
         env = os.environ.copy()
         env["RENDER_SKIP_DRIVE_COPY"] = "1"
+        env["RENDER_PYTHON"] = sys.executable
         if disable_voiceover:
             env["MANIM_DISABLE_VOICEOVER"] = "1"
         command = [
@@ -231,14 +326,25 @@ def render_entries(
 
         errors = validate_media(
             entry,
-            quality=quality if entry.is_production_lesson else None,
-            require_subtitle=entry.is_production_lesson and not disable_voiceover,
-            require_audio=entry.is_production_lesson and not disable_voiceover,
-            video_path=entry.rendered_video(quality),
+            quality=quality,
+            require_subtitle=narrated,
+            require_audio=narrated,
+            video_path=video,
             subtitle_path=entry.rendered_subtitle(quality),
         )
+        # render.sh installs a fresh MP4 by atomic replacement. A successful
+        # subprocess writing a different path cannot bless an older master.
+        if previous and video.exists() and os.path.samestat(previous, video.stat()):
+            errors.append("no fresh MP4 at the selected delivery path")
+        if before != render_signature(entry, quality, narrated):
+            errors.append("lesson inputs changed during rendering")
         if errors:
             failures.append(f"{entry.delivery_name}: {'; '.join(errors)}")
+            continue
+        receipt = render_receipt(video, before, narrated)
+        video.with_suffix(".render.json").write_text(
+            json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+        )
 
     if failures:
         joined = "\n  - ".join(failures)
@@ -297,7 +403,7 @@ def write_collection_index(root: Path, title: str, entries: list[Entry]) -> None
     else:
         lines.extend(
             [
-                "Six capsules indépendantes consacrées aux erreurs mathématiques fréquentes.",
+                f"{len(entries)} capsules indépendantes consacrées aux erreurs mathématiques fréquentes.",
                 "",
             ]
         )
@@ -307,7 +413,7 @@ def write_collection_index(root: Path, title: str, entries: list[Entry]) -> None
     (root / "INDEX.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def write_checksums(root: Path) -> None:
+def write_checksums(root: Path, expected: dict[Path, str]) -> None:
     files = sorted(
         path
         for path in root.rglob("*")
@@ -315,8 +421,12 @@ def write_checksums(root: Path) -> None:
     )
     lines = []
     for path in files:
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        digest = sha256(path)
+        if path in expected and digest != expected[path]:
+            raise ValueError(f"Staged media differs from verified input: {path}")
         lines.append(f"{digest}  {path.relative_to(root).as_posix()}")
+    if expected.keys() - set(files):
+        raise ValueError("Missing staged media")
     (root / "SHA256SUMS.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -341,6 +451,7 @@ def package_entries(
     entries: list[Entry],
     *,
     package_root: Path,
+    review_roots: list[Path] | None = None,
 ) -> None:
     tracks = {entry.track for entry in entries}
     if len(tracks) != 1:
@@ -356,16 +467,18 @@ def package_entries(
         )
 
     failures: list[str] = []
+    sources = {}
     for entry in entries:
-        errors = validate_media(
-            entry,
-            quality="qh" if entry.is_production_lesson else None,
-            require_subtitle=entry.is_production_lesson,
-            # Requirements are explicit, never inferred from the display number.
-            require_audio=entry.is_production_lesson,
-        )
-        if errors:
-            failures.append(f"{entry.delivery_name}: {'; '.join(errors)}")
+        try:
+            if review_roots:
+                sources[entry.lesson_id] = checked_review(entry, review_roots)
+            else:
+                receipt = checked_delivery(entry, "qh")
+                sources[entry.lesson_id] = (
+                    entry.source_video, receipt["video_sha256"], receipt["subtitle_sha256"]
+                )
+        except (OSError, ValueError) as exc:
+            failures.append(f"{entry.delivery_name}: {exc}")
     if failures:
         joined = "\n  - ".join(failures)
         raise RuntimeError(f"Cannot package invalid media:\n  - {joined}")
@@ -378,12 +491,17 @@ def package_entries(
     ) as temporary:
         staging = Path(temporary) / package_root.name
         staging.mkdir()
+        expected = {}
         for entry in entries:
             destination = staging / entry.package_relative_dir
             destination.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(entry.source_video, destination / f"{entry.delivery_name}.mp4")
-            if entry.source_subtitle.is_file():
-                shutil.copy2(entry.source_subtitle, destination / f"{entry.delivery_name}.srt")
+            video, video_digest, subtitle_digest = sources[entry.lesson_id]
+            target = destination / f"{entry.delivery_name}.mp4"
+            shutil.copy2(video, target)
+            expected[target] = video_digest
+            if subtitle_digest:
+                shutil.copy2(video.with_suffix(".srt"), target.with_suffix(".srt"))
+                expected[target.with_suffix(".srt")] = subtitle_digest
 
         if track == "programme":
             coverage = PROJECT_ROOT / "curriculum" / "couverture_programme.md"
@@ -393,7 +511,7 @@ def package_entries(
             manifest["title"] if track == "programme" else manifest["errors_title"]
         )
         write_collection_index(staging, collection_title, entries)
-        write_checksums(staging)
+        write_checksums(staging, expected)
 
         previous = package_root.with_name(f".{package_root.name}.previous")
         if previous.exists():
@@ -461,6 +579,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--validate", action="store_true")
     parser.add_argument("--package", action="store_true")
     parser.add_argument("--drive", action="store_true")
+    parser.add_argument(
+        "--review-root", type=Path, action="append",
+        help="Local course_audit output containing videos/. Repeat for disjoint qh review batches.",
+    )
     parser.add_argument("--package-root", type=Path)
     parser.add_argument("--errors-package-root", type=Path)
     parser.add_argument("--drive-root", type=Path)
@@ -479,6 +601,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     if not entries:
         raise ValueError("No curriculum entries matched the selection")
+    if (args.package or args.drive) and (args.quality != "qh" or args.disable_voiceover):
+        raise ValueError("Packages require narrated qh masters. Preview options cannot be used.")
+    if args.review_root and (
+        args.render or args.drive or args.disable_voiceover or args.quality != "qh"
+        or not (args.validate or args.package)
+    ):
+        raise ValueError("--review-root only permits local narrated qh validation and packaging.")
 
     if args.list:
         for entry in entries:
@@ -495,30 +624,29 @@ def main(argv: list[str] | None = None) -> int:
             disable_voiceover=args.disable_voiceover,
         )
 
-    if args.validate:
+    if args.validate and not args.package:
         failures = []
         for entry in entries:
-            errors = validate_media(
-                entry,
-                quality=args.quality if entry.is_production_lesson else None,
-                require_subtitle=entry.is_production_lesson and not args.disable_voiceover,
-                require_audio=entry.is_production_lesson and not args.disable_voiceover,
-                video_path=entry.rendered_video(args.quality),
-                subtitle_path=entry.rendered_subtitle(args.quality),
-            )
+            if args.review_root:
+                checked_review(entry, args.review_root)
+                continue
+            errors = validate_delivery(entry, args.quality, silent=args.disable_voiceover)
             if errors:
                 failures.append(f"{entry.delivery_name}: {'; '.join(errors)}")
         if failures:
             raise RuntimeError("Validation failures:\n  - " + "\n  - ".join(failures))
         print(f"Validated {len(entries)} curriculum entries")
 
+    default_root = PROJECT_ROOT
+    if args.review_root:
+        default_root = PROJECT_ROOT / "review_artifacts" / "checked_packages"
     package_roots = {
         "programme": (
-            args.package_root or (PROJECT_ROOT / manifest["package_root"])
+            args.package_root or (default_root / manifest["package_root"])
         ).resolve(),
         "errors": (
             args.errors_package_root
-            or (PROJECT_ROOT / manifest["errors_package_root"])
+            or (default_root / manifest["errors_package_root"])
         ).resolve(),
     }
     if args.package or args.drive:
@@ -529,6 +657,7 @@ def main(argv: list[str] | None = None) -> int:
                     manifest,
                     track_entries,
                     package_root=package_roots[track],
+                    review_roots=args.review_root,
                 )
     if args.drive:
         drive_base = (

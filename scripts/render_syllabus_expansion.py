@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
-import hashlib
 import json
 import os
 import shutil
@@ -27,10 +26,12 @@ from tools.course_timing import (  # noqa: E402
 )
 
 MANIFEST = ROOT / 'curriculum/extension_syllabus_fr.yaml'
+from tools.course_delivery import validate_subtitles  # noqa: E402
 from tools.course_review import (  # noqa: E402
     TEACHING_REQUIREMENTS,
     input_hashes,
     renderer_runtime_versions,
+    sha256,
     signature,
 )
 
@@ -40,7 +41,7 @@ SHARED = ('tools/teaching_layout.py', 'tools/teaching_voiceover.py', 'tools/tts.
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return sha256(path)
 
 
 def read_candidates(path=MANIFEST):
@@ -161,8 +162,11 @@ def render_one(entry, output, mode, quality='ql'):
             if errors:
                 raise RuntimeError('; '.join(errors))
         (dest / 'ffprobe.json').write_text(json.dumps(info, indent=2) + '\n')
-        for subtitle in matches[0].parent.glob('*.srt'):
-            shutil.copy2(subtitle, dest / subtitle.name)
+        if mode == 'azure':
+            subtitle = film.with_suffix('.srt')
+            shutil.copy2(matches[0].with_suffix('.srt'), subtitle)
+            result['subtitle_cues'] = validate_subtitles(subtitle, duration, info['streams'])
+            result['subtitle_sha256'] = digest(subtitle)
         frames = dest / 'frames'
         frames.mkdir()
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(film), '-vf', 'fps=1/3',

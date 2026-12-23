@@ -425,13 +425,14 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
             if remainder < 0.16:
                 return VGroup()
             middle = remainder / 2
+            # The bisector crosses both axes as the radius completes a turn.
             return MathTex(r"\theta", color=ANGLE_COLOR).scale(0.65).move_to(
                 self.ORIGIN_POINT
                 + 0.78 * np.array([np.cos(middle), np.sin(middle), 0.0])
-            )
+            ).add_background_rectangle(color=WHITE, opacity=1, buff=0.03).set_z_index(5)
 
         angle_arc = always_redraw(make_angle_arc)
-        theta_label = always_redraw(make_theta_label)
+        theta_label = always_redraw(make_theta_label).set_z_index(5)
 
         # Height on the unit circle
         def make_height_projection():

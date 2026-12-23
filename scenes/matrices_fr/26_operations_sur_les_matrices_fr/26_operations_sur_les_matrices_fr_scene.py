@@ -953,13 +953,13 @@ class OperationsMatricesFR(BaseScene):
             x_range=(0, 6, 1),
             y_range=(0, 5, 1),
             unit_size=0.48,
-            center=LEFT * 3.45 + DOWN * 0.05,
+            center=LEFT * 3.45 + DOWN * 0.38,
         )
         right_plane = self.make_plane(
             x_range=(0, 6, 1),
             y_range=(0, 5, 1),
             unit_size=0.48,
-            center=RIGHT * 3.45 + DOWN * 0.05,
+            center=RIGHT * 3.45 + DOWN * 0.38,
         )
         left_title = Text("A puis B", font_size=29, weight=SEMIBOLD).next_to(left_plane, UP, buff=0.18)
         right_title = Text("B puis A", font_size=29, weight=SEMIBOLD).next_to(right_plane, UP, buff=0.18)

@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.course_catalog import load_catalog  # noqa: E402
+from tools.course_delivery import validate_subtitles  # noqa: E402
 from tools.course_evidence import ingest_coherence, ingest_narration, overview  # noqa: E402
 from tools.course_review import (  # noqa: E402
     CHECKS,
@@ -114,6 +115,12 @@ def inspect_artifact(status_file, status, entry, inputs):
             validate_narration_tooling(status.get('narration_tooling_sha256'), ROOT)
             result['narration_evidence'] = verify_narration_manifest(
                 status_file, status, actual_hash, signature(inputs))
+            if 'subtitle_sha256' in status or 'subtitle_cues' in status:
+                subtitle = video.with_suffix('.srt')
+                if (sha256(subtitle) != status.get('subtitle_sha256')
+                        or validate_subtitles(subtitle, duration, streams) != status.get('subtitle_cues')):
+                    raise ValueError('SRT does not match the narrated review.')
+                result['subtitle_sha256'] = status['subtitle_sha256']
         elif not audio:
             result['environment_attestation'] = 'legacy_silent_environment_not_attested'
         result.update(has_audio=audio, duration_seconds=duration,

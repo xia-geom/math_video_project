@@ -31,7 +31,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 source "$ROOT_DIR/scripts/render_outputs.sh"
 
-PYTHON="./.venv/bin/python"
+PYTHON="${RENDER_PYTHON:-./.venv/bin/python}"
 if [[ ! -x "$PYTHON" ]]; then
     echo "ERROR: $PYTHON not found. Activate venv or run 'pip install -e .' first." >&2
     exit 1

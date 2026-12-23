@@ -318,11 +318,9 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
     # Act 1 — Begin with the central question and the need for notation
     # ------------------------------------------------------------------
     def acte_1_le_besoin(self) -> None:
-        question = Text(
-            "Comment écrire une longue addition\nsans tout recopier ?",
-            font_size=48,
-            line_spacing=0.85,
-        ).to_edge(UP, buff=0.58)
+        question = capsule_heading(
+            "Comment écrire une longue addition\nsans tout recopier ?", y=2.75
+        )
 
         long_sum = MathTex(
             "1", "+", "3", "+", "5", "+", "7", "+", "9", "+",

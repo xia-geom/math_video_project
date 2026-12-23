@@ -164,16 +164,20 @@ def test_observer_does_not_claim_unused_pacing_or_success_after_exception(tmp_pa
         validate_capture(capture.destination)
 
 
-@pytest.mark.parametrize(('retain_evidence', 'changed_tooling'), [
-    (True, None), (False, None),
-    (True, 'tools/narration_provenance.py'),
-    (True, 'scripts/render_narrated_review.py'),
+@pytest.mark.parametrize(('retain_evidence', 'changed_tooling', 'caption'), [
+    (True, None, 'valid'), (False, None, 'valid'),
+    (True, 'tools/narration_provenance.py', 'valid'),
+    (True, 'scripts/render_narrated_review.py', 'valid'),
+    (True, None, 'wrong_name'), (True, None, 'malformed'),
 ])
 def test_real_runner_requires_provenance_before_deleting_media(
-        tmp_path, monkeypatch, retain_evidence, changed_tooling):
+        tmp_path, monkeypatch, retain_evidence, changed_tooling, caption):
     from scripts import render_syllabus_expansion as runner
-    root, output = tmp_path / 'repo', tmp_path / 'output'
-    output.mkdir()
+    root = tmp_path / 'repo'
+    output = root / 'audit' / 'videos'
+    output.mkdir(parents=True)
+    monkeypatch.setattr('tools.narration_provenance.audio_runtime', lambda: {'fixture-sdk': '1'})
+    monkeypatch.setattr(runner, 'renderer_runtime_versions', lambda: {'fixture-renderer': '1'})
     names = {*runner.SHARED, 'lesson.py', 'tools/narration_provenance.py',
              'scripts/render_narrated_review.py'}
     for name in names:
@@ -200,6 +204,9 @@ def test_real_runner_requires_provenance_before_deleting_media(
             stem = args[args.index('-o') + 1]
             (media / 'videos').mkdir(parents=True)
             (media / 'videos' / (stem + '.mp4')).write_bytes(b'encoded-fixture')
+            subtitle = 'other.srt' if caption == 'wrong_name' else stem + '.srt'
+            (media / 'videos' / subtitle).write_text(
+                '' if caption == 'malformed' else '1\n00:00:00,000 --> 00:00:01,000\nBonjour.\n')
             if retain_evidence:
                 captured_fixture(Path(kwargs['env']['TEACHING_NARRATION_EVIDENCE_PATH']),
                                  media / 'voiceovers')
@@ -218,11 +225,25 @@ def test_real_runner_requires_provenance_before_deleting_media(
              'lesson_id': 'fixture', 'scene_file': 'lesson.py', 'scene_class': 'Fixture'}
     result = runner.render_one(entry, output, 'azure', 'qh')
     dest = output / '16_fixture'
-    if retain_evidence and not changed_tooling:
+    if retain_evidence and not changed_tooling and caption == 'valid':
         assert result['render'] == 'passed'
+        assert result['subtitle_cues'] == 1
+        assert result['subtitle_sha256'] == digest(next(dest.glob('*.srt')))
         assert not (dest / 'media').exists()
         assert validate_capture(dest / 'narration')['voiceovers'] == 1
         assert digest(dest / result['encoded_audio']['path']) == result['encoded_audio']['sha256']
+        # Exercise the actual audit-to-package handoff, including the retained
+        # evidence after the temporary voiceover cache has been removed.
+        from scripts import course_review, render_curriculum
+        monkeypatch.setattr(course_review, 'ROOT', root)
+        monkeypatch.setattr(course_review, 'renderer_runtime_versions', runner.renderer_runtime_versions)
+        monkeypatch.setattr(render_curriculum, 'PROJECT_ROOT', root)
+        monkeypatch.setattr(render_curriculum, 'input_hashes', lambda row, root: runner.input_hashes(row))
+        lesson = SimpleNamespace(**entry, delivery_name=dest.name)
+        movie, video_digest, subtitle_digest = render_curriculum.checked_review(lesson, [output.parent])
+        assert movie == next(dest.glob('*.mp4'))
+        assert video_digest == digest(movie)
+        assert subtitle_digest == digest(movie.with_suffix('.srt'))
     else:
         assert result['render'] == 'failed'
         assert (dest / 'media').exists()
@@ -321,6 +342,13 @@ def test_current_artifact_import_gates_audio_but_preserves_legacy_silent(
     monkeypatch.setattr(review.subprocess, 'check_output', lambda *args, **kwargs: json.dumps(media))
     args = [tmp_path / 'STATUS.json', status, {'scene_file': 'lesson.py'}, inputs]
     assert review.inspect_artifact(*args)['provenance'] == 'current'
+    caption = film.with_suffix('.srt')
+    caption.write_text('1\n00:00:00,000 --> 00:00:01,000\nBonjour.\n')
+    status.update(subtitle_sha256=digest(caption), subtitle_cues=1)
+    assert review.inspect_artifact(*args)['subtitle_sha256'] == digest(caption)
+    caption.write_text('1\n00:00:00,000 --> 00:00:01,000\nAutre.\n')
+    assert review.inspect_artifact(*args)['provenance'] == 'failed'
+    caption.write_text('1\n00:00:00,000 --> 00:00:01,000\nBonjour.\n')
     monkeypatch.setenv('PACE_FACTOR', '7')
     assert review.inspect_artifact(*args)['provenance'] == 'failed'
     monkeypatch.delenv('PACE_FACTOR')
