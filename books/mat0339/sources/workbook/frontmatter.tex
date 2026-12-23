@@ -1,18 +1,13 @@
 \color{ink}\frontmatter
-\begin{titlepage}\centering
-\vspace*{2.1cm}
-{\Huge\sffamily\bfseries\color{navy} MAT0339\par}\vspace{0.3cm}
-{\LARGE\sffamily\color{ink} Cahier d'exercices et de problèmes\par}\vspace{0.65cm}
-{\large\sffamily\color{teal} Exercices classés selon les sections du manuel\par}\vspace{1.3cm}
-\begin{tcolorbox}[width=0.76\textwidth,colback=mistteal,borderline west={3pt}{0pt}{teal}]
-\centering\sffamily
-Exercices par section \textbullet\ Problèmes de synthèse
-\end{tcolorbox}
-\vfill
-{\Large\sffamily\bfseries\color{navy} Xia Xiao\par}\vspace{0.2cm}
-{\large\sffamily\color{slate} Département de mathématiques, UQAM\par}\vspace{0.7cm}
-{\large\sffamily\color{teal} Édition de travail révisée -- \EditionDate{}\par}
-\end{titlepage}
+\def\CoverTitle{Cahier d’exercices et de problèmes}
+\ifcorrige
+  \def\CoverColor{terracotta!88!black}
+  \def\CoverEdition{Avec réponses et pistes}
+\else
+  \def\CoverColor{teal}
+  \def\CoverEdition{Version étudiante sans réponses}
+\fi
+\input{../cover.tex}
 \chapter*{Mode d'emploi}\addcontentsline{toc}{chapter}{Mode d'emploi}
 Ce cahier accompagne le manuel \emph{MAT0339 - Mathématiques}. Ses cinq parties, dix-sept chapitres et son annexe suivent les 134 sections du manuel. Le chapitre 17 présente les nombres complexes. Les anciens exercices 17.1 à 17.8 sur le mouvement circulaire sont conservés et deviennent A.1 à A.8 dans l'annexe A; leurs réponses suivent cette nouvelle présentation. Chaque section reçoit un exercice en trois volets :
 \begin{enumerate}
@@ -23,5 +18,12 @@ Ce cahier accompagne le manuel \emph{MAT0339 - Mathématiques}. Ses cinq parties
 \begin{designbox}
 Indiquer la méthode choisie et les hypothèses utilisées. Conserver les unités dans les calculs et vérifier que le résultat convient au problème. Les problèmes de synthèse reprennent plusieurs notions du chapitre.
 \end{designbox}
-\ifcorrige Cette version contient des réponses brèves à la fin du cahier.\else Cette version étudiante ne contient pas les réponses; une version avec réponses est disponible séparément.\fi
+\ifcorrige
+Dans ce cahier, le lien \textbf{Réponse} ouvre la piste correspondante. Le lien \textbf{Énoncé} ramène à l’exercice. Avant de consulter une réponse, écrire une première tentative et repérer la première étape dont on doute.
+\else
+Cette version étudiante ne contient pas les réponses. Après une première tentative, consulter au besoin le cahier avec réponses. Pour reprendre une notion en vidéo, chercher son numéro de section dans le guide \emph{De la capsule au cahier}.
+\fi
+
+\smallskip
+{\small\color{slate}Édition du \EditionDate{}. Pour la figure de couverture, comparer la rotation du chapitre~11 et le produit par \(i\) de l’exercice~17.6~A.\par}
 \tableofcontents\mainmatter

@@ -1,5 +1,5 @@
 {
-  "edition": "2026-11-06",
+  "edition": "2026-12-23",
   "ordering_source": "../../../curriculum/programme_principal_fr.yaml",
   "coverage_source": "../../../curriculum/couverture_programme.md",
   "meaning": "Correspondance avec les sources et couverture partielle; les audits de rendu sont documentés séparément. Identités vidéo résolues dans le catalogue unique.",
@@ -1784,7 +1784,7 @@
   },
   "catalogue_review": {
     "date": "2026-11-01",
-    "book_edition": "2026-11-06",
+    "book_edition": "2026-12-23",
     "book_commit": "4d451c37d483d763e33683a7fb683d1e0fdde62d",
     "basis": "Les 65 renvois existants sont conservés. Huit nouvelles capsules 66–73 complètent les erreurs fréquentes après réexamen des capsules 44–65 et des 65 entrées du catalogue. Les exemples repris et adaptations sont distingués dans les notices; la consécutivité des extrema en 72 est explicitement posée. Ce répertoire ne certifie ni une couverture exhaustive, ni un rendu, ni la diffusion.",
     "pending_revision_checked": {
@@ -1793,6 +1793,11 @@
       "pull_request": 29,
       "status": "Révision consultée, non fusionnée dans main au moment du relevé.",
       "scope": "Clarifications des hypothèses et des consignes; identifiants de section inchangés. Aucun texte du livre de cette branche n’est intégré par cette carte."
+    },
+    "december_update": {
+      "book_edition": "2026-12-23",
+      "report": "../docs/revision-2026-12-23.md",
+      "scope": "Repères contrôlés sur les 134 sections actuelles. L’index et les 73 identités sont conservés. La date et le commit de référence de la revue initiale restent historiques."
     },
     "pedagogical_update": {
       "book_edition": "2026-11-06",

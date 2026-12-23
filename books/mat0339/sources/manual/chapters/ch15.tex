@@ -73,24 +73,24 @@ deux côtés et l'angle compris, ou trois côtés & $c^2=a^2+b^2-2ab\cos C$\\
 \end{center}
 
 \begin{warningbox}
-Lorsque deux côtés et un angle non compris sont donnés, la loi des sinus peut conduire à zéro, un ou deux triangles. Il faut étudier la géométrie de la configuration et vérifier que la somme des angles reste inférieure à $180^\circ$ avant de retenir une seconde solution.
+Lorsque deux côtés et un angle non compris sont donnés, la loi des sinus peut conduire à zéro, un ou deux triangles. Pour chaque angle $B$ proposé à partir de l'angle connu $A$, il faut vérifier $A+B<180^\circ$ afin que l'angle $C$ soit strictement positif.
 \end{warningbox}
 
 \section{Choisir la formule à partir de la figure}
 \label{manual:section:15.03}
 
 \begin{visualbox}
-Repérer les côtés et les angles connus avant de choisir une formule. Dans un triangle rectangle, les rapports sinus, cosinus et tangente suffisent. Dans un triangle quelconque, la loi des sinus exige une paire côté-angle opposé connue; la loi des cosinus convient lorsqu'on connaît deux côtés et l'angle compris, ou les trois côtés.
+Les codes du cahier utilisent $S$ pour un côté et $A$ pour un angle. Si deux angles et un côté sont connus (ASA ou AAS), calculer le troisième angle avant de suivre le schéma. On dispose alors d'une paire côté-angle opposé. Avec les trois angles seuls, agrandir le triangle conserve les angles et change les longueurs.
 \end{visualbox}
 
 \begin{center}
 \resizebox{0.82\textwidth}{!}{%
 \begin{tikzpicture}[node distance=0.75cm and 1.0cm,every node/.style={font=\small,rounded corners,inner sep=5pt,align=center}]
  \node[draw=navy,fill=mistblue] (start) {Le triangle est-il rectangle?};
- \node[draw=teal,fill=mistteal,below left=of start] (rect) {$\sin,\cos,\tan$};
+ \node[draw=teal,fill=mistteal,below left=of start] (rect) {Pythagore ou\\$\sin,\cos,\tan$};
  \node[draw=gold,fill=mistgold,below right=of start] (pair) {Une paire\\côté-angle opposé?};
- \node[draw=navy,fill=mistblue,below left=of pair] (sin) {loi des sinus};
- \node[draw=terracotta,fill=mistred,below right=of pair] (cos) {loi des cosinus};
+ \node[draw=navy,fill=mistblue,below left=of pair] (sin) {loi des sinus\\ASA, AAS ou SSA};
+ \node[draw=terracotta,fill=mistred,below right=of pair] (cos) {loi des cosinus\\SAS ou SSS};
  \draw[->,thick] (start)--node[left]{oui}(rect);
  \draw[->,thick] (start)--node[right]{non}(pair);
  \draw[->,thick] (pair)--node[left]{oui}(sin);
@@ -110,7 +110,7 @@ Repérer les côtés et les angles connus avant de choisir une formule. Dans un 
 \end{center}
 
 \begin{connectionbox}
-La hauteur $h=b\sin A$ rend visible la possibilité de zéro, un ou deux triangles lorsqu'on connaît deux côtés et un angle non compris. Les deux solutions possibles de $\sin B=k$ correspondent à deux positions du sommet.
+Dans le cas SSA, on connaît $A$, $a$ et $b$. Pour $A$ aigu, la hauteur $h=b\sin A$ permet de compter les triangles. Si $a<h$, il n'y en a aucun. Si $a=h$, on obtient un angle droit en $B$. Si $h<a<b$, il y a deux triangles. Si $a\ge b$, un seul convient. Pour $A$ droit ou obtus, $a$ doit être le plus grand côté. Il y a alors un seul triangle si $a>b$, aucun sinon.
 \end{connectionbox}
 
 \subsection{Toujours contrôler le triangle obtenu}
@@ -200,11 +200,14 @@ Lorsque deux côtés et un angle non compris sont connus, un sommet peut parfois
 Sans intersection distincte de $A$, aucun triangle n'existe. Une telle intersection donne un triangle, notamment en cas de tangence ailleurs qu'en $A$; deux en donnent deux.
 
 \subsection{La fonction arcsinus ne voit qu'une branche principale}
-Lorsque $\sin B=k$, la calculatrice retourne un angle principal $B_1=\arcsin k$. Sur $[0,180^\circ]$, l'autre angle ayant le même sinus est
+Dans le dessin, on connaît $c=5$, $a=3$ et $A=30^\circ$. La loi des sinus donne $\sin C=c\sin A/a=5/6$. La calculatrice en mode degrés donne seulement la valeur principale. Les deux candidats sont
 \[
-B_2=180^\circ-B_1.
+\begin{aligned}
+\widehat{AC_2B}&=\arcsin(5/6)\approx56{,}44^\circ,\\
+\widehat{AC_1B}&=180^\circ-\widehat{AC_2B}\approx123{,}56^\circ.
+\end{aligned}
 \]
-Il faut ensuite vérifier si $A+B_2<180^\circ$. On rejette toute valeur qui ne laisse pas un troisième angle strictement positif.
+Chacun laisse un angle $B=180^\circ-A-C$ strictement positif. L'angle obtus est celui du sommet le plus proche de $A$. Lorsque le sinus vaut $1$, les deux calculs donnent le même angle de $90^\circ$.
 
 
 \section{Résoudre et valider un triangle}

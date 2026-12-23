@@ -1,5 +1,7 @@
 \chapter{Modèles probabilistes élémentaires}
 \label{workbook:chapter:08}
+
+Dans ce chapitre, les dés ont six faces numérotées de $1$ à $6$ et sont équilibrés. Les lancers de dés sont indépendants. Avec deux dés, on distingue le premier du second.
 \section{Expérience, univers et événement}
 \label{workbook:section:08.01}
 \begin{exerciseblock}{Expérience, univers et événement}
@@ -17,9 +19,9 @@
 \section{Probabilité conditionnelle}
 \label{workbook:section:08.03}
 \begin{exerciseblock}{Probabilité conditionnelle}
-\item Dans un jeu de $52$ cartes, calculer $P(\text{roi}\mid\text{figure})$.
-\item Une classe compte $18$ femmes dont $6$ étudient les maths, et $12$ hommes dont $3$ étudient les maths. Calculer $P(M\mid F)$ et $P(F\mid M)$.
-\item Réécrire la formule $P(A\mid B)=P(A\cap B)/P(B)$ comme une formule du produit.
+\item On choisit uniformément une carte parmi $52$. Calculer $P(\text{roi}\mid\text{figure})$.
+\item Une classe compte $18$ femmes dont $6$ étudient les maths, et $12$ hommes dont $3$ étudient les maths. On choisit au hasard une personne de la classe, chaque personne ayant la même probabilité. Calculer $P(M\mid F)$ et $P(F\mid M)$, où $M$ signifie « étudie les maths » et $F$ « est une femme ».
+\item Pour $P(B)>0$, réécrire la formule $P(A\mid B)=P(A\cap B)/P(B)$ comme une formule du produit.
 \end{exerciseblock}
 \section{Indépendance}
 \label{workbook:section:08.04}
@@ -47,7 +49,7 @@
 \begin{exerciseblock}{Proportion, fréquence et probabilité}
 \item Une fréquence de succès vaut $63/100$ après $100$ essais puis $617/1000$ après $1000$ essais. Comparer les deux estimations de $p$.
 \item Expliquer la différence entre fréquence observée et probabilité du modèle.
-\item Comparer les fréquences obtenues dans plusieurs séries de $100$ lancers d'une pièce équilibrée, puis dans plusieurs séries de $1000$ lancers indépendants. Dans quel cas s'attend-on à des fréquences plus regroupées autour de $1/2$? Justifier sans effectuer la simulation.
+\item Comparer les fréquences obtenues dans plusieurs séries de $100$ lancers indépendants d'une pièce équilibrée, puis dans plusieurs séries de $1000$ lancers indépendants de la même pièce. Dans quel cas s'attend-on à des fréquences plus regroupées autour de $1/2$? Justifier sans effectuer la simulation.
 \end{exerciseblock}
 \section{Le conditionnement avec des effectifs concrets}
 \label{workbook:section:08.08}

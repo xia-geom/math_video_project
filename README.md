@@ -6,6 +6,8 @@ Collection of Manim Community scenes for a French math-education video series, w
 
 Use this README for installation and commands, [ARCHITECTURE.md](ARCHITECTURE.md)
 for the folder map, and [AGENTS.md](AGENTS.md) for coding-agent instructions.
+For the [MAT0339 manual, workbook and assessments](books/mat0339/README.md),
+see the [December edition and offline practice guide](books/mat0339/docs/revision-2026-12-23.md).
 For promotional videos, start at [miscellaneous/README.md](miscellaneous/README.md).
 
 ## Project Status
@@ -35,8 +37,9 @@ Generated catalogue indexes replace hand-maintained copies of the course list.
 Capsule 31, **Du cercle unité au sinus**, is the
 [revised presentation protocol pilot](docs/CAPSULE_PROTOCOL.md): a green
 title-only opening, a fully narrated plan, section-title transitions, a bulleted
-recap and a faculty-logo ending. The profile is opt-in while the remaining
-capsules retain their existing format.
+recap and a faculty-logo ending. All 73 lessons now use this structure.
+The [course review procedure](docs/COURSE_REVIEW.md) keeps silent review files,
+narrated masters, subtitles and approval records separate.
 
 ## Development entry points
 

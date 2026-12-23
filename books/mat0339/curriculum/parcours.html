@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fr-CA">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAT0339 · Parcours de mathématiques</title>
+<style>
+:root{--ink:#162f4b;--green:#11604e;--muted:#506575;--line:#d5dfdf;--paper:#fff;--wash:#e7f3ec}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f5f7f5;font:16px/1.48 system-ui,sans-serif}
+header{background:var(--ink);color:white}
+header>div,main{width:min(1240px,94%);margin:auto}
+header>div,nav,.row,.refs,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{padding:18px 0;justify-content:space-between}
+header strong{font-size:19px;letter-spacing:.02em}
+header a{color:white;text-decoration-color:#91bdad}
+a{color:var(--green);font-weight:620;text-underline-offset:4px}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #b7cac7;border-radius:7px;padding:10px 13px;cursor:pointer}
+button:hover,a:hover{color:#844715}
+header a:hover{color:#fff4c6}
+:focus-visible{outline:3px solid #d37722;outline-offset:3px}
+main{padding:26px 0}
+.bar{justify-content:space-between;margin-bottom:24px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,serif;line-height:1.14;letter-spacing:-.025em;font-weight:500}
+h1{font-size:clamp(27px,3.1vw,43px)}
+h2{font-size:clamp(26px,2.7vw,37px);text-wrap:balance;overflow-wrap:anywhere}
+h3{font-size:17px}
+small,.sub{color:var(--muted);font-size:14px}
+.workspace{display:grid;grid-template-columns:minmax(305px,35fr) minmax(0,65fr);gap:22px;align-items:start}
+aside,article{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+aside{position:sticky;top:14px}
+.tools{display:grid;grid-template-columns:1fr;gap:9px;padding:15px 17px}
+.tools>*{width:100%;min-width:0}
+input{cursor:text}
+#results{position:relative;max-height:clamp(320px,calc(100vh - 367px),740px);overflow:auto;scrollbar-color:#b9c9c2 transparent;border-top:1px solid var(--line)}
+#results button{display:grid;grid-template-columns:48px 1fr;font-size:15px;text-align:left;width:100%;border:none;border-radius:0;border-bottom:1px solid #e7ecea;padding:13px 18px}
+#results button span{color:var(--green);font-variant-numeric:tabular-nums;font-weight:640}
+#results button[aria-current=true]{background:var(--wash);box-shadow:inset 4px 0 var(--green);font-weight:650}
+article{padding:clamp(18px,2.6vw,34px);display:grid;gap:21px;scroll-margin:10px}
+.label{text-transform:uppercase;letter-spacing:.105em;font-size:12px;font-weight:760;color:var(--green)}
+.practice{padding:21px;background:var(--wash);border-left:4px solid var(--green);display:grid;gap:14px;border-radius:0 8px 8px 0}
+.practice p{max-width:64ch}
+.refs{gap:8px}
+.refs b{min-width:78px}
+.refs a,.action{display:inline-block;border-radius:6px;padding:7px 12px;font-size:15px}
+.refs a{background:#eff3f6;text-decoration:none;color:var(--ink)}
+.action{background:var(--green);color:white;text-decoration:none;font-weight:650;width:fit-content;padding:10px 16px}
+.action:hover{background:#104534;color:white}
+summary{cursor:pointer;font-weight:650;color:var(--green)}
+details p{margin-top:10px}
+video{display:block;width:100%;aspect-ratio:16/9;background:white;border:1px solid var(--line);border-radius:7px}
+.cues{display:flex;gap:7px;flex-wrap:wrap}
+.cues button{font-size:14px;padding:6px 9px;text-align:left}
+.cues button span{color:var(--green);font-weight:680;margin-right:8px}
+#notice{background:#fff3ce;border:1px solid #e6ce91;border-radius:7px;color:#624000;padding:11px 15px;margin-bottom:18px}
+footer{padding:16px 0 0;font-size:14px;color:var(--muted)}
+.turn{display:grid;grid-template-columns:minmax(140px,185px) 1fr;gap:18px;align-items:center}
+.turn p{margin:10px 0}
+#detail>nav{justify-content:space-between;border-top:1px solid var(--line);padding-top:15px}
+button:disabled{opacity:.5;cursor:default}
+@media(max-width:760px){
+.workspace{display:block}aside{position:static;margin-bottom:16px}#results{max-height:180px}
+main{padding-top:16px}.bar{margin-bottom:14px}header>div{padding:15px 0}
+.turn{grid-template-columns:1fr}.turn svg{max-width:185px}
+}
+</style>
+<header><div><strong>MAT0339 &nbsp; / &nbsp; Mathématiques</strong><nav id="files" aria-label="Documents PDF"></nav></div></header>
+<main>
+<div class="bar"><h1>De la capsule au cahier</h1><span class="sub" id="edition"></span></div>
+<div id="notice" hidden>Relecture visuelle · Les vidéos sont des aperçus muets en 480p. Le minutage changera avec la narration.</div>
+<div class="workspace">
+<aside aria-label="Catalogue">
+<div class="tools">
+<select id="mode" aria-label="Parcours">
+<option value="all">Toutes les capsules</option>
+<option value="programme">Notions du cours</option>
+<option value="errors">Erreurs fréquentes</option>
+<option value="sections">Sections du manuel</option>
+</select>
+<input id="query" type="search" placeholder="Numéro, notion ou exercice…" aria-label="Rechercher dans le parcours">
+<div class="row"><span class="sub" id="count" role="status"></span><a href="#detail" id="complex">Atelier sur les complexes</a></div>
+</div>
+<div id="results"></div>
+</aside>
+<article id="detail" tabindex="-1" aria-label="Activité"></article>
+</div>
+<footer>Les PDF s’ouvrent dans un nouvel onglet. Si votre lecteur ne suit pas le lien, utilisez le numéro de page du fichier indiqué entre parenthèses. Les numéros imprimés excluent les pages liminaires.</footer>
+<noscript>Pour utiliser le répertoire sans JavaScript, ouvrez le PDF du guide dans ce dossier.</noscript>
+</main>
+<script>
+'use strict';
+const data = /*DATA*/;
+const get = id => document.getElementById(id);
+const mode=get('mode'), query=get('query'), detail=get('detail'), results=get('results');
+const normalize = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ');
+const names={manual:'Manuel',student:'Cahier',guide:'Guide de pratique'};
+const groups={errors:'Erreurs fréquentes',programme:'Notions du cours'};
+function add(parent,tag,text,cls) {
+  const el=document.createElement(tag);
+  if(text!==undefined) el.textContent=text;
+  if(cls) el.className=cls;
+  parent.append(el);
+  return el;
+}
+function link(parent,key,page,text,cls) {
+  const a=add(parent,'a',text+(page?' (p. '+page+')':''),cls);
+  a.href=data.files[key]+(page?'#page='+page:'');
+  a.target='_blank'; a.rel='noopener'; return a;
+}
+function button(parent,text,run){
+  const b=add(parent,'button',text); b.onclick=run; return b;
+}
+for(const [key,title] of Object.entries(names)) link(get('files'),key,null,title);
+get('edition').textContent=data.lessons.length+' capsules · '+data.sections.length+' sections · '+data.edition;
+get('notice').hidden=!data.review;
+if(data.review) document.title='MAT0339 · Relecture des aperçus muets';
+function refs(key,items){
+  if(!items.length)return;
+  const row=add(detail,'div',undefined,'refs');
+  add(row,'b',names[key]);
+  for(const [number,page] of items)link(row,key,page,number);
+}
+function player(preview){
+  const video=add(detail,'video');
+  video.src=preview.src+'#t=1';video.controls=true;video.preload='metadata';video.playsInline=true;
+  video.setAttribute('aria-label','Aperçu muet de la capsule');
+  const cues=add(detail,'div',undefined,'cues');
+  for(const [time,name] of preview.cues){
+    const b=button(cues,'',()=>{video.pause();video.currentTime=time+.15;});
+    add(b,'span',Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0'));
+    b.append(name);
+  }
+}
+function rotation(){
+  const box=add(detail,'div',undefined,'turn');
+  box.innerHTML='<svg viewBox="-74 -74 148 148" role="img" aria-label="Point sur le cercle unité">'+
+    '<circle r="60" fill="#eff6f3" stroke="#457565"/><path d="M-71 0H71M0-71V71" stroke="#99afb7"/>'+
+    '<path d="M0 0L36 -48" stroke="#9e5426" stroke-dasharray="3 2" stroke-width="2"/>'+
+    '<path id="radius" stroke="#11604e" stroke-width="2.5"/><circle id="dot" r="4" fill="#11604e"/></svg>';
+  const note=add(box,'div');add(note,'h3','Multiplier par i');
+  add(note,'p','Prévoyez le prochain point. À chaque quart de tour, (x, y) devient (−y, x).');
+  const readout=add(note,'p'); readout.setAttribute('aria-live','polite');
+  let x=3,y=4,k=0;
+  function draw(){
+    get('radius').setAttribute('d','M0 0L'+(12*x)+' '+(-12*y));
+    get('dot').setAttribute('cx',12*x);get('dot').setAttribute('cy',-12*y);
+    readout.textContent=['Départ','π/2','π','3π/2','2π · Retour au départ'][k]+' → ('+x+'/5, '+y+'/5)';
+  }
+  button(note,'Tourner de 90°',()=>{[x,y]=[-y,x];k=k%4+1;draw();});draw();
+}
+function lesson(r){
+  add(detail,'div',groups[r.track]+' · Capsule '+r.number,'label');
+  add(detail,'h2',r.title);
+  if(r.preview)player(r.preview);
+  const work=add(detail,'div',undefined,'practice');
+  if(r.page){
+    add(work,'h3','Essayez avant de lire la piste');
+    link(work,'student',r.page,'Ouvrir le cahier · '+r.question,'action');
+    const hint=add(work,'details');add(hint,'summary','Afficher une piste');add(hint,'p',r.hint);
+  }else{
+    add(work,'h3',r.question);add(work,'p',r.hint);
+    link(work,'guide',data.workshops,'Voir les ateliers sur papier','action');
+  }
+  refs('manual',r.manual);refs('student',r.student);
+}
+function section(r){
+  add(detail,'div','Section '+r.number,'label');add(detail,'h2',r.title);
+  refs('manual',[[r.number,r.manual]]);refs('student',[[r.number,r.student]]);
+  if(r.number.startsWith('17.')){
+    rotation();link(detail,'guide',data.workshops,'Atelier sur les nombres complexes');
+  }
+  const hits=data.lessons.filter(l=>[...l.manual,...l.student].some(([num])=>num===r.number));
+  if(!hits.length)add(detail,'p','Aucune capsule ne renvoie directement à cette section. Reprenez l’exemple du manuel puis essayez le calcul dans le cahier.','sub');
+  else{
+    add(detail,'h3','Capsules associées');
+    for(const hit of hits)button(detail,hit.number+' · '+hit.title,()=>{query.value='';mode.value='all';list(hit.id);});
+  }
+}
+let rows=[],selected='';
+function show(i,focus=false){
+  const r=rows[i];detail.replaceChildren();
+  if(!r){add(detail,'p','Aucun résultat. Essayez une autre notion ou changez de parcours.');return;}
+  selected=r.id||r.number;
+  Array.from(results.children).forEach((b,n)=>b.setAttribute('aria-current',String(n===i)));
+  const item=results.children[i];
+  if(item.offsetTop<results.scrollTop||item.offsetTop+item.offsetHeight>results.scrollTop+results.clientHeight)
+    results.scrollTop=item.offsetTop-results.clientHeight/2;
+  if(r.id)lesson(r);else section(r);
+  const nav=add(detail,'nav');nav.setAttribute('aria-label','Feuilleter les résultats');
+  button(nav,'← Précédent',()=>show(i-1,true)).disabled=i===0;
+  add(nav,'small',(i+1)+' / '+rows.length);
+  button(nav,'Suivant →',()=>show(i+1,true)).disabled=i+1===rows.length;
+  if(focus){detail.focus({preventScroll:true});detail.scrollIntoView({block:'nearest'});}
+}
+function list(preferred){
+  const isBook=mode.value==='sections',needle=normalize(query.value.trim());
+  const source=isBook?data.sections:data.lessons;
+  rows=source.filter(r=>{
+    if(!isBook&&mode.value!=='all'&&r.track!==mode.value)return false;
+    const refs=isBook?'':[...r.manual,...r.student].map(v=>v[0]).join(' ');
+    return normalize([r.number,r.title,refs,r.question||'',r.hint||''].join(' ')).includes(needle);
+  });
+  results.replaceChildren();
+  get('count').textContent=rows.length+' résultat'+(rows.length===1?'':'s');
+  rows.forEach((r,i)=>{const b=button(results,'',()=>show(i,true));add(b,'span',r.number);b.append(r.title);});
+  show(Math.max(0,rows.findIndex(r=>(r.id||r.number)===preferred)));
+}
+query.oninput=()=>list(selected);
+mode.onchange=()=>{query.value='';list();};
+get('complex').onclick=e=>{
+  e.preventDefault();mode.value='sections';query.value='';list('17.6');
+  detail.focus({preventScroll:true});detail.scrollIntoView({block:'nearest'});
+};
+list();
+</script>
+</html>

@@ -126,11 +126,11 @@ Pour \(b>0\), \(b\ne1\), \(M,N>0\) et \(r\in\R\) :
 \end{align*}
 
 \begin{warningbox}
-Il n'existe pas de règle simple pour le logarithme d'une somme :
+La formule du produit ne s'étend pas aux sommes. Par exemple,
 \[
 \log_b(1+1)=\log_b2\ne0=\log_b1+\log_b1.
 \]
-Les lois logarithmiques transforment produits en sommes, quotients en différences et puissances en facteurs.
+Une coïncidence reste possible. Si $x=y=2$, alors $x+y=xy=4$ et les logarithmes sont égaux. Un seul contre-exemple suffit à réfuter une identité.
 \end{warningbox}
 
 \subsection{Passage d'une base à une autre}
@@ -426,10 +426,11 @@ et
 \[
 \log_b(x^p)=p\log_bx.
 \]
-Ces lois concernent les produits, quotients et puissances; il n'existe aucune loi analogue pour une somme :
+La condition $x>0$ porte sur la base élevée à la puissance $p$. Ainsi, pour développer $\log_b(z^2)$ sur tout son domaine, on utilise $z^2=|z|^2$. Pour chaque réel $z\ne0$,
 \[
-\log_b(1+1)=\log_b2\ne0=\log_b1+\log_b1.
+\log_b(z^2)=2\log_b|z|.
 \]
+Par exemple, pour $z=-3$, on retrouve $\log_b9=2\log_b3$. Écrire $\log_b z$ à droite aurait exclu ce cas.
 
 \subsection{Dérivation du changement de base}
 
@@ -475,25 +476,15 @@ Résolvons
 \[
 \ln(x-1)+\ln(x+2)=\ln12.
 \]
-Le domaine exige $x>1$. En regroupant,
+Les deux arguments doivent être strictement positifs. Il faut donc $x>1$ et $x>-2$, soit $x>1$. Sur cet intervalle,
 \[
-\ln((x-1)(x+2))=\ln12,
+\ln((x-1)(x+2))=\ln12\iff(x-1)(x+2)=12
 \]
-
-aussi
-\[
-(x-1)(x+2)=12.
-\]
-On obtient
-\[
-x^2+x-14=0,
-\]
-
-donc
+par injectivité du logarithme. L'équation $x^2+x-14=0$ donne
 \[
 x=\frac{-1\pm\sqrt{57}}2.
 \]
-Seule la racine supérieure à $1$ est admissible. Le domaine doit être établi avant l'utilisation des lois logarithmiques.
+Seule la racine positive dépasse $1$. Pour l'autre racine, $x<-2$ et les deux facteurs sont négatifs. Leur produit vaut bien $12$, mais aucun des deux logarithmes de départ n'est défini.
 
 \subsection{Refroidissement : un modèle avec valeur d'équilibre}
 

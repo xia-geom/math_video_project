@@ -2,32 +2,10 @@
 \color{ink}
 \frontmatter
 
-\begin{titlepage}
-\centering
-\vspace*{2.2cm}
-{\Huge\sffamily\bfseries\color{navy} MAT0339\par}
-\vspace{0.35cm}
-{\LARGE\sffamily\color{ink} Mathématiques\par}
-\vspace{0.8cm}
-{\large\sffamily\color{teal} Manuel de cours structuré et illustré\par}
-\vspace{0.35cm}
-{\normalsize Algèbre \textbullet\ Fonctions \textbullet\ Probabilités \textbullet\ Géométrie analytique \textbullet\ Trigonométrie\par}
-\vspace{1.5cm}
-\begin{tikzpicture}[scale=1.0]
-  \draw[thick,slate,-{Stealth[length=3mm]}] (-4,0)--(4,0);
-  \draw[thick,slate,-{Stealth[length=3mm]}] (0,-1.7)--(0,2.5);
-  \draw[navy,very thick,domain=-3.4:3.4,samples=100] plot(\x,{0.18*(\x)^2-0.8});
-  \draw[teal,very thick,dashed,domain=-3.5:3.5,samples=100] plot(\x,{1.0+0.55*sin(70*\x)});
-  \fill[gold] (1.6,0.8) circle (2.2pt);
-  \draw[terracotta,very thick,-{Stealth[length=3mm]}] (-2.8,-1.1)--(-1.1,1.6);
-\end{tikzpicture}
-\vfill
-{\Large\sffamily\bfseries\color{navy} Xia Xiao\par}
-\vspace{0.25cm}
-{\large\sffamily\color{slate} Département de mathématiques, UQAM\par}
-\vspace{0.8cm}
-{\large\sffamily\color{teal} Édition de travail révisée -- \EditionDate{}\par}
-\end{titlepage}
+\def\CoverTitle{Manuel de cours}
+\def\CoverColor{teal}
+\def\CoverEdition{Définitions, méthodes et exemples}
+\input{../cover.tex}
 
 \thispagestyle{empty}
 \vspace*{\fill}
@@ -74,6 +52,10 @@ Le chapitre 17 présente les nombres complexes. Le mouvement circulaire et les m
 Les notions sont cumulatives. Il est donc préférable de lire les chapitres dans l'ordre, mais chaque chapitre peut aussi servir de référence autonome.
 
 Après un exemple, reprendre le calcul en cachant la solution. Vérifier les valeurs interdites, les unités et le résultat dans l'énoncé initial. Pour les figures, identifier ce que représentent les axes, les points et les annotations avant d'utiliser une formule.
+
+\begin{summarybox}
+\textbf{Essayez avec la figure de couverture.} Un quart de tour dans le sens antihoraire envoie $(3/5,4/5)$ sur $(-4/5,3/5)$. Prévoyez le point obtenu après un deuxième quart de tour. Vérifiez votre réponse avec la matrice de rotation du chapitre~11, puis avec la multiplication par $i$ de la section~17.6. Les deux méthodes doivent donner le point opposé, $(-3/5,-4/5)$.
+\end{summarybox}
 
 \tableofcontents
 \mainmatter

@@ -135,6 +135,9 @@ def render_catalogue(mapping: dict, entries: list[dict], indexes: dict) -> str:
 \usepackage{microtype}
 \usepackage[table]{xcolor}
 \usepackage{array,longtable,booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks,pdflang={fr-CA},pdfdisplaydoctitle=true]{hyperref}
+\hypersetup{pdftitle={MAT0339 - De la capsule au cahier},pdfauthor={Xia Xiao}}
 \definecolor{ink}{HTML}{165339}
 \definecolor{soft}{HTML}{E9F3EC}
 \renewcommand{\familydefault}{\sfdefault}
@@ -191,6 +194,9 @@ Le répertoire indique des pistes de travail, sans garantir la disponibilité de
                 f"{reference_text(ref['manual'], indexes['manual'])} & "
                 f"{reference_text(ref['workbook'], indexes['workbook'])} \\\\\n\\addlinespace[7pt]\n")
         result.append('\\end{longtable}\n\\normalsize\n')
+    # The print guide stays standalone, including the exercises without a video
+    # or a dedicated workbook item. Reordering the course cannot renumber them.
+    result.append((ROOT / 'curriculum/ateliers.tex').read_text(encoding='utf-8'))
     result.append('\\end{document}\n')
     return '\n'.join(result)
 

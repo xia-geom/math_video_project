@@ -40,19 +40,25 @@
  fonttitle=\sffamily\bfseries\small,separator sign none,before title={\vphantom{É}},after title={\par\smallskip}}
 \newcounter{exercise}[chapter]
 \renewcommand{\theexercise}{\thechapter.\arabic{exercise}}
+% Identifiants imprimés, dont 17 pour les complexes et A pour le mouvement.
+\newcommand{\navtarget}[1]{\raisebox{1.4em}[0pt][0pt]{\hypertarget{#1}{}}}
+\newcommand{\questionnav}[1]{\navtarget{enonce.#1}%
+ \ifcorrige\hyperlink{reponse.#1}{\textcolor{teal}{\underline{Réponse}}}\enspace\fi}
+\newcommand{\answernav}[1]{\leavevmode\navtarget{reponse.#1}%
+ \hyperlink{enonce.#1}{\textcolor{teal}{\small\sffamily\bfseries\underline{Énoncé}}}\nobreak\enspace}
 \newenvironment{exerciseblock}[1]{%
  \refstepcounter{exercise}
- \begin{tcolorbox}[title={Exercice \theexercise\enspace--\enspace #1},colback=mistblue,coltitle=navy,
+ \begin{tcolorbox}[title={\questionnav{\theexercise}Exercice \theexercise\enspace--\enspace #1},colback=mistblue,coltitle=navy,
  borderline west={2.2pt}{0pt}{teal},borderline north={0.3pt}{0pt}{teal!25},borderline south={0.3pt}{0pt}{teal!25}]%
  \begin{enumerate}[label=\textbf{\Alph*.}]}{\end{enumerate}\end{tcolorbox}}
-\newenvironment{synthesisbox}{\begin{tcolorbox}[title={Problèmes de synthèse du chapitre},colback=mistgold,coltitle=gold!70!black,borderline west={2.4pt}{0pt}{gold}]\begin{enumerate}[label=\textbf{S\arabic*.}]}{\end{enumerate}\end{tcolorbox}}
+\newenvironment{synthesisbox}{\begin{tcolorbox}[title={\questionnav{\thechapter.S}Problèmes de synthèse du chapitre},colback=mistgold,coltitle=gold!70!black,borderline west={2.4pt}{0pt}{gold}]\begin{enumerate}[label=\textbf{S\arabic*.}]}{\end{enumerate}\end{tcolorbox}}
 \newtcolorbox{designbox}[1][]{title={Comment travailler ces exercices},colback=mistteal,coltitle=teal,borderline west={2.2pt}{0pt}{teal},#1}
 \newtcolorbox{answerbox}[1][]{title={Réponses brèves},colback=white,coltitle=slate,borderline west={1.6pt}{0pt}{slate},#1}
 \newcommand{\BookChapterName}{Chapitre}
 \AddToHook{cmd/appendix/after}{\renewcommand{\BookChapterName}{Annexe}}
 \usepackage{titlesec}
 \titleformat{\part}[display]{\centering\sffamily\bfseries\color{navy}}{\color{gold}\fontsize{42}{44}\selectfont\thepart}{0.6ex}{\Huge}[\vspace{1ex}{\color{teal}\titlerule}]
-\titleformat{\chapter}[display]{\sffamily\bfseries\color{navy}}{\raggedleft\color{teal}\large \BookChapterName{} \thechapter}{0.4ex}{\huge}[\vspace{0.6ex}{\color{gold}\titlerule}]
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{navy}}{\raggedleft\color{teal}\large \BookChapterName{} \thechapter}{0.4ex}{\huge\raggedright\hyphenpenalty=10000}[\vspace{0.6ex}{\color{gold}\titlerule}]
 \titlespacing*{\chapter}{0pt}{-8pt}{22pt}
 \titleformat{\section}{\Large\sffamily\bfseries\color{navy}\raggedright\hyphenpenalty=10000}{\color{teal}\thesection}{0.7em}{}
 \usepackage{fancyhdr}
@@ -63,10 +69,18 @@
 \renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\leaders\hrule height \headrulewidth\hfill}}
 \setlength{\headheight}{34pt}
 \usepackage[hidelinks,bookmarksopen=true,pdfstartview=FitH]{hyperref}
+% Garder la section et le début de l'encadré sur la même page.
+\AddToHook{cmd/section/before}{\Needspace{10\baselineskip}}
 \usepackage{bookmark}
-\hypersetup{pdftitle={MAT0339 - Cahier d'exercices par section},pdfauthor={Xia Xiao},pdfsubject={Exercices complémentaires alignés sur le manuel MAT0339}}
+\hypersetup{pdflang={fr-CA},pdfdisplaydoctitle=true,pdfauthor={Xia Xiao},
+ pdfsubject={Exercices complémentaires alignés sur le manuel MAT0339}}
 \newcommand{\R}{\mathbb{R}}\newcommand{\N}{\mathbb{N}}\newcommand{\Z}{\mathbb{Z}}\newcommand{\Q}{\mathbb{Q}}
 \newcommand{\vect}[1]{\overrightarrow{#1}}\newcommand{\norm}[1]{\left\lVert#1\right\rVert}\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
 \newcommand{\dom}{\operatorname{Dom}}\newcommand{\im}{\operatorname{Im}}\newcommand{\e}{\mathrm e}
 \newif\ifcorrige
 \ifdefined\WITHANSWERS\corrigetrue\else\corrigefalse\fi
+\ifcorrige
+  \hypersetup{pdftitle={MAT0339 - Cahier avec réponses et pistes}}
+\else
+  \hypersetup{pdftitle={MAT0339 - Cahier étudiant sans réponses}}
+\fi

@@ -1495,5 +1495,54 @@
       "docs/verification-2026-11-06.json"
     ],
     "status": "implemented; final source, mathematics and PDF checks recorded separately"
+  },
+  {
+    "id": "REV-058",
+    "priority": "P1",
+    "path": "sources/workbook/backmatter.tex",
+    "finding": "Réponses incomplètes, ambiguïtés de domaine et radical mal groupé en 6.4 B.",
+    "change": "Consignes, solutions et exemples du manuel révisés ensemble. Le tableau de correspondance précise chaque section touchée.",
+    "evidence": [
+      "docs/corrections-mathematiques-decembre.md",
+      "tests/test_mathematics_december.py"
+    ],
+    "status": "implemented; controls and limitations recorded in docs/revision-2026-12-23.md"
+  },
+  {
+    "id": "REV-059",
+    "priority": "P1",
+    "path": "sources/manual/preamble.tex",
+    "finding": "Destinations dupliquées entre chapitres et titres de section séparés du début de leur contenu.",
+    "change": "Ancrage des énoncés par chapitre et contrôle des pages sur les trois PDF. Séparation des couvertures et des métadonnées des cahiers. Liens vers les réponses uniquement dans le corrigé.",
+    "evidence": [
+      "scripts/verify_pdfs.py",
+      "tests/test_verify_pdfs.py",
+      "docs/revision-2026-12-23.md"
+    ],
+    "status": "implemented; controls and limitations recorded in docs/revision-2026-12-23.md"
+  },
+  {
+    "id": "REV-060",
+    "priority": "P1",
+    "path": "exams/2026-12-23/",
+    "finding": "La portée des épreuves de synthèse ne suivait plus le déplacement du mouvement circulaire en annexe.",
+    "change": "Trois séries d’entraînement avec la portée corrigée et une variante complète par série pour le chapitre 17. Les sources historiques restent intactes.",
+    "evidence": [
+      "exams/2026-12-23/README.md",
+      "tests/test_practice_exams.py"
+    ],
+    "status": "implemented; controls and limitations recorded in docs/revision-2026-12-23.md"
+  },
+  {
+    "id": "REV-061",
+    "priority": "P2",
+    "path": "curriculum/video-map.json",
+    "finding": "Le numéro de section ne mène pas toujours à la page de la question demandée.",
+    "change": "Le parcours étudiant résout chaque question dans le PDF compilé. Deux activités autonomes et le chapitre 17 disposent d’ateliers supplémentaires.",
+    "evidence": [
+      "docs/pratique-capsules.md",
+      "../../tests/test_study_kit.py"
+    ],
+    "status": "implemented; controls and limitations recorded in docs/revision-2026-12-23.md"
   }
 ]

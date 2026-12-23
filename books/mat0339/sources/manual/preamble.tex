@@ -181,6 +181,7 @@
 \newcommand{\BookChapterName}{Chapitre}
 \AddToHook{cmd/appendix/after}{\renewcommand{\BookChapterName}{Annexe}}
 \usepackage{titlesec}
+\usepackage{needspace}
 \titleformat{\part}[display]
   {\centering\sffamily\bfseries\color{navy}}
   {\color{gold}\fontsize{44}{46}\selectfont\thepart}
@@ -212,8 +213,15 @@
 \setlength{\headheight}{34pt}
 
 \usepackage[hidelinks,bookmarksopen=true,pdfstartview=FitH]{hyperref}
+% Réserver la place avant la création de la destination PDF de la section.
+\AddToHook{cmd/section/before}{\Needspace{9\baselineskip}}
+% Le compteur partagé des énoncés repart à 1 dans chaque chapitre.
+\makeatletter
+\def\theHtcb@cnt@definition{\theHchapter.\arabic{tcb@cnt@definition}}
+\makeatother
 \usepackage{bookmark}
 \hypersetup{
+  pdflang={fr-CA},pdfdisplaydoctitle=true,
   pdftitle={MAT0339 - Mathématiques, manuel de cours},
   pdfauthor={Xia Xiao},
   pdfsubject={Manuel structuré et illustré du cours MAT0339},

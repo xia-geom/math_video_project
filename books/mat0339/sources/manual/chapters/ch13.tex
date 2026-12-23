@@ -53,11 +53,7 @@ Une région peut être bornée, non bornée ou vide. Une contrainte est redondan
 \section{Principe d'optimalité aux sommets}
 \label{manual:section:13.03}
 
-Les lignes de niveau de l'objectif
-\[
-ax+by=k
-\]
-sont parallèles. En déplaçant cette ligne dans la direction où $k$ augmente, le dernier contact avec une région polygonale bornée se produit à un sommet ou sur tout un côté.
+Pour $(a,b)\ne(0,0)$, les droites de niveau $ax+by=k$ sont parallèles. Quand $k$ augmente, le dernier contact avec une région polygonale convexe, fermée, bornée et non vide se produit à un sommet ou sur tout un côté. Si $a=b=0$, l'objectif vaut zéro en chaque point réalisable.
 
 \begin{theorem}{Principe des sommets}{}
 Sur une région polygonale fermée, bornée, non vide et convexe, possédant au moins un sommet, toute fonction objectif linéaire atteint un maximum et un minimum. Au moins une solution optimale est un sommet; si un côté entier est optimal, ses deux extrémités le sont aussi.
@@ -84,14 +80,22 @@ On évalue $P=30x+40y$ :
 \[
 0,\quad120,\quad\frac{560}{3}\approx186{,}67,\quad160.
 \]
-Le maximum continu est atteint au point $(8/3,8/3)$. Si les produits doivent être fabriqués en nombres entiers, arrondir le sommet continu ne suffit pas : il faut chercher l'optimum parmi tous les points entiers réalisables, par une méthode adaptée. Le problème devient alors un problème de programmation entière.
+Le maximum continu est atteint en $(8/3,8/3)$. Pour des quantités entières, arrondir le sommet continu ne suffit pas. Le point $(3,3)$ viole la contrainte $2x+y\le8$. Comme le profit croît avec $y$, il suffit ici de retenir le plus grand entier $y$ réalisable pour chaque entier $x$.
+\[
+\begin{array}{c|rrrrr}
+x&0&1&2&3&4\\
+y\text{ maximal}&4&3&3&2&0\\
+30x+40y&160&150&180&170&120
+\end{array}
+\]
+Le maximum entier vaut donc $180$ dollars pour $(2,3)$.
 \end{examplebox}
 
 \section{Configurations particulières du domaine réalisable}
 \label{manual:section:13.04}
 
 \begin{itemize}
-\item \textbf{Plusieurs solutions optimales :} une ligne de niveau est parallèle à un côté optimal.
+\item \textbf{Plusieurs solutions optimales.} La dernière droite de niveau contient tout un côté de la région.
 \item \textbf{Région vide :} les contraintes sont incompatibles.
 \item \textbf{Objectif non borné :} la région permet d'augmenter indéfiniment la fonction objectif.
 \end{itemize}
@@ -348,7 +352,7 @@ la contrainte $x+y\leq15$ n'ajoute aucune restriction. La repérer simplifie le 
 
 \subsection{Région vide, non bornée et optimum multiple}
 
-Une région vide signifie que les contraintes sont incompatibles. Une région non bornée ne signifie pas automatiquement que l'objectif est sans maximum : tout dépend de la direction de croissance de la fonction objectif. Un optimum multiple apparaît lorsque la ligne de niveau optimale est parallèle à un côté de la région.
+Une région vide signifie que les contraintes sont incompatibles. Une région non bornée ne signifie pas automatiquement que l'objectif est sans maximum : tout dépend de la direction de croissance de la fonction objectif. Pour comprendre les optima multiples, prenons le triangle $x,y\ge0$, $x+y\le5$. Toutes les droites $x+y=k$ sont parallèles au côté oblique. Pourtant, le minimum de $x+y$ est atteint au seul point $(0,0)$. Le maximum vaut $5$ et la droite de niveau correspondante contient tout le côté oblique. Chaque point de ce côté est donc optimal pour la maximisation.
 
 \subsection{Procédure complète de modélisation}
 

@@ -48,7 +48,9 @@ def build(target: str) -> dict:
         raise RuntimeError(f'{target}: compilation échouée. Voir {out / "build-output.txt"}\n'
                            + result.stdout[-4500:])
     log = (out / (name + '.log')).read_text(errors='replace')
-    if re.search(r'undefined references|Reference .* undefined|multiply defined|^!', log, re.M):
+    if re.search(r'undefined references|Reference .* undefined|multiply defined|^!'
+                 r'|destination with the same identifier|has been referenced but does not exist'
+                 r'|Missing character:', log, re.M):
         raise RuntimeError(f'{target}: références non résolues ou erreur LaTeX; voir le journal.')
     pdf = out / (name + '.pdf')
     info = subprocess.run(['pdfinfo', str(pdf)], check=True, capture_output=True, text=True).stdout

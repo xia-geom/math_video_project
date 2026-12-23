@@ -1,0 +1,40 @@
+% Rotation du vecteur unité (3/5,4/5) de pi/2.
+\begin{titlepage}
+\setstretch{1}\setlength{\parskip}{0pt}
+\sffamily\raggedright
+{\large\bfseries\color{navy}MAT0339\hfill\color{slate}\EditionDate{}\par}
+\vspace{3mm}{\color{navy}\hrule height 1.1pt}
+\vspace{12mm}
+{\fontsize{41}{45}\selectfont\bfseries\color{navy}Mathématiques\par}
+\vspace{3mm}
+{\fontsize{22}{26}\selectfont\color{\CoverColor}\CoverTitle\par}
+\vspace{2mm}
+{\large\bfseries\color{\CoverColor}\CoverEdition\par}
+\vfill
+\begin{center}
+\begin{tikzpicture}[x=4.1cm,y=4.1cm,>=stealth]
+  \fill[mistteal] (0,0) circle[radius=4.1cm];
+  \draw[slate!65,->] (-1.38,0)--(1.38,0) node[below,ink] {$x$};
+  \draw[slate!65,->] (0,-1.18)--(0,1.24) node[right,ink] {$y$};
+  \draw[teal,line width=1pt] (0,0) circle[radius=4.1cm];
+  \fill[teal!12] (0,0)--(.6,0)--(.6,.8)--cycle;
+  \fill[gold!17] (0,0)--(-.8,0)--(-.8,.6)--cycle;
+  \draw[slate,dashed] (.6,0)--(.6,.8)--(0,.8) (0,.6)--(-.8,.6)--(-.8,0);
+  \draw[navy,->,line width=1.8pt] (0,0)--(.6,.8);
+  \draw[teal,->,line width=1.8pt] (0,0)--(-.8,.6);
+  \draw[navy] (.072,.096)--(-.024,.168)--(-.096,.072);
+  \draw[gold!80!black,line width=1.2pt,->] (.324,.432) arc (53.1301:143.1301:.54);
+  \node[above right,navy] at (.60,.81) {$\left(\frac35,\frac45\right)$};
+  \node[above left,teal] at (-.80,.61) {$\left(-\frac45,\frac35\right)$};
+  \node[below right,slate] at (1,0) {$1$};
+  \node[below left,slate] at (0,0) {$0$};
+  \node[fill=mistteal,text=navy,inner sep=5pt] at (0,-.53) {\large $(x,y)\longmapsto(-y,x)$};
+\end{tikzpicture}
+\par\small\color{slate}Un quart de tour dans le sens antihoraire conserve la distance à l’origine.
+\end{center}
+\vfill
+{\color{\CoverColor}\hrule height 1.1pt}\vspace{4mm}
+{\Large\bfseries\color{navy}Xia Xiao\par}
+\vspace{1mm}
+{\large\color{slate}Département de mathématiques, UQAM\par}
+\end{titlepage}

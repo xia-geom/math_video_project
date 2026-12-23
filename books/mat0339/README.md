@@ -1,19 +1,20 @@
 # MAT0339 — manuel, cahier, audit et banque d’examens
 
-**Révision de travail : 6 novembre 2026.** Le manuel et les deux cahiers comportent cinq parties, dix-sept chapitres et une annexe, soit 134 sections alignées. Les monômes et coefficients réels, les puissances réelles, les quotients de dénombrement et le cosinus avant le produit scalaire sont précisés. Le chapitre 17 présente désormais les nombres complexes, avec huit exercices en trois volets, trois problèmes de synthèse et leurs réponses. Le mouvement circulaire et tous ses exercices et réponses sont conservés dans l'annexe A.
+**Édition du 23 décembre 2026 pour relecture.** Le manuel et les deux cahiers comportent cinq parties, dix-sept chapitres et une annexe, soit 134 sections alignées. Les monômes et coefficients réels, les puissances réelles, les quotients de dénombrement et le cosinus avant le produit scalaire sont précisés. Le chapitre 17 présente désormais les nombres complexes, avec huit exercices en trois volets, trois problèmes de synthèse et leurs réponses. Le mouvement circulaire et tous ses exercices et réponses sont conservés dans l'annexe A.
 
 La [migration documentée](docs/section-migration-2026-11-06.md) préserve les 126 identifiants historiques : `17.1` à `17.8` désignent toujours le mouvement circulaire, affiché `A.1` à `A.8`. Les nouvelles sections utilisent `complexes.1` à `complexes.8`, affichées `17.1` à `17.8`. Les index du manuel et du cahier font autorité pour distinguer identités et numéros imprimés. Les renvois vidéo historiques restent dirigés vers l'annexe; aucune capsule dédiée n'est associée au chapitre des complexes.
 
-Les modifications, la correspondance manuel–cahier et les contrôles sont consignés dans [le rapport du 6 novembre](docs/revision-2026-11-06.md). Les rapports du [17 octobre](docs/revision-2026-10-17.md) et du [10 octobre](docs/revision-2026-10-10.md) conservent les preuves des révisions précédentes. Les sources, une compilation réussie et une relecture pédagogique ne constituent pas la même preuve. Les PDF restent des documents de travail.
+Les modifications, la correspondance manuel–cahier et les contrôles sont consignés dans [le rapport du 23 décembre](docs/revision-2026-12-23.md) et [le rapport du 6 novembre](docs/revision-2026-11-06.md). Les rapports du [17 octobre](docs/revision-2026-10-17.md) et du [10 octobre](docs/revision-2026-10-10.md) conservent les preuves des révisions précédentes. Les sources, une compilation réussie et une relecture pédagogique ne constituent pas la même preuve. Les PDF restent des documents de travail.
 
 ## Lire les documents
 
 Les trois PDF locaux sont produits par `make all` dans `dist/` (répertoire ignoré par Git) :
 
-- [Manuel](dist/MAT0339_manuel_2026-11-06.pdf).
-- [Cahier étudiant](dist/MAT0339_cahier_etudiant_2026-11-06.pdf).
-- [Cahier avec réponses](dist/MAT0339_cahier_reponses_2026-11-06.pdf).
-- [Examens révisés et compte rendu de relecture](exams/2026-10-10/README.md).
+- [Manuel](dist/MAT0339_manuel_2026-12-23.pdf).
+- [Cahier étudiant](dist/MAT0339_cahier_etudiant_2026-12-23.pdf).
+- [Cahier avec réponses](dist/MAT0339_cahier_reponses_2026-12-23.pdf).
+- [Épreuves d’entraînement, corrigés et variantes pour le chapitre 17](exams/2026-12-23/README.md).
+- [Parcours hors ligne et guide de pratique](docs/revision-2026-12-23.md).
 - [Correspondance avec les capsules vidéo](curriculum/video-map.md).
 - [De la capsule au cahier, répertoire étudiant des 73 vidéos](curriculum/catalogue-videos.tex).
 
@@ -21,7 +22,7 @@ Les [PDF du 5 septembre](releases/2026-09-05/), l'[audit du 6 septembre](audits/
 
 Les réponses brèves du cahier ne sont pas un corrigé détaillé de chaque exercice. La banque d’examens est une proposition de travail : les durées, le découpage et l’équivalence de difficulté entre séries restent à valider pédagogiquement.
 
-La banque d'examens conserve son édition du 10 octobre : cette retouche du manuel et du cahier ne modifie aucun sujet, corrigé ni barème d'examen.
+La [banque d’entraînement du 23 décembre](exams/2026-12-23/README.md) conserve les originaux d’octobre. Les copies de l’examen 3 renvoient à l’annexe A pour les sinusoïdes. Une variante remplace cette question par un exercice sur les nombres complexes. Les corrigés sont séparés des sujets. Les sources publiques excluent tout usage comme examen confidentiel.
 
 ## Organisation
 
@@ -36,6 +37,7 @@ books/mat0339/
   audits/2026-09-06/        # audit historique des PDF de septembre
   exams/2026-09-06/         # banque initiale archivée
   exams/2026-10-10/         # sujets et corrigés révisés, provenance et relecture
+  exams/2026-12-23/         # guide des épreuves d’entraînement et des variantes
   scripts/                  # compilation et contrôles limités au livre
   tests/                    # régressions mathématiques ciblées
   integration_tests/        # contrôles explicites des renvois au catalogue vidéo
@@ -61,6 +63,7 @@ Depuis la racine du dépôt :
 ```sh
 make -C books/mat0339 verify   # archives, alignement, renvois et tests ciblés
 make -C books/mat0339 all      # manuel + cahier étudiant + cahier avec réponses
+make -C books/mat0339 verify-pdfs  # après all, vérifier les pages et les destinations
 make -C books/mat0339 manual   # manuel seulement
 make -C books/mat0339 student  # cahier sans réponses
 make -C books/mat0339 answers  # cahier avec réponses brèves
@@ -74,14 +77,15 @@ La compilation du manuel utilise `-no-shell-escape`, des sorties isolées et une
 
 ## Vérification et droits
 
-La compilation réussie ne prouve pas la justesse de toutes les mathématiques. Les tests contrôlent des exemples identifiés, pas chaque exercice du cours. Les identifiants stables et la migration explicite maintiennent les renvois du cahier malgré le passage de l'ancien chapitre 17 à l'annexe A. Le registre `docs/issues.json` conserve les constats antérieurs et ajoute les corrections et les preuves du 17 octobre et du 6 novembre. Les rapports historiques restent inchangés. Les cartes vidéo attestent la présence de sources de capsules, pas une vérification de leurs rendus finaux.
+La compilation réussie ne prouve pas la justesse de toutes les mathématiques. Les tests contrôlent des exemples identifiés, pas chaque exercice du cours. Les identifiants stables et la migration explicite maintiennent les renvois du cahier malgré le passage de l'ancien chapitre 17 à l'annexe A. Le registre `docs/issues.json` conserve les constats antérieurs et ajoute les corrections et les preuves du 17 octobre, du 6 novembre et du 23 décembre. Les rapports historiques restent inchangés. Les cartes vidéo attestent la présence de sources de capsules, pas une vérification de leurs rendus finaux.
 
 Voir [la notice conservée du manuel](NOTICE.md) : le texte original interdit la vente et l’utilisation commerciale. La licence Apache du code vidéo ne remplace pas cette notice propre aux documents pédagogiques.
 
 ## Examens et correspondance vidéo
 
 ```sh
-python3 books/mat0339/scripts/build_exams.py
+python3 books/mat0339/scripts/build_exams.py          # édition d’octobre
+python3 books/mat0339/scripts/build_practice_exams.py # entraînement avec le manuel actuel
 make -C books/mat0339 verify-video-map            # vérifier les index et leurs tests d'intégration
 python3 books/mat0339/scripts/video_map.py --write # régénérer les deux documents
 ```

@@ -208,17 +208,17 @@ Pour $B\ne0$, lorsque $x$ varie de $2\pi/|B|$, l'argument $Bx$ varie de $2\pi$ e
 \begin{center}
 \begin{tikzpicture}[scale=0.58]
  \draw[-{Stealth},thick,slate] (-0.3,0)--(7,0); \draw[-{Stealth},thick,slate] (0,-1.6)--(0,1.9);
- \draw[navy,very thick,domain=0:6.5,samples=120] plot(\x,{sin(114.6*\x)});
- \draw[terracotta,<->,thick] (0.05,1.45)--(3.14,1.45);
- \node[terracotta,fill=white] at (1.6,1.45) {période $\pi$};
+ \draw[navy,very thick,domain=0:6.5,samples=120] plot(\x,{sin(deg(2*\x))});
+ \draw[terracotta,<->,thick] ({pi/4},1.35)--({5*pi/4},1.35)
+   node[midway,above,font=\small] {période $\pi$};
 \end{tikzpicture}
 \qquad
 \begin{tikzpicture}[scale=0.58]
  \draw[-{Stealth},thick,slate] (-0.3,0)--(7,0); \draw[-{Stealth},thick,slate] (0,-1.6)--(0,1.9);
- \draw[navy!40,thick,dashed,domain=0:6.5,samples=100] plot(\x,{sin(57.3*\x)});
- \draw[teal,very thick,domain=0:6.5,samples=100] plot(\x,{sin(57.3*(\x-1))});
- \draw[gold,->,thick] (0.1,1.4)--(1.0,1.4);
- \node[gold!75!black,above] at (0.55,1.4) {$C=1$};
+ \draw[navy!40,thick,dashed,domain=0:6.5,samples=100] plot(\x,{sin(deg(\x))});
+ \draw[teal,very thick,domain=0:6.5,samples=100] plot(\x,{sin(deg(\x-1))});
+ \draw[gold!75!black,->,thick] ({pi/2},1.35)--({pi/2+1},1.35)
+   node[midway,above,font=\small] {$C=1$};
 \end{tikzpicture}
 \end{center}
 
@@ -229,10 +229,10 @@ D=\frac{M+m}{2},
 \qquad
 |A|=\frac{M-m}{2}.
 \]
-La distance horizontale entre deux maxima successifs donne la période $T$, puis $|B|=2\pi/T$. La phase est déterminée en repérant un point caractéristique : maximum, minimum ou passage par la ligne médiane avec son sens de variation.
+La distance horizontale entre deux maxima successifs donne la période $T$, puis $|B|=2\pi/T$. Avec la forme sinus et $A,B>0$, un passage en montée par la ligne médiane donne une valeur possible de $C$. Ajouter une période à $C$ laisse le graphe inchangé.
 
 \begin{visualbox}
-Lire d'abord le maximum et le minimum pour obtenir $|A|$ et $D$, puis la période pour obtenir $|B|$. Choisir ensuite les signes et le déphasage pour retrouver la position et le sens de variation du graphe.
+Les deux modèles $D+A\sin(Bt)$ et $D-A\sin(Bt)$ avec $A,B>0$ passent par $D$ à $t=0$. Un quart de période plus tard, $Bt=\pi/2$. Le premier atteint $D+A$, le second $D-A$. Il faut donc observer le sens de variation au départ pour choisir entre eux.
 \end{visualbox}
 
 
@@ -261,7 +261,7 @@ x=\pi-\alpha+2m\pi,
 \end{tikzpicture}
 \end{center}
 
-Pour le cosinus, une même abscisse donne deux points symétriques par rapport à l'axe horizontal. Pour la tangente, les solutions se répètent après $\pi$ plutôt qu'après $2\pi$.
+Pour le cosinus, une abscisse entre $-1$ et $1$ exclus donne deux points symétriques par rapport à l'axe horizontal. Pour le sinus comme pour le cosinus, les niveaux $1$ et $-1$ donnent chacun un seul point sur le cercle. Pour la tangente, les solutions se répètent après $\pi$.
 
 \subsection{Intervalle demandé ou solution générale}
 Une réponse sur $[0,2\pi[$ est une liste finie. Une solution générale décrit toutes les répétitions. Si un intervalle est imposé, on retient uniquement les angles qui y appartiennent, en vérifiant si ses bornes sont incluses.

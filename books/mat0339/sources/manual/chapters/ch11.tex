@@ -314,6 +314,22 @@ Supposons que $B$ agit d'abord, puis $A$. La transformation composée est
 \]
 La matrice qui représente cette composition est $AB$. La $j$-ième colonne de $AB$ est l'image par $A$ de la $j$-ième colonne de $B$. On obtient chaque entrée par un produit ligne-colonne.
 
+\begin{examplebox}[title={Suivre le même point dans les deux ordres}]
+Prenons le point $p=(1,2)$ et les deux matrices
+\[
+A=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad
+B=\begin{pmatrix}1&0\\0&2\end{pmatrix}.
+\]
+En écrivant les coordonnées des vecteurs colonnes sur une ligne, on peut suivre les deux trajets.
+\[
+\begin{aligned}
+p &\xrightarrow{A} (3,2) \xrightarrow{B} (3,4)=(BA)p,\\
+p &\xrightarrow{B} (1,4) \xrightarrow{A} (5,4)=(AB)p.
+\end{aligned}
+\]
+La matrice $A$ ajoute l'ordonnée à l'abscisse. Elle ajoute donc $2$ si elle agit en premier et $4$ si $B$ a déjà doublé l'ordonnée.
+\end{examplebox}
+
 \begin{examplebox}
 Soient
 \[
@@ -327,7 +343,7 @@ AB=\begin{pmatrix}2&6\\0&3\end{pmatrix},
 \qquad
 BA=\begin{pmatrix}2&4\\0&3\end{pmatrix}.
 \]
-Les produits sont différents, car étirer puis cisailler n'est pas la même action que cisailler puis étirer.
+La deuxième colonne change selon l'ordre des opérations. Ainsi $AB$ et $BA$ envoient le vecteur $(0,1)$ sur $(6,3)$ et $(4,3)$ respectivement.
 \end{examplebox}
 
 \subsection{Transformations usuelles du plan}

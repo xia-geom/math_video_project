@@ -166,6 +166,11 @@ class StableBookMigration(unittest.TestCase):
             self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(),item['before_sha256'])
         answers = (ROOT/'sources/workbook/backmatter.tex').read_text()
         preserved = answers[answers.index(r'\chapter*{Annexe A --'):answers.index('\\fi\n\\backmatter')]
+        # Remove only the nine new link labels, retaining the original answer hash.
+        for number in (*range(1, 9), 'S'):
+            nav = rf'\answernav{{A.{number}}}'
+            self.assertEqual(preserved.count(nav), 1)
+            preserved = preserved.replace(nav, '')
         for old,new in migration['preserved_answers']['allowed_text_replacements'].items():
             preserved = preserved.replace(new,old)
         self.assertEqual(hashlib.sha256(preserved.encode()).hexdigest(),migration['preserved_answers']['before_sha256'])

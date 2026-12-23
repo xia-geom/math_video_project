@@ -22,14 +22,15 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def compile_one(item: dict, source: Path, build_dir: Path, dist_dir: Path) -> dict:
+def compile_one(item: dict, source: Path, build_dir: Path, dist_dir: Path,
+                *, edition: str = EDITION) -> dict:
     name = item["name"]
     folder = f"serie_{item['series']}"
     filename = f"examen_{item['exam']}_{'corrige' if item['teacher'] else 'sujet'}.tex"
     src = source / "sources" / folder / filename
     out = build_dir / folder / name
     out.mkdir(parents=True, exist_ok=True)
-    epoch = int(datetime.fromisoformat(EDITION).replace(tzinfo=timezone.utc).timestamp())
+    epoch = int(datetime.fromisoformat(edition).replace(tzinfo=timezone.utc).timestamp())
     env = dict(os.environ, SOURCE_DATE_EPOCH=str(epoch), FORCE_SOURCE_DATE="1", TZ="UTC")
     command = ["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error",
                "-file-line-error", "-pdflatex=pdflatex -no-shell-escape %O %S",
@@ -57,7 +58,8 @@ def compile_one(item: dict, source: Path, build_dir: Path, dist_dir: Path) -> di
             "source": src.relative_to(ROOT).as_posix(), "source_sha256": digest(src)}
 
 
-def merge(python: str, inputs: list[Path], dest: Path, series: str, teacher: bool) -> None:
+def merge(python: str, inputs: list[Path], dest: Path, series: str, teacher: bool,
+          *, subject: str = "Révision du 10 octobre 2026; validation institutionnelle en attente") -> None:
     code = '''
 import sys
 from pypdf import PdfReader, PdfWriter
@@ -68,13 +70,13 @@ for number, source in enumerate(sys.argv[4:], 1):
         raise ValueError("Expected six pages per examination")
     writer.append(reader, outline_item=f"Examen {number}")
 writer.add_metadata({"/Title": sys.argv[2], "/Author": "Document de travail pédagogique",
-                     "/Subject": "Révision du 10 octobre 2026; validation institutionnelle en attente"})
+                     "/Subject": sys.argv[3]})
 with open(sys.argv[1], "wb") as output:
     writer.write(output)
 assert len(PdfReader(sys.argv[1]).pages) == 18
 '''
     title = f"MAT0339 - Série {series} - Trois examens - {'corrigés' if teacher else 'sujets'}"
-    subprocess.run([python, "-c", code, str(dest), title, EDITION,
+    subprocess.run([python, "-c", code, str(dest), title, subject,
                     *map(str, inputs)], check=True)
 
 

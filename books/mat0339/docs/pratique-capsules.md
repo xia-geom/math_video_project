@@ -1,7 +1,7 @@
 # De la capsule au cahier
 
 Le [répertoire de pratique](../curriculum/catalogue-videos.tex) accompagne
-l’édition du 6 novembre 2026. Pour chaque capsule, il propose une première
+l’édition du 23 décembre 2026. Pour chaque capsule, il propose une première
 action à effectuer sur papier. Par exemple, avant de remplacer une colonne
 dans la règle de Cramer, on peut cacher le calcul, nommer l’inconnue et
 indiquer la colonne à conserver. On vérifie ensuite le couple dans les deux
@@ -19,7 +19,7 @@ sigma proposent chacune une question autonome.
 Les identifiants historiques de mouvement circulaire sont conservés. Le
 répertoire et le catalogue affichent l’annexe A pour les capsules 55, 57 et
 72. Le chapitre 17 sur les nombres complexes reste sans capsule dédiée.
-Les énoncés et les réponses du manuel et du cahier sont inchangés.
+Le [relevé des corrections](corrections-mathematiques-decembre.md) précise les énoncés et les réponses modifiés en décembre.
 
 ## Contenu retravaillé dans les scènes
 
@@ -75,3 +75,13 @@ La compilation du répertoire et les aperçus muets permettent de contrôler
 des références et des dispositions graphiques. L’écoute des nouvelles prises,
 la synchronisation avec les figures et la validation des vidéos finales
 restent à effectuer.
+
+
+## Travailler hors ligne
+
+Le [parcours de cette édition](revision-2026-12-23.md) ouvre le PDF sur la
+question choisie, y compris quand elle continue sur la page suivante. Les
+ateliers du guide permettent de retrouver l’aire d’un disque par découpage,
+de changer l’indice d’une somme et de relier le produit par le nombre
+imaginaire i à la matrice d’un quart de tour. Les sections du chapitre 17
+permettent aussi de faire tourner le point de la couverture.

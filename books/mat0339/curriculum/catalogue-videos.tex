@@ -8,6 +8,9 @@
 \usepackage{microtype}
 \usepackage[table]{xcolor}
 \usepackage{array,longtable,booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks,pdflang={fr-CA},pdfdisplaydoctitle=true]{hyperref}
+\hypersetup{pdftitle={MAT0339 - De la capsule au cahier},pdfauthor={Xia Xiao}}
 \definecolor{ink}{HTML}{165339}
 \definecolor{soft}{HTML}{E9F3EC}
 \renewcommand{\familydefault}{\sfdefault}
@@ -20,7 +23,7 @@
 {\color{ink}\Huge\bfseries De la capsule au cahier}\par
 
 
-Manuel et cahier MAT0339 : édition du 2026-11-06.\par
+Manuel et cahier MAT0339 : édition du 2026-12-23.\par
 
 Choisissez une capsule. Retrouvez la question en vert dans le cahier et
 essayez de la résoudre avant de lire la piste proposée. Vérifiez ensuite votre
@@ -297,5 +300,60 @@ Le répertoire indique des pistes de travail, sans garantir la disponibilité de
 
 \end{longtable}
 \normalsize
+
+\clearpage
+{\color{ink}\LARGE\bfseries Trois ateliers sur papier}\par
+Essayez chaque problème en cachant la ligne de vérification. Si le résultat
+diffère, cherchez la première étape où votre raisonnement change.
+
+\section*{\color{ink}Du disque au rectangle}
+Tracez un disque de rayon $r>0$ et découpez-le en huit secteurs égaux.
+Alignez-les tête-bêche, puis recommencez avec seize secteurs. Quels bords
+se rapprochent de segments de droite quand le nombre de secteurs augmente ?
+
+\textbf{À prévoir.} Si le rayon double, que deviennent la longueur de la base
+et l’aire de la figure limite ?
+
+\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+\textbf{Vérification.} La moitié des arcs forme le bord supérieur et l’autre
+moitié le bord inférieur. Chaque bord a pour longueur $\pi r$.
+À la limite, le rectangle a pour hauteur $r$ et pour aire $\pi r^2$.
+Doubler le rayon double la base et la hauteur, donc quadruple l’aire.
+Le découpage en huit secteurs ne donne encore qu’une approximation du rectangle.}}
+
+\section*{\color{ink}Lire les bornes d’une somme}
+Écrivez la somme des carrés de $2$ à $5$ avec le symbole $\sum$.
+Changez ensuite l’indice pour que la première valeur de l’indice soit $0$,
+sans modifier le premier terme ni le dernier.
+
+\textbf{À prévoir.} Combien de termes y a-t-il ? Pourquoi le nombre de termes
+est-il différent de la différence entre les deux bornes ?
+
+\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+\textbf{Vérification.} Les deux bornes sont incluses. Il y a $5-2+1=4$ termes.
+En posant $j=k-2$, on obtient
+\[
+  \sum_{k=2}^{5} k^2 = 4+9+16+25 = 54
+  = \sum_{j=0}^{3}(j+2)^2.
+\]
+Avec la borne supérieure $4$ à droite, on ajouterait à tort le terme $6^2$.}}
+
+\section*{\color{ink}Un quart de tour, deux écritures}
+Reprenez le dessin de couverture et le chapitre 11. Pour $z=x+iy$,
+calculez $iz$ et donnez les coordonnées du point obtenu. Comparez-les avec
+le produit matriciel ci-dessous. Que devient le point après quatre tours
+d’un quart de cercle autour de l’origine ?
+
+\[
+ \begin{pmatrix}0&-1\\1&0\end{pmatrix}
+ \begin{pmatrix}x\\y\end{pmatrix}
+\]
+\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+\textbf{Vérification.} Comme $i^2=-1$, on a $iz=-y+ix$. Les deux calculs
+donnent $(-y,x)$. La distance à l’origine est conservée puisque
+$(-y)^2+x^2=x^2+y^2$. Après quatre quarts de tour, $i^4z=z$.}}
+
+\textbf{Pour continuer.} Manuel, section 17.6, puis exercice 17.6 du cahier.
+Le chapitre sur les complexes se travaille ici sans capsule dédiée.
 
 \end{document}
