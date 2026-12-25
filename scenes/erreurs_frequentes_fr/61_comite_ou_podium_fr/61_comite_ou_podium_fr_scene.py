@@ -228,24 +228,26 @@ class ComiteOuPodiumFR(TeachingScene):
                 'Un comité sans rôles garde seulement ses membres.',
                 'Diviser exige une multiplicité constante.',
             ),
-            r"10\ \text{personnes},\qquad 3\ \text{places}",
-            'Combien de podiums ? Combien de comités sans rôles ?',
+            r"8\ \text{finalistes},\qquad 3\ \text{places}",
+            'L’or est attribué. Combien de podiums peut-on compléter ?\nCombien de comités de trois incluant la personne médaillée d’or ?',
             recap_spoken=(
                 'En résumé, l’ordre distingue les places d’un podium. Pour un comité sans rôles, seuls les '
                 'membres comptent. Avant de diviser un dénombrement, vérifiez que chaque résultat a été '
                 'compté le même nombre de fois.'
             ),
             practice_spoken=(
-                'Parmi dix personnes, choisissez-en trois sans répétition. Combien de podiums ordonnés et '
-                'combien de comités sans rôles obtient-on ?'
+                'Parmi huit finalistes, une personne a déjà remporté l’or. Combien de podiums peut-on compléter ? '
+                'Si cette personne doit plutôt faire partie d’un comité de trois membres sans rôles, '
+                'combien de comités peut-on former ?'
             ),
             solution=PracticeSolution(
-                formula=r"10\cdot9\cdot8=720,\qquad \binom{10}{3}=\frac{720}{3!}=120",
-                insight='Les six ordres d’un même trio donnent un seul comité.',
+                formula=r"7\times6=42,\qquad\binom72=\frac{42}{2!}=21",
+                insight='Deux places restent libres. Seul le podium distingue leur ordre.',
                 spoken=(
-                    'On obtient sept cent vingt podiums. Les trois membres d’un même comité peuvent occuper '
-                    'les places dans six ordres différents. Divisons donc par six. Il reste cent vingt '
-                    'comités.'
+                    'Il reste sept choix pour l’argent, puis six pour le bronze. '
+                    'On obtient quarante-deux podiums. Pour le comité, les deux autres membres '
+                    'peuvent être choisis dans deux ordres. Divisons quarante-deux par deux. '
+                    'Il y a donc vingt et un comités.'
                 ),
             ),
             narration=None if self.silent else self.chapter_narration,

@@ -241,6 +241,7 @@ class SolutionsTrigonometriquesCompletesFR(TeachingScene):
                 'l’intervalle demandé, en vérifiant ses extrémités.'
             ),
             practice_spoken=(
+                'Cherchons maintenant quand le sinus vaut la moitié de la racine carrée de trois. '
                 'Sur le cercle, trouvez les deux angles du premier tour qui donnent cette hauteur. Comment '
                 'décrire ensuite toutes les solutions réelles ?'
             ),

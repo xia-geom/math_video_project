@@ -320,6 +320,10 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
     def _hide_caption(self, box: VGroup) -> None:
         self.play(FadeOut(box), run_time=0.2)
 
+    def _sync_bookmark(self, mark: str) -> None:
+        if self._voiceover_enabled:
+            self.wait_until_bookmark(mark)
+
     def _wait_for_voice_end(self, tracker, start_time: float, pad: float = 0.05) -> None:
         """Wait the remaining narration time so audio never overlaps next beat."""
         if not self._voiceover_enabled:
@@ -446,8 +450,7 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             self.play(FadeIn(x_val_label), run_time=0.4)
             self.wait(0.8)
             for i, value in enumerate(SLIDER_STOPS[1:], 1):
-                if self._voiceover_enabled:
-                    self.wait_until_bookmark(f"stop_{i}")
+                self._sync_bookmark(f"stop_{i}")
                 self.play(FadeOut(x_val_label), run_time=0.4)
                 self.play(slider_dot.animate.move_to(nl.n2p(value)), run_time=1.4, rate_func=smooth)
                 x_val_label = value_at_stop(value)
@@ -538,8 +541,7 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             self.play(Create(nl2), FadeIn(dot2), run_time=1.0)
 
             for i, (xv, yv) in enumerate(EVAL_POINTS):
-                if self._voiceover_enabled:
-                    self.wait_until_bookmark(f"value_{i}")
+                self._sync_bookmark(f"value_{i}")
                 if x_t2.get_value() != xv:
                     self.play(x_t2.animate.set_value(xv), run_time=0.8, rate_func=smooth)
                 # MathTex uses the same computed values — cannot drift from SSML

@@ -245,7 +245,7 @@ LESSON_OBJECTIVE = 'Relier les facteurs répétés\nau comportement près d’un
 CHAPTERS = ('Traverser ou toucher', 'Compter les facteurs répétés', 'Déplacer une racine', 'Combiner les multiplicités')
 CHAPTER_CUES = ('Dans cette capsule, nous allons observer quand la courbe traverse ou touche l’axe, compter les facteurs répétés, déplacer une racine, puis combiner plusieurs multiplicités.', 'Comptons les facteurs pour définir la multiplicité.', 'Déplaçons une racine sans changer sa multiplicité.', 'Étudions enfin deux multiplicités dans un même polynôme.')
 RECAP = ('Une multiplicité impaire fait traverser l’axe.', 'Une multiplicité paire fait toucher l’axe.', 'Une racine double reste une seule valeur distincte.')
-PRACTICE_TEX = r'p(x)=(x-1)^2(x+2)^3'
+PRACTICE_TEX = r'p(x)=(x-1)^3(x+2)^2'
 PRACTICE_TASK = 'À quel zéro la courbe traverse-t-elle l’axe ?\nÀ quel zéro le touche-t-elle sans le traverser ?'
 
 class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Scene):
@@ -304,16 +304,17 @@ class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Sc
                 'racine double représente une seule valeur.'
             ),
             practice_spoken=(
-                'Observez les deux exposants. À quel zéro la courbe traverse-t-elle l’axe horizontal '
-                '? Où le touche-t-elle sans le traverser ?'
+                'Les racines restent les mêmes, mais les exposants changent. '
+                'On élève la différence x moins un au cube, et la somme x plus deux au carré. '
+                'Où la courbe traverse-t-elle l’axe horizontal ? Où le touche-t-elle sans le traverser ?'
             ),
             solution=PracticeSolution(
-                formula=r'x=-2\ \text{(multiplicité 3)}\qquad x=1\ \text{(multiplicité 2)}',
-                insight='La courbe traverse en −2 et touche sans traverser en 1.',
+                formula=r'x=-2\ \text{(multiplicité 2)}\qquad x=1\ \text{(multiplicité 3)}',
+                insight='La courbe touche l’axe en −2 et le traverse en 1.',
                 spoken=(
-                    'En moins deux, le facteur au cube change de signe. La courbe traverse l’axe. En '
-                    'un, le facteur au carré garde le même signe de chaque côté. La courbe touche '
-                    'l’axe et repart du même côté.'
+                    'Près de moins deux, le facteur au carré ne change pas de signe. La courbe touche '
+                    'l’axe et repart du même côté. En un, le facteur au cube change de signe. '
+                    'La courbe traverse donc l’axe.'
                 ),
             ),
             narration=self._card_narration,

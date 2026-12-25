@@ -67,10 +67,9 @@ class DephasageFactorisationFR(TeachingScene):
         self.new_page('Le déphasage se lit après factorisation', expression,
                       guess, reminder, gap=0.6)
         self.explain(
-            'Dans sinus de deux x moins pi, on pourrait lire moins pi et '
-            'annoncer un déplacement de pi vers la droite. Mais le sinus reçoit '
-            'tout l’argument deux x moins pi. Le coefficient de x doit donc '
-            'être pris en compte.', expression, guess)
+            'L’argument du sinus est la différence entre deux fois x et pi. '
+            'Faut-il déplacer la courbe de pi vers la droite ? Pour répondre, '
+            'il faut aussi tenir compte du coefficient de x.', expression, guess)
         self.explain(
             'La forme qui permet de lire directement le déplacement est '
             'le sinus du produit de B par la différence x moins C. '
@@ -159,7 +158,7 @@ class DephasageFactorisationFR(TeachingScene):
         prompt = self.words('Quel décalage lit-on dans cette factorisation ?', 28)
         self.new_page('À vous de factoriser', expression, fill, prompt, gap=0.65)
         self.explain(
-            'Essayez avec sinus de quatre x moins pi. Complétez '
+            'Prenez le sinus de la différence entre quatre fois x et pi. Complétez '
             'la factorisation exacte : quatre multiplié par la différence x moins C. '
             'Donnez ensuite le déplacement qu’elle permet de lire. '
             'Vérifiez votre valeur en développant les parenthèses.',
@@ -181,8 +180,8 @@ class DephasageFactorisationFR(TeachingScene):
         source = self.words('MAT0339 : M16.7 • C16.2 A, adapté', 28)
         self.new_page('Factoriser le modèle général', rule, idea, source, gap=0.65)
         self.explain(
-            'Factorisez avant de lire le déphasage. Le décalage obtenu '
-            'est la constante divisée par le coefficient de x. '
+            'Dans la différence entre B fois x et phi, mettez B en facteur. '
+            'Le décalage horizontal vaut phi divisé par B, à condition que B soit non nul. '
             'Une période entière peut ensuite être ajoutée au décalage '
             'sans changer la courbe. Gardez le réflexe de contrôler '
             'un point caractéristique.', rule, idea, source)
@@ -204,7 +203,8 @@ class DephasageFactorisationFR(TeachingScene):
                 'donnent la même courbe.'
             ),
             practice_spoken=(
-                'Factorisez l’argument du sinus. De combien le graphe est-il décalé vers la droite ? '
+                'Cette fois, l’argument du sinus est la différence entre deux fois x et pi sur deux. '
+                'Factorisez cet argument. De combien le graphe est-il décalé vers la droite ? '
                 'Quelle est sa période ?'
             ),
             solution=PracticeSolution(

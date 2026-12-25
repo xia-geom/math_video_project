@@ -260,24 +260,26 @@ class DeterminantNulCompatibiliteFR(TeachingScene):
                 'L’élimination garde les seconds membres.',
                 'Une ligne nulle laisse les autres contraintes.',
             ),
-            r"d_1:\ 2x+3y=1,\qquad 4x+6y=k",
-            'Selon la valeur de k, combien de solutions existe-t-il ?',
+            r"d_1:\ 3x-y=4,\qquad -6x+2y=k",
+            'Pour quelle valeur de k les deux droites se confondent-elles ?',
             recap_spoken=(
                 'En résumé, un déterminant nul ne suffit pas pour conclure. Faites l’élimination en gardant '
                 'les seconds membres. Une contradiction exclut toute solution. Une ligne entièrement nulle '
                 'laisse les autres contraintes en place.'
             ),
             practice_spoken=(
-                'Les coefficients de la seconde équation sont le double de ceux de la première. Quelle '
-                'condition doit vérifier le second membre ?'
+                'Les coefficients de la deuxième équation sont ceux de la première multipliés par '
+                'moins deux. Pour quelle valeur de k les deux droites se confondent-elles ? '
+                'Que se passe-t-il pour les autres valeurs ?'
             ),
             solution=PracticeSolution(
-                formula=r"0=k-2,\qquad k=2:\ S=d_1,\qquad k\ne2:\ S=\varnothing",
-                insight='Pour k = 2, toute la première droite convient.',
+                formula=r"0=k+8,\qquad k=-8:\ S=d_1,\qquad k\ne-8:\ S=\varnothing",
+                insight='Le même facteur −2 doit aussi multiplier le second membre.',
                 spoken=(
-                    'Soustraire deux fois la première équation donne zéro égal à k moins deux. Si k vaut deux, '
-                    'les deux droites se confondent et il existe une infinité de solutions. Sinon, le système '
-                    'est impossible.'
+                    'Ajoutons deux fois la première équation à la seconde. '
+                    'Les termes de gauche disparaissent. À droite, il reste k plus huit. '
+                    'Pour k égal à moins huit, les deux équations décrivent la même droite. '
+                    'Il existe alors une infinité de solutions. Sinon, il n’en existe aucune.'
                 ),
             ),
             narration=None if self.silent else self.chapter_narration,

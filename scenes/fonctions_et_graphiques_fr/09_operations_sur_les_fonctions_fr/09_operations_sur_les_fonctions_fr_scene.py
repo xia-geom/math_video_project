@@ -347,6 +347,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
                 'ajoutez son opposé. Là où les courbes se rencontrent, la différence des hauteurs vaut zéro.'
             ),
             practice_spoken=(
+                'Changeons la fonction g. Elle donne maintenant x moins deux. '
                 'On veut diviser g par f. Parmi les entrées moins un et deux, lesquelles restent '
                 'permises ? Donnez tout le domaine.'
             ),

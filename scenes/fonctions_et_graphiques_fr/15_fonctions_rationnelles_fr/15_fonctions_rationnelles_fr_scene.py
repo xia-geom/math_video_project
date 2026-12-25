@@ -140,18 +140,28 @@ class FonctionsRationnellesAsymptotesFR(TeachingScene):
             ('Déterminer le domaine de départ.',
              'Conserver les exclusions après simplification.',
              'Distinguer trou et asymptote avec les limites.'),
-            r'R(x)=\frac{x^2-4}{x^2-x-6}',
-            'Quelle valeur faut-il ajouter en −2 pour combler le trou ?',
+            r'S(x)=\frac{(x+2)(x-1)}{x^2-x-6}',
+            'Le numérateur change. Quelle valeur donner au prolongement en −2 ?',
             recap_spoken=(
                 'En résumé, cherchez les valeurs interdites avant de simplifier. Elles restent exclues du '
                 'domaine. À l’approche d’une valeur exclue, une limite finie indique un trou. Une limite '
                 'infinie d’un côté indique une asymptote verticale.'
             ),
-            practice_spoken='On veut prolonger la fonction par continuité en moins deux. Quelle valeur faut-il donner à la nouvelle fonction en ce point ?',
+            practice_spoken=(
+                'Gardons le dénominateur. Le nouveau numérateur est le produit de la somme '
+                'x plus deux par la différence x moins un. '
+                'Factorisez le dénominateur. Quelle valeur faut-il donner au prolongement '
+                'par continuité en moins deux ?'
+            ),
             solution=PracticeSolution(
-                formula=r'\lim_{x\to-2}R(x)=\frac{-2-2}{-2-3}=\frac45',
-                insight='On prolonge la fonction. La formule initiale reste indéfinie en −2.',
-                spoken='Près de moins deux, on peut simplifier le facteur commun. La limite vaut moins quatre divisé par moins cinq. On donne donc au prolongement la valeur quatre cinquièmes.',
+                formula=r'\lim_{x\to-2}S(x)=\lim_{x\to-2}\frac{x-1}{x-3}=\frac{-3}{-5}=\frac35',
+                insight='On comble le trou en −2. La valeur 3 reste interdite.',
+                spoken=(
+                    'Le dénominateur est le produit de x plus deux par x moins trois. '
+                    'Près de moins deux, sans prendre cette valeur, simplifions le facteur x plus deux. '
+                    'La limite vaut moins trois divisé par moins cinq. On comble le trou à la hauteur '
+                    'trois cinquièmes. En trois, le dénominateur s’annule toujours.'
+                ),
             ),
             narration=narration,
         )

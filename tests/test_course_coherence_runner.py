@@ -48,6 +48,59 @@ def test_preview_accepts_the_inverse_function_body_and_separates_speech_boundari
                          text='Retirons un. Puis divisons par deux.')]
 
 
+@pytest.mark.parametrize('method', ['_sync_bookmark', '_algebra_cue', 'sync',
+                                    'wait_until_bookmark', 'tracker'])
+def test_preview_times_observed_actions_after_their_real_wait(method):
+    clock = SimpleNamespace(time=1)
+    tracker = SimpleNamespace()
+    scene = SimpleNamespace(_setup_voiceover=True, renderer=clock)
+
+    @contextmanager
+    def narrated(text):
+        yield tracker
+
+    def wait(mark, fallback=0.5):
+        clock.time += fallback
+        return mark
+
+    scene.narrated = narrated
+    target, name = (tracker, 'wait_until_bookmark') if method == 'tracker' else (scene, method)
+    setattr(target, name, wait)
+    with runner.observe_preview(scene) as seen:
+        with scene.narrated("A.<bookmark mark='draw'/>B.<bookmark mark='solve'/>C.") as item:
+            assert item is tracker
+            assert getattr(target, name)('draw') == 'draw'
+            clock.time += 2
+            assert getattr(target, name)(mark='solve', fallback=1) == 'solve'
+        assert getattr(target, name) is wait
+        with scene.narrated("D."):
+            clock.time += 1
+    assert seen == [dict(kind='explanation', start=1, end=4.5, text='A. B. C.',
+                         markers=[dict(mark='draw', time=1.5), dict(mark='solve', time=4.5)]),
+                    dict(kind='explanation', start=4.5, end=5.5, text='D.')]
+
+
+def test_preview_failed_wait_restores_both_hooks_without_logging_a_marker():
+    tracker = SimpleNamespace(wait_until_bookmark=lambda mark: None)
+    original = tracker.wait_until_bookmark
+    scene = SimpleNamespace(_setup_voiceover=True, renderer=SimpleNamespace(time=0))
+
+    @contextmanager
+    def narrated(text):
+        yield tracker
+
+    def fail(mark):
+        raise ValueError(mark)
+
+    scene.narrated, scene.sync = narrated, fail
+    with pytest.raises(ValueError, match='missing'):
+        with runner.observe_preview(scene) as seen:
+            with scene.narrated("A.<bookmark mark='missing'/>B."):
+                scene.sync('missing')
+    assert seen == []
+    assert scene.sync is fail and tracker.wait_until_bookmark is original
+
+
 def test_preview_merges_formula_steps_and_repeated_card_text_without_counting_the_card_twice():
     clock = SimpleNamespace(time=1.4)
     scene = SimpleNamespace(renderer=clock,
@@ -97,7 +150,7 @@ def test_preview_rejects_invalid_explanation_windows(start, end):
 
 
 @pytest.mark.parametrize(('arguments', 'workers'), [([], 2), (['--jobs', '1'], 1),
-                                                  (['--jobs', '2'], 2)])
+                                                  (['--jobs', '2', '--quality', 'qh'], 2)])
 def test_render_pool_uses_allowed_concurrency(tmp_path, monkeypatch, arguments, workers):
     output = tmp_path / 'review_artifacts' / 'attempt'
     entries = [{'order': number, 'lesson_id': f'lesson_{number}'} for number in range(1, 4)]
@@ -121,15 +174,19 @@ def test_render_pool_uses_allowed_concurrency(tmp_path, monkeypatch, arguments, 
         entry['lesson_id'] for entry in entries
     ]
     assert all(call.kwargs['cwd'] == tmp_path for call in launch.call_args_list)
+    for call in launch.call_args_list:
+        args = call.args[0]
+        assert args[args.index('--quality') + 1] == ('qh' if 'qh' in arguments else 'ql')
     assert sorted(path.name for path in output.iterdir()) == ['01', '02', '03']
 
 
-@pytest.mark.parametrize('jobs', ['0', '3', '4'])
-def test_invalid_concurrency_is_rejected_before_rendering(tmp_path, monkeypatch, capsys, jobs):
+@pytest.mark.parametrize('option,value', [('--jobs', '0'), ('--jobs', '3'), ('--jobs', '4'),
+                                          ('--quality', 'qm')])
+def test_invalid_options_are_rejected_before_rendering(tmp_path, monkeypatch, capsys, option, value):
     output = tmp_path / 'review_artifacts' / 'attempt'
     monkeypatch.setattr(runner, 'ROOT', tmp_path)
     monkeypatch.setattr(runner.sys, 'argv', ['render_course_coherence.py', '--output',
-                                          str(output), '--jobs', jobs])
+                                          str(output), option, value])
     catalogue = Mock()
     executor = Mock()
     launch = Mock()

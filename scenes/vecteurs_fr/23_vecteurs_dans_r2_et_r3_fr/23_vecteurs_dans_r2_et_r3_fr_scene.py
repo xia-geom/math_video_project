@@ -304,24 +304,25 @@ class VecteursR2R3FR(VoiceoverScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Le déplacement se calcule par arrivée moins départ.', 'Le milieu fait la moyenne des coordonnées.', 'La distance est la norme du déplacement.'),
-            r'A=(-2,-1),\qquad M=\left(0,\tfrac12\right)',
-            'M est le milieu du segment AB.\nRetrouvez les coordonnées de B.',
+            r'A=(-2,-1),\qquad M=\left(1,-\tfrac12\right)',
+            'Le milieu M change. Retrouvez le nouveau point B.',
             recap_spoken=(
                 'En résumé, pour calculer un déplacement, faites arrivée moins départ, coordonnée par '
                 'coordonnée. Pour le milieu, faites la moyenne des coordonnées. La distance directe est la '
                 'norme du déplacement.'
             ),
             practice_spoken=(
-                'On connaît le point A et le milieu M du segment. Comment retrouver le point B à '
-                'partir des deux moyennes ?'
+                'Revenons au plan. Gardons le point A de coordonnées moins deux et moins un. '
+                'Le nouveau milieu a pour coordonnées un et moins un demi. Où se trouve maintenant B ?'
             ),
             solution=PracticeSolution(
-                formula=r'x_B=2\cdot0-(-2)=2\qquad y_B=2\cdot\tfrac12-(-1)=2',
-                insight='Le point B a pour coordonnées (2, 2).',
+                formula=r'x_B=2\cdot1-(-2)=4\qquad y_B=2\left(-\tfrac12\right)-(-1)=0',
+                insight='Le nouveau point B se trouve sur l’axe horizontal.',
                 spoken=(
-                    'Pour chaque coordonnée, doublez la moyenne et retranchez la coordonnée du point '
-                    'de départ. Pour l’abscisse, on ajoute deux à zéro. Pour l’ordonnée, on ajoute '
-                    'un à un. Les deux coordonnées de B valent deux.'
+                    'Doublez chaque coordonnée du milieu et retranchez celle du point de départ. '
+                    'Pour l’abscisse, deux moins le nombre moins deux donne quatre. '
+                    'Pour l’ordonnée, moins un moins le nombre moins un donne zéro. '
+                    'Le nouveau point B a pour coordonnées quatre et zéro.'
                 ),
             ),
             narration=self._chapter_narration,

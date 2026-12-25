@@ -240,23 +240,25 @@ class FrequenceVitesseAngulaireFR(TeachingScene):
                 'Un tour complet permet de vérifier la période.',
             ),
             r"18\ \mathrm{tours/min}\qquad\circlearrowleft",
-            'Cahier A.1, question A · Rotation uniforme antihoraire.\nQuelle est la vitesse angulaire en rad/s ?',
+            'Cahier A.1, question A · Rotation uniforme antihoraire.\nEt en deux secondes, quel angle parcourt la roue ?',
             recap_spoken=(
                 'En résumé, la fréquence indique le nombre de cycles par seconde. La vitesse angulaire mesure '
                 'la variation de l’angle en radians par seconde. Un tour correspond à deux pi radians et dure '
                 'une période.'
             ),
             practice_spoken=(
-                'Reprenons la question A de la section A point un, dans l’annexe A du cahier. '
-                'Une roue tourne uniformément dans le sens antihoraire à dix-huit tours par minute. Quelle est sa '
-                'vitesse angulaire, en radians par seconde ?'
+                'Prolongeons la question A de la section A point un, dans l’annexe A du cahier. '
+                'La roue tourne uniformément dans le sens antihoraire à dix-huit tours par minute. '
+                'Calculez sa vitesse angulaire, puis l’angle parcouru en deux secondes, en radians.'
             ),
             solution=PracticeSolution(
-                formula=r"\omega=+\frac{18}{60}\cdot 2\pi=\frac{3\pi}{5}\ \mathrm{rad/s}",
-                insight='Un tour vaut 2π radians. Une minute vaut 60 secondes.',
+                formula=r"\omega=\frac{3\pi}{5}\ \mathrm{rad/s},\qquad \Delta\theta=2\cdot\frac{3\pi}{5}=\frac{6\pi}{5}\ \mathrm{rad}",
+                insight='En deux secondes, la roue fait trois cinquièmes de tour.',
                 spoken=(
-                    'On divise dix-huit par soixante pour obtenir des tours par seconde, puis on multiplie par '
-                    'deux pi. Dans le sens positif choisi, on obtient trois pi sur cinq radians par seconde.'
+                    'Dix-huit tours par minute donnent trois dixièmes de tour par seconde. '
+                    'En multipliant par deux pi, on obtient trois pi sur cinq radians par seconde. '
+                    'En deux secondes, l’angle parcouru vaut six pi sur cinq radians. '
+                    'C’est un peu plus d’un demi-tour.'
                 ),
             ),
             narration=None if self.silent else self.chapter_narration,

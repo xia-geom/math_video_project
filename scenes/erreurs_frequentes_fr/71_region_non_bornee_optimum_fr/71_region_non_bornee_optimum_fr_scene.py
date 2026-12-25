@@ -311,6 +311,8 @@ class RegionNonBorneeOptimumFR(TeachingScene):
                 'bornée, un objectif peut avoir un minimum ou un maximum.'
             ),
             practice_spoken=(
+                'Modifions les contraintes. Les deux coordonnées sont positives ou nulles '
+                'et leur somme doit être au moins égale à deux. '
                 'Dans cette région, peut-on minimiser la somme des coordonnées ? Peut-on aussi la '
                 'maximiser ? Cherchez des points admissibles pour le prouver.'
             ),

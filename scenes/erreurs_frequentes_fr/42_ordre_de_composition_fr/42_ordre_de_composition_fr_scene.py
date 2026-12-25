@@ -400,22 +400,26 @@ class CompositionNonCommutativeFR(
             self.wait_for_narration(tracker, 2.1)
         play_lesson_closing(
             self, 'Ordre de composition', ('La fonction à droite s’applique en premier.', 'Comparer les deux ordres sur la même entrée.', 'La composition n’est pas commutative en général.'),
-            r"f(x)=2x-3,\qquad g(x)=x^2+1", 'Les deux compositions coïncident-elles en zéro ?',
+            r"f(x)=2x-3,\qquad g(x)=x^2+1", 'Les deux compositions coïncident-elles en −1 ?',
             recap_spoken=(
                 'En résumé, appliquez d’abord la fonction de droite. Pour comparer les deux ordres, partez de '
                 'la même entrée et vérifiez chaque étape. Une seule différence montre que ces fonctions ne '
                 'commutent pas.'
             ),
             practice_spoken=(
-                'Appliquez les deux fonctions dans chaque ordre en partant de zéro. Les composées '
-                'peuvent-elles être égales ?'
+                'Prenons deux nouvelles fonctions. La fonction f double le nombre puis retranche trois. '
+                'La fonction g élève le nombre au carré puis ajoute un. '
+                'Partez de moins un. Appliquez les deux fonctions dans chaque ordre. '
+                'Obtenez-vous le même résultat ?'
             ),
             solution=PracticeSolution(
-                formula=r"f(g(0))=f(1)=-1,\qquad g(f(0))=g(-3)=10",
+                formula=r"f(g(-1))=f(2)=1,\qquad g(f(-1))=g(-5)=26",
                 insight='Un seul désaccord suffit à distinguer les composées.',
                 spoken=(
-                    'En commençant par g, on passe de zéro à un, puis à moins un. En commençant par f, on '
-                    'passe de zéro à moins trois, puis à dix. Les composées sont donc différentes.'
+                    'En commençant par g, on passe de moins un à deux, puis à un. '
+                    'En commençant par f, on passe de moins un à moins cinq. '
+                    'Le carré de moins cinq vaut vingt-cinq. On ajoute un, ce qui donne vingt-six. '
+                    'Les composées sont différentes.'
                 ),
             ),
             narration=self.narrated,

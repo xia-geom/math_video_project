@@ -169,7 +169,8 @@ class MatricesLireEtAppliquerFR(BaseScene):
                 'composantes du vecteur.'
             ),
             practice_spoken=(
-                'Multipliez la matrice A par le vecteur de coordonnées zéro et un. Quelle colonne de '
+                'Prenez maintenant la matrice A affichée. Multipliez-la par le vecteur de '
+                'coordonnées zéro et un. Quelle colonne de '
                 'la matrice obtenez-vous ?'
             ),
             solution=PracticeSolution(

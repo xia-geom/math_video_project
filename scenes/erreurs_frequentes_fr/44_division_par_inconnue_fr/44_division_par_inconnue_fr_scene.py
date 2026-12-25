@@ -228,23 +228,24 @@ class DivisionParInconnueFR(TeachingScene):
                 'Factoriser ou séparer les cas.',
                 'Contrôler les solutions dans l’équation initiale.',
             ),
-            r"x=3\quad\Longrightarrow\quad x^2=3x",
-            'Peut-on toujours revenir à l’équation de départ ?',
+            r"x=5\quad\Longrightarrow\quad x(x-1)=5(x-1)",
+            'Quelle solution ajoute cette multiplication ? Peut-on revenir en arrière ?',
             recap_spoken=(
                 'En résumé, avant de diviser, vérifiez si le diviseur peut s’annuler. Factorisez ou traitez '
                 'séparément le cas où il vaut zéro. Contrôlez toutes les solutions dans l’équation initiale.'
             ),
             practice_spoken=(
-                'On multiplie les deux membres par x. L’équation obtenue est-elle équivalente à la '
-                'première ?'
+                'Partons de x égal à cinq et multiplions les deux membres par la différence x moins un. '
+                'Quelle solution supplémentaire obtient-on ? Quand peut-on diviser pour revenir en arrière ?'
             ),
             solution=PracticeSolution(
-                formula=r"x(x-3)=0\quad\Longleftrightarrow\quad x\in\{0,3\}",
-                insight='Multiplier peut ajouter une solution. Diviser peut la perdre.',
+                formula=r"(x-1)(x-5)=0\quad\Longleftrightarrow\quad x\in\{1,5\}",
+                insight='La division par le facteur commun exige que x soit différent de 1.',
                 spoken=(
-                    'La factorisation révèle une solution supplémentaire, zéro. Multiplier par x a introduit '
-                    'cette solution. Pour revenir en arrière par division, il faudrait savoir que x est non '
-                    'nul.'
+                    'Regroupons tout à gauche et mettons le facteur x moins un en évidence. '
+                    'Le produit s’annule en cinq, mais aussi en un. En un, les deux membres '
+                    'de la nouvelle équation valent zéro. On ne peut diviser par x moins un '
+                    'qu’après avoir écarté cette valeur.'
                 ),
             ),
             narration=narration,

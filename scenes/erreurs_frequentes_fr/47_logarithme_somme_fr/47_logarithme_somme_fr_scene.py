@@ -255,24 +255,25 @@ class LogarithmeSommeFR(TeachingScene):
                 'Le logarithme transforme un produit en somme.',
                 'Une somme ne se sépare pas en général.',
             ),
-            r"\ln(1+1)\ \overset{?}{=}\ \ln 1+\ln 1",
-            'Un seul essai peut-il réfuter la règle ?',
+            r"\ln(2+2)\ \overset{?}{=}\ \ln 2+\ln 2",
+            'Pourquoi l’égalité fonctionne-t-elle ici ? Est-elle générale ?',
             recap_spoken=(
                 'En résumé, vérifiez que les arguments des logarithmes sont strictement positifs. Le '
                 'logarithme d’un produit de deux nombres positifs est une somme de logarithmes. Cette règle '
                 'ne permet pas de séparer une somme.'
             ),
             practice_spoken=(
-                'Prenez deux arguments égaux à un. Comparez le logarithme de la somme à la somme des '
-                'logarithmes.'
+                'Comparez le logarithme de la somme de deux et de deux avec la somme de leurs '
+                'logarithmes. Pourquoi cet exemple donne-t-il une égalité ? Peut-on la généraliser ?'
             ),
             solution=PracticeSolution(
-                formula=r"\ln 2>0,\qquad \ln 1+\ln 1=0",
-                insight='La somme des logarithmes correspond au produit.',
+                formula=r"\ln(2+2)=\ln 4=\ln(2\times2)=\ln 2+\ln 2",
+                insight='Pour ces deux nombres, la somme est égale au produit.',
                 spoken=(
-                    'À gauche, le logarithme de deux est strictement positif. À droite, chaque terme vaut '
-                    'zéro. Ce contre-exemple réfute la règle pour la somme. C’est le produit des arguments qui '
-                    'convient.'
+                    'Deux plus deux et deux fois deux donnent tous deux quatre. '
+                    'L’égalité est donc vraie dans ce cas particulier. Avec deux et trois, '
+                    'la somme vaut cinq et le produit six. Leurs logarithmes diffèrent. '
+                    'Une réussite isolée ne prouve pas la règle.'
                 ),
             ),
             narration=narration,

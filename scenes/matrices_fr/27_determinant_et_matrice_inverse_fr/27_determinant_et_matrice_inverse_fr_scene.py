@@ -491,7 +491,7 @@ class DeterminantEtMatriceInverseFR(BaseScene):
                 'l’inconnue.'
             ),
             practice_spoken=(
-                'Calculez le déterminant de la matrice A. Si la matrice est inversible, donnez '
+                'Calculez le déterminant de cette nouvelle matrice A. Si elle est inversible, donnez '
                 'l’inverse de A.'
             ),
             solution=PracticeSolution(

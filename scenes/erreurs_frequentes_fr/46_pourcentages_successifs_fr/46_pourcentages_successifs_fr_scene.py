@@ -243,7 +243,7 @@ class PourcentagesSuccessifsFR(TeachingScene):
                 'Chaque variation donne un facteur.',
                 'Multiplier les facteurs successifs.',
             ),
-            r"84\ \xrightarrow{+15\,\%}\ ?\ \xrightarrow{-15\,\%}\ ?",
+            r"80\ \xrightarrow{+25\,\%}\ ?\ \xrightarrow{-25\,\%}\ ?",
             'Quel montant sert de base au rabais ? Calculez le prix final.',
             recap_spoken=(
                 'En résumé, un pourcentage s’applique à un montant précis. Après la première variation, le '
@@ -251,16 +251,17 @@ class PourcentagesSuccessifsFR(TeachingScene):
                 'successifs.'
             ),
             practice_spoken=(
-                'Une facture de quatre-vingt-quatre dollars augmente de quinze pour cent, puis baisse de '
-                'quinze pour cent. Sur quelle base calcule-t-on le rabais ? Quel montant reste-t-il ?'
+                'Un prix de quatre-vingts dollars augmente de vingt-cinq pour cent, puis baisse de '
+                'vingt-cinq pour cent. Sur quel montant calcule-t-on le rabais ? Quel est le prix final ?'
             ),
             solution=PracticeSolution(
-                formula=r"84\times1{,}15=96{,}60,\qquad 96{,}60\times0{,}85=82{,}11",
-                insight='La baisse totale est de 2,25 %.',
+                formula=r"80\times1{,}25=100,\qquad 100\times0{,}75=75",
+                insight='La perte de 5 dollars représente 6,25 % du prix initial.',
                 spoken=(
-                    'Le rabais porte sur quatre-vingt-seize dollars et soixante cents. On paie finalement '
-                    'quatre-vingt-deux dollars et onze cents. Le produit des facteurs vaut zéro virgule neuf '
-                    'sept sept cinq, soit une baisse de deux virgule vingt-cinq pour cent.'
+                    'Un quart de quatre-vingts vaut vingt. Le prix passe à cent dollars. '
+                    'Le rabais est donc le quart de cent, soit vingt-cinq dollars. '
+                    'Il reste soixante-quinze dollars. On a perdu cinq dollars sur quatre-vingts, '
+                    'soit six virgule vingt-cinq pour cent.'
                 ),
             ),
             narration=narration,

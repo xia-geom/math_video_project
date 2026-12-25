@@ -117,22 +117,24 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
 
         play_lesson_closing(
             self, 'Implication et équivalence', ('Une implication affirme un seul sens.', 'Tester la réciproque séparément.', 'Une équivalence exige les deux sens.'),
-            r"x^2=4\quad\Longrightarrow\quad x=2\ \ ?", 'Dans quel sens l’implication est-elle vraie ?',
+            r"x^2=9\quad\Longrightarrow\quad x=-3\ \ ?",
+            'Et si on impose aussi que le nombre soit négatif ou nul ?',
             recap_spoken=(
                 'En résumé, une implication affirme un sens du raisonnement. Pour savoir si le retour est '
                 'possible, testez la réciproque séparément. Une équivalence exige que les deux implications '
                 'soient vraies.'
             ),
             practice_spoken=(
-                'Si le carré de x vaut quatre, peut-on affirmer que x vaut deux ? Testez aussi le sens '
-                'inverse.'
+                'Si le carré d’un nombre réel vaut neuf, ce nombre vaut-il forcément moins trois ? '
+                'La réponse change-t-elle si on se limite aux nombres négatifs ou nuls ?'
             ),
             solution=PracticeSolution(
-                formula=r"\{-2,2\}\not\subseteq\{2\},\qquad x=2\ \Longrightarrow\ x^2=4",
-                insight='Le nombre −2 réfute le premier sens.',
+                formula=r'x^2=9\ \text{et}\ x\le0\quad\Longleftrightarrow\quad x=-3',
+                insight='Sans la condition de signe, 3 est un contre-exemple.',
                 spoken=(
-                    'Moins deux a aussi pour carré quatre. La première implication est donc fausse. En '
-                    'revanche, si x vaut deux, son carré vaut bien quatre.'
+                    'Trois et moins trois ont tous deux pour carré neuf. La première implication '
+                    'est donc fausse. La condition de signe exclut trois. Il reste moins trois, '
+                    'qui satisfait bien les deux conditions. On obtient alors une équivalence.'
                 ),
             ),
             narration=self.chapter_narration,

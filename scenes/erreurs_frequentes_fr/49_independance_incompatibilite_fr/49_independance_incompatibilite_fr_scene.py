@@ -258,24 +258,26 @@ class IndependanceIncompatibiliteFR(TeachingScene):
                 'L’indépendance compare des probabilités.',
                 'Vérifier séparément les deux critères.',
             ),
-            r"A\cap B=\varnothing,\quad P(A)>0,\quad P(B)>0",
-            'Ces événements peuvent-ils être indépendants ?',
+            r"A=\{1,2,3\},\qquad B=\{4,5,6,7\}",
+            'Un jeton est tiré au hasard parmi dix, numérotés de 1 à 10.\nLes événements sont-ils incompatibles ? Indépendants ?',
             recap_spoken=(
                 'En résumé, deux événements incompatibles n’ont aucune issue en commun. Pour vérifier '
                 'l’indépendance, comparez la probabilité de leur intersection au produit de leurs '
                 'probabilités. Effectuez les deux tests séparément.'
             ),
             practice_spoken=(
-                'Deux événements incompatibles ont chacun une probabilité strictement positive. '
-                'Peuvent-ils être indépendants ? Et si l’une des probabilités était nulle ?'
+                'Dix jetons numérotés de un à dix ont la même chance de sortir. '
+                'Le premier événement regroupe les numéros de un à trois, le second ceux de quatre à sept. '
+                'Ces deux événements sont-ils incompatibles ? Sont-ils indépendants ?'
             ),
             solution=PracticeSolution(
-                formula=r"P(A\cap B)=0<P(A)P(B)",
-                insight='Si une probabilité vaut zéro, l’égalité est rétablie.',
+                formula=r"P(A\cap B)=0\ne\frac3{10}\times\frac4{10}=\frac3{25}",
+                insight='Les événements sont incompatibles et dépendants.',
                 spoken=(
-                    'L’intersection est vide. Sa probabilité vaut zéro, alors que le produit est strictement '
-                    'positif. L’indépendance est impossible ici. Si l’une des probabilités valait zéro, le '
-                    'produit serait nul lui aussi.'
+                    'Les deux ensembles n’ont aucun numéro en commun. Les événements sont donc '
+                    'incompatibles. La probabilité de leur intersection vaut zéro. '
+                    'Le produit de leurs probabilités vaut douze sur cent, soit trois sur vingt-cinq. '
+                    'Ces valeurs diffèrent. Les événements sont dépendants.'
                 ),
             ),
             narration=narration,

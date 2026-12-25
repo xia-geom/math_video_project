@@ -138,6 +138,12 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
         else:
             yield _NoVoiceTracker()
 
+    def _sync_bookmark(self, mark: str, fallback: float) -> None:
+        if self._voiceover_enabled:
+            self.wait_until_bookmark(mark)
+        else:
+            self.wait_paced(fallback)
+
     def _chapter_narration(self, spoken):
         return self.narrated(spoken)
 
@@ -517,17 +523,11 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
             intersect_dot = always_redraw(get_intersect_dot)
 
             self.add(h_line_dynamic, intersect_dot, low_point)
-            if self._voiceover_enabled:
-                self.wait_until_bookmark("raise_line")
-            else:
-                self.wait_paced(1.6)
+            self._sync_bookmark("raise_line", 1.6)
             self.play_paced(FadeOut(low_point), run_time=0.4)
             self.play_paced(y_tracker.animate.set_value(8.0), run_time=3.0, rate_func=smooth)
             self.play_paced(FadeIn(high_point), run_time=0.4)
-            if self._voiceover_enabled:
-                self.wait_until_bookmark("injectivity")
-            else:
-                self.wait_paced(1.5)
+            self._sync_bookmark("injectivity", 1.5)
             self.remove(h_line_dynamic, intersect_dot, high_point)
 
             self.play_paced(

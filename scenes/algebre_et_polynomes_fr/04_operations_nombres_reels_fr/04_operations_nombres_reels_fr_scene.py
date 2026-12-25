@@ -59,7 +59,7 @@ CHAPTER_CUES = (
     'Reprenons les exemples, puis vérifions nos calculs.',
 )
 RECAP = ('Respecter les parenthèses et les priorités.', 'Distinguer l’opposé d’un carré et le carré d’un négatif.', 'Pour diviser, inverser le diviseur non nul.')
-PRACTICE_TEX = '(-2)^2-\\frac32\\div\\frac34'
+PRACTICE_TEX = r'(-3)^2-\frac56\div\frac5{12}'
 PRACTICE_TASK = 'Calculez en écrivant les étapes\ndans l’ordre des priorités.'
 
 class OperationsNombresReelsFR(TeachingScene):
@@ -82,11 +82,18 @@ class OperationsNombresReelsFR(TeachingScene):
                 'priorité, avancez de gauche à droite. Vérifiez ce que le carré englobe. Pour diviser par une '
                 'fraction non nulle, multipliez par son inverse.'
             ),
-            practice_spoken='Cette fois, le signe moins est dans les parenthèses. Calculez le carré de moins deux, puis retranchez le résultat de la division de trois demis par trois quarts.',
+            practice_spoken=(
+                'Le signe moins est maintenant dans les parenthèses. Calculez le carré de moins trois, '
+                'puis retranchez le résultat de la division de cinq sixièmes par cinq douzièmes.'
+            ),
             solution=PracticeSolution(
-                formula=r'4-\frac32\times\frac43=4-2=2',
+                formula=r'9-\frac56\times\frac{12}5=9-2=7',
                 insight='Le carré porte sur le nombre négatif tout entier.',
-                spoken='Le carré de moins deux vaut quatre. Diviser par trois quarts revient à multiplier par quatre tiers. On retranche donc deux à quatre, ce qui donne deux.',
+                spoken=(
+                    'Le carré de moins trois vaut neuf. Pour la division, multipliez cinq sixièmes par '
+                    'douze cinquièmes. Les facteurs cinq se simplifient. Douze divisé par six donne '
+                    'deux. Il reste neuf moins deux, soit sept.'
+                ),
             ),
             narration=self._card_narration,
         )

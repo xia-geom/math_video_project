@@ -21,6 +21,7 @@ from weakref import WeakKeyDictionary
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts.render_syllabus_expansion import inspect_streams  # noqa: E402
 from scripts.teaching_revision.labels import check_label_changes  # noqa: E402
 from scripts.teaching_revision.preview import observe_preview, preview_passages  # noqa: E402
 from tools.course_catalog import load_catalog  # noqa: E402
@@ -66,7 +67,7 @@ def validate_cards(cards, scene, checkpoints):
         raise ValueError('Final card is not the last recorded visible state.')
 
 
-def render_one(entry, output):
+def render_one(entry, output, quality='ql'):
     destination = output / f"{entry['order']:02d}"
     destination.mkdir(parents=True, exist_ok=True)
     os.environ['MANIM_DISABLE_VOICEOVER'] = '1'
@@ -85,7 +86,7 @@ def render_one(entry, output):
 
     before = input_hashes(entry)
     status = {'lesson_id': entry['lesson_id'], 'number': entry['order'],
-              'title': entry['title'], 'mode': 'silent_preview', 'quality': 'ql',
+              'title': entry['title'], 'mode': 'silent_preview', 'quality': quality,
               'render': 'running', 'azure_disabled': True, 'input_sha256': before,
               'source_sha256': before[entry['scene_file']],
               'runtime_versions': renderer_runtime_versions(),
@@ -157,7 +158,10 @@ def render_one(entry, output):
     try:
         source = ROOT / entry['scene_file']
         sys.path.insert(0, str(source.parent))
-        with tempconfig({'pixel_width': 854, 'pixel_height': 480, 'frame_rate': 15,
+        # Frame rounding changes the timeline. Measure each export in its
+        # own renderer instead of scaling the 15 fps clock for a 60 fps file.
+        width, height, fps = (1920, 1080, 60) if quality == 'qh' else (854, 480, 15)
+        with tempconfig({'pixel_width': width, 'pixel_height': height, 'frame_rate': fps,
                          'verbosity': 'WARNING', 'progress_bar': 'none',
                          'disable_caching': True, 'media_dir': str(destination / 'media'),
                          'output_file': entry['lesson_id'] + '_silent'}):
@@ -174,8 +178,7 @@ def render_one(entry, output):
         probe = json.loads(subprocess.check_output([
             'ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', str(movie)]))
         write_json(destination / 'ffprobe.json', probe)
-        if any(s['codec_type'] == 'audio' for s in probe['streams']):
-            raise ValueError('An explicitly silent preview unexpectedly contains audio.')
+        duration, _ = inspect_streams(probe, 'silent', quality)
         if input_hashes(entry) != before:
             raise ValueError('Source changed during rendering; retain this attempt but rebuild.')
         cards = json.loads((destination / 'cards.json').read_text())
@@ -187,7 +190,7 @@ def render_one(entry, output):
                            'lesson_id': entry['lesson_id'], 'passages': passages})
         status.update(render='passed', video_path=str(movie.relative_to(ROOT)),
                       preview_passages_sha256=sha256(index),
-                      video_sha256=sha256(movie), duration=float(probe['format']['duration']),
+                      video_sha256=sha256(movie), duration=duration,
                       chapter_count=kinds.count('chapter'),
                       clipped_state_candidates=sum(any(x['outside_frame'] for x in p['labels'])
                                                    for p in checkpoints),
@@ -207,6 +210,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--order', type=int, action='append')
+    parser.add_argument('--quality', choices=('ql', 'qh'), default='ql',
+                        help='Record the clock at 480p15 (ql) or 1080p60 (qh).')
     parser.add_argument('--jobs', type=int, default=2, choices=(1, 2),
                         help='Concurrent render processes (default: 2; maximum: 2).')
     parser.add_argument('--worker', help=argparse.SUPPRESS)
@@ -216,7 +221,8 @@ def main():
         parser.error('Review outputs must be under this repository’s review_artifacts directory.')
     entries = load_catalog()[1]
     if args.worker:
-        return render_one(next(e for e in entries if e['lesson_id'] == args.worker), output)
+        return render_one(next(e for e in entries if e['lesson_id'] == args.worker),
+                          output, args.quality)
     selected = [e for e in entries if not args.order or e['order'] in args.order]
     if args.order and set(args.order) != {e['order'] for e in selected}:
         parser.error('Unknown catalogue number.')
@@ -228,6 +234,7 @@ def main():
             raise ValueError(f'Use a new output directory to preserve the previous attempt: {destination}')
         with (destination / 'render.log').open('w') as log:
             result = subprocess.run([sys.executable, __file__, '--output', str(output),
+                                     '--quality', args.quality,
                                      '--worker', entry['lesson_id']], cwd=ROOT,
                                     stdout=log, stderr=subprocess.STDOUT, timeout=1800)
         print(f"{entry['order']:02d} {entry['lesson_id']}: {'passed' if result.returncode == 0 else 'failed'}", flush=True)

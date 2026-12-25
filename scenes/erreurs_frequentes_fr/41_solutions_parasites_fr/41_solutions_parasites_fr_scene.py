@@ -124,6 +124,7 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
                 'l’équation initiale.'
             ),
             practice_spoken=(
+                'Cette fois, x est égal à la racine carrée de la somme de x et de six. '
                 'Résolvez cette équation. Après avoir élevé au carré, vérifiez chaque candidat dans '
                 'l’égalité initiale.'
             ),

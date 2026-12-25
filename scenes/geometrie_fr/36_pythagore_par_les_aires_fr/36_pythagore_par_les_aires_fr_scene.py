@@ -510,7 +510,7 @@ class PythagoreAireFR(VoiceoverScene):
         self.right_triangle()
         play_lesson_closing(
             self, 'Pythagore par les aires', ('Le grand carré a pour aire (a + b)².', 'Quatre triangles ont pour aire totale 2ab.', 'Le carré restant donne c² = a² + b².'),
-            r'\text{Hypoténuse }13,\qquad\text{autres côtés }12\ \text{ et }\ x',
+            r'\text{Hypoténuse }17,\qquad\text{autres côtés }15\ \text{ et }\ x',
             'Trouvez la longueur manquante dans ce triangle rectangle.',
             recap_spoken=(
                 'En résumé, le côté du grand carré est la somme des deux côtés de l’angle droit. Soustrayez '
@@ -518,16 +518,16 @@ class PythagoreAireFR(VoiceoverScene):
                 'l’hypoténuse est la somme des carrés des deux autres côtés.'
             ),
             practice_spoken=(
-                'Dans un triangle rectangle, l’hypoténuse mesure treize et un autre côté mesure '
-                'douze. Quelle est la longueur du troisième côté ?'
+                'Dans un autre triangle rectangle, l’hypoténuse mesure dix-sept et un des deux '
+                'autres côtés mesure quinze. Quelle longueur manque-t-il ?'
             ),
             solution=PracticeSolution(
-                formula=r'x^2=13^2-12^2=169-144=25\qquad x=5',
-                insight='Une longueur est positive. On écarte la solution −5.',
+                formula=r'x^2=17^2-15^2=289-225=64\qquad x=8',
+                insight='Une longueur est positive. On écarte la solution −8.',
                 spoken=(
-                    'L’hypoténuse est le côté de longueur treize. Il faut donc soustraire le carré '
-                    'de douze du carré de treize. Il reste vingt-cinq. La longueur cherchée vaut '
-                    'cinq.'
+                    'Au carré de dix-sept, retranchons le carré de quinze. '
+                    'Deux cent quatre-vingt-neuf moins deux cent vingt-cinq donne soixante-quatre. '
+                    'La longueur cherchée vaut donc huit.'
                 ),
             ),
             narration=self.narrated,

@@ -214,7 +214,9 @@ class AmplitudeMaximumFR(TeachingScene):
                 'devant le cosinus réfléchit la courbe par rapport à sa ligne médiane.'
             ),
             practice_spoken=(
-                'Trouvez le minimum et le maximum. Quelle est la période ? Où se trouvent les deux '
+                'Passons au cosinus. Multipliez le cosinus de trois fois x par moins quatre, '
+                'puis ajoutez deux. Trouvez le minimum et le maximum. '
+                'Quelle est la période ? Où se trouvent les deux '
                 'premiers maxima d’abscisse strictement positive ?'
             ),
             solution=PracticeSolution(

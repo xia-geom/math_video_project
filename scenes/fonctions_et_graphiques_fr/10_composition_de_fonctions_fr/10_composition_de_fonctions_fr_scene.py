@@ -217,6 +217,12 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
         else:
             yield _NoVoiceTracker()
 
+    def _sync_bookmark(self, mark: str) -> None:
+        if self._voiceover_enabled:
+            self.wait_until_bookmark(mark)
+        else:
+            self.wait(1.2)
+
     def wait_for_narration(self, tracker, animation_time, fallback=0.55):
         if self._voiceover_enabled:
             self.wait(max(tracker.duration - animation_time, 0.2))
@@ -563,19 +569,13 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
 
         top_chain = always_redraw(chain_values)
 
-        def movement_cue(mark):
-            if self._voiceover_enabled:
-                self.wait_until_bookmark(mark)
-            else:
-                self.wait(1.2)
-
         with self.narrated(SCRIPT["movement"]):
             self.play(FadeIn(top_chain), run_time=0.6)
-            movement_cue("to_zero")
+            self._sync_bookmark("to_zero")
             self.play(x_tracker.animate.set_value(0.0), run_time=1.9)
-            movement_cue("to_boundary")
+            self._sync_bookmark("to_boundary")
             self.play(x_tracker.animate.set_value(-1.0), run_time=1.9)
-            movement_cue("return_three")
+            self._sync_bookmark("return_three")
             self.play(x_tracker.animate.set_value(3.0), run_time=1.9)
             self.wait(0.8)
 

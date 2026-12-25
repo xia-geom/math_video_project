@@ -4,7 +4,7 @@ from __future__ import annotations
 import inspect
 import math
 import re
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from unittest.mock import patch
 
 from tools.tts import strip_ssml
@@ -16,6 +16,20 @@ def _window(text, start, end, kind='explanation'):
     if not words or not (0 <= start <= end and math.isfinite(end)):
         raise ValueError('Invalid silent preview passage.')
     return dict(text=words, start=start, end=end, kind=kind)
+
+
+def _observe_wait(target, name, clock, markers):
+    """Time the start of the action *after* the real silent fallback wait."""
+    wait = getattr(target, name)
+    signature = inspect.signature(wait)
+
+    def timed(*args, **kwargs):
+        mark = next(iter(signature.bind(*args, **kwargs).arguments.values()))
+        result = wait(*args, **kwargs)
+        markers.append(dict(mark=mark, time=float(clock.time)))
+        return result
+
+    return patch.object(target, name, timed)
 
 
 @contextmanager
@@ -47,9 +61,29 @@ def observe_preview(scene):
             # Some lessons apply the shared SSML envelope inside narrated().
             text = item['ssml'] if 'ssml' in item else item['body']
         start = float(scene.renderer.time)
-        with original(*args, **kwargs) as tracker:
+        markers = []
+        with original(*args, **kwargs) as tracker, ExitStack() as hooks:
+            if '<bookmark' in text:
+                # A legacy scene either wraps the wait, calls the scene
+                # directly, or calls the silent tracker's own wait method.
+                # Observe only the outermost scene method to avoid duplicates.
+                for method in ('_sync_bookmark', '_algebra_cue', 'sync', 'wait_until_bookmark'):
+                    if callable(getattr(scene, method, None)):
+                        hooks.enter_context(_observe_wait(scene, method, scene.renderer, markers))
+                        break
+                if tracker is not scene and callable(getattr(tracker, 'wait_until_bookmark', None)):
+                    hooks.enter_context(_observe_wait(tracker, 'wait_until_bookmark',
+                                                      scene.renderer, markers))
             yield tracker
-        windows.append(_window(text, start, float(scene.renderer.time)))
+        window = _window(text, start, float(scene.renderer.time))
+        if markers:
+            last = start
+            for marker in markers:
+                if not last <= marker['time'] <= window['end']:
+                    raise ValueError('Invalid silent preview bookmark time.')
+                last = marker['time']
+            window['markers'] = markers
+        windows.append(window)
 
     with patch.object(scene, name, observed):
         yield windows
@@ -71,6 +105,8 @@ def preview_passages(scene, cards, windows):
                       card.get('presentation', card['kind']))
         for row in rows:
             if card['start'] <= row['start'] < card['end'] and row['text'] == cue['text']:
+                if 'markers' in row:
+                    cue['markers'] = row['markers']
                 rows.remove(row)
                 break
         rows.append(cue)

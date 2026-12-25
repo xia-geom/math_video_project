@@ -9,6 +9,7 @@ import pytest
 
 from tools import tts
 from tools.course_catalog import ROOT, load_catalog
+from tools.lesson_practice import load_practice
 
 LESSONS = load_catalog()[1]
 
@@ -91,9 +92,35 @@ def answer(lesson_id):
 
 def prompt(lesson_id):
     entry = next(e for e in LESSONS if e['lesson_id'] == lesson_id)
-    _, calls = lesson_calls(entry)
+    constants, calls = lesson_calls(entry)
     closing, = (c for c in calls if c.func.id == 'play_lesson_closing')
-    return ast.literal_eval(closing.args[3]), ast.literal_eval(closing.args[4])
+    formula, task = closing.args[3:5]
+    return tuple(ast.literal_eval(constants[node.id] if isinstance(node, ast.Name) else node)
+                 for node in (formula, task))
+
+
+def test_closing_exercise_does_not_copy_an_earlier_practice_premise():
+    for lesson_id, earlier in load_practice().items():
+        final, _ = prompt(lesson_id)
+        assert ''.join(final.split()) != ''.join(earlier['premise'].split()), lesson_id
+
+    arithmetic = 'operations_nombres_reels'
+    assert prompt(arithmetic)[0] == r'(-3)^2-\frac56\div\frac5{12}'
+    value = (-3)**2 - Fraction(5, 6) / Fraction(5, 12)
+    assert answer(arithmetic).endswith(f'=9-2={value}')
+
+
+def test_new_numerator_changes_the_height_of_the_hole():
+    lesson_id = 'fonctions_rationnelles'
+    assert prompt(lesson_id)[0] == r'S(x)=\frac{(x+2)(x-1)}{x^2-x-6}'
+    for x in (-4, -3, -2, -1, 0, 3, 4):
+        denominator = x*x - x - 6
+        if x in (-2, 3):
+            assert denominator == 0
+        else:
+            assert Fraction((x+2)*(x-1), denominator) == Fraction(x-1, x-3)
+    limit = Fraction(-2-1, -2-3)
+    assert answer(lesson_id).endswith(rf'=\frac{limit.numerator}{limit.denominator}')
 
 
 def test_signs_and_boundary_values():
@@ -148,10 +175,11 @@ def test_graph_transformations_and_order_of_composition():
 
 def test_odd_and_even_multiplicity_on_the_same_graph():
     def p(x):
-        return (x-1)**2 * (x+2)**3
+        return (x-1)**3 * (x+2)**2
 
+    assert prompt('multiplicite_des_racines')[0] == 'p(x)=(x-1)^3(x+2)^2'
     feedback = answer('multiplicite_des_racines')
-    for root, multiplicity in [(-2, 3), (1, 2)]:
+    for root, multiplicity in [(-2, 2), (1, 3)]:
         assert p(root) == 0
         assert (p(root-.1) * p(root+.1) < 0) == (multiplicity % 2 == 1)
         assert rf'x={root}\ \text{{(multiplicité {multiplicity})}}' in feedback
@@ -177,11 +205,12 @@ def test_displacements_and_midpoint_recovery():
     assert rf'\vec u-\vec v=(2+5,-3-4)=({2-(-5)},{-3-4})' in vector
     assert rf'-2\vec v=({-2*(-5)},{-2*4})' in vector
     a = (-2, -1)
-    m = (0, Fraction(1, 2))
+    m = (1, Fraction(-1, 2))
     b = tuple(2*mean - start for start, mean in zip(a, m))
-    assert b == (2, 2)
+    assert b == (4, 0)
+    assert r'M=\left(1,-\tfrac12\right)' in prompt('vecteurs_dans_r2_et_r3')[0]
     midpoint = answer('vecteurs_dans_r2_et_r3')
-    assert r'x_B=2\cdot0-(-2)=2' in midpoint and r'y_B=2\cdot\tfrac12-(-1)=2' in midpoint
+    assert r'x_B=2\cdot1-(-2)=4' in midpoint and r'y_B=2\left(-\tfrac12\right)-(-1)=0' in midpoint
 
 
 def test_columns_product_order_and_inverse_check():
@@ -206,8 +235,9 @@ def test_quarter_turn_heights_area_side_and_inclusive_sum():
     graph = answer('du_cercle_unite_a_la_fonction_sinus')
     assert r'\tfrac{\pi}{2},1' in graph and r'\tfrac{5\pi}{2},1' in graph
     assert r'3\pi\cdot3=9\pi\ \mathrm{cm}^2' in answer('aire_du_cercle')
-    assert math.isqrt(13**2 - 12**2) == 5
-    assert answer('pythagore_par_les_aires').endswith('x=5')
+    assert math.isqrt(17**2 - 15**2) == 8
+    assert r'17^2-15^2=289-225=64' in answer('pythagore_par_les_aires')
+    assert answer('pythagore_par_les_aires').endswith('x=8')
     series, _ = prompt('notation_sigma')
     assert series == r'\sum_{i=0}^{3}i^2'
     assert answer('notation_sigma').endswith(f'={sum(i*i for i in range(4))}')
@@ -235,8 +265,9 @@ def test_conditional_denominators_and_counting():
 
 
 def test_compounded_cost_and_integer_optimum():
-    price = Decimal('84') * Decimal('1.15') * Decimal('.85')
-    assert str(price.quantize(Decimal('.01'))).replace('.', '{,}') in answer('pourcentages_successifs')
+    price = Decimal('80') * Decimal('1.25') * Decimal('.75')
+    assert 100*(80-price)/80 == Decimal('6.25')
+    assert answer('pourcentages_successifs').endswith(rf'100\times0{{,}}75={price:.0f}')
     candidates = [(2*x+y, x, y) for x, y in product(range(6), range(1, 6)) if x+y <= 5.5]
     value, x, y = max(candidates)
     assert f'Q({x},{y})={value}' in answer('arrondi_optimum_entier')
@@ -276,6 +307,49 @@ def test_signed_component_reverses_but_the_projection_is_unchanged():
     assert r'\frac{-11}{5}(-1,-2)' in answer('projection_signee_longueur')
 
 
+def test_changed_conditions_in_diagnostic_questions():
+    xs = range(-6, 7)
+    assert [x for x in xs if x*x == 9] == [-3, 3]
+    assert [x for x in xs if x*x == 9 and x <= 0] == [-3]
+    assert r'x\le0\quad\Longleftrightarrow\quad x=-3' in answer('implication_et_equivalence')
+
+    assert [x for x in xs if x*(x-1) == 5*(x-1)] == [1, 5]
+    assert r'x\in\{1,5\}' in answer('division_par_inconnue')
+    assert math.log(2+2) == pytest.approx(2*math.log(2))
+    assert math.log(2+3) != pytest.approx(math.log(2)+math.log(3))
+    assert r'\ln(2+2)=\ln 4=\ln(2\times2)' in answer('logarithme_somme')
+
+    for x in xs:
+        y = 3*x-4
+        assert -6*x + 2*y == -8
+    system = answer('determinant_nul_compatibilite')
+    assert r'k=-8:\ S=d_1' in system and r'k\ne-8:\ S=\varnothing' in system
+
+
+def test_composition_in_the_diagnostic_uses_a_new_input():
+    def f(x):
+        return 2*x-3
+
+    def g(x):
+        return x*x+1
+
+    both = answer('ordre_de_composition')
+    assert f'f(g(-1))=f({g(-1)})={f(g(-1))}' in both
+    assert f'g(f(-1))=g({f(-1)})={g(f(-1))}' in both
+
+
+def test_disjoint_draws_and_a_fixed_medallist():
+    a, b = {1, 2, 3}, {4, 5, 6, 7}
+    assert not a & b
+    assert Fraction(len(a), 10) * Fraction(len(b), 10) == Fraction(3, 25)
+    assert r'0\ne\frac3{10}\times\frac4{10}=\frac3{25}' in answer('independance_incompatibilite')
+
+    podiums = [(0, silver, bronze) for silver, bronze in permutations(range(1, 8), 2)]
+    committees = {frozenset(p) for p in podiums}
+    assert (len(podiums), len(committees)) == (42, 21)
+    assert r'\binom72=\frac{42}{2!}=21' in answer('comite_ou_podium')
+
+
 def test_wave_velocity_agrees_with_the_phase_and_units():
     _, task = prompt('periode_longueur_onde')
     assert 'mètres' in task and 'secondes' in task
@@ -284,7 +358,9 @@ def test_wave_velocity_agrees_with_the_phase_and_units():
         crest = 1.25 - 10*t
         assert 2*math.pi/5*crest + 4*math.pi*t == pytest.approx(math.pi/2)
     assert 18/60 * math.tau == pytest.approx(3*math.pi/5)
-    assert r'\frac{3\pi}{5}' in answer('frequence_vitesse_angulaire')
+    angular = answer('frequence_vitesse_angulaire')
+    assert r'\frac{3\pi}{5}' in angular and r'\frac{6\pi}{5}' in angular
+    assert 2*18/60 * math.tau == pytest.approx(6*math.pi/5)
 
 
 def test_ambiguous_angle_and_shifted_sinusoid():

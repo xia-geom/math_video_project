@@ -423,7 +423,8 @@ class OperationsMatricesFR(BaseScene):
                 'un vecteur, la matrice de droite agit en premier.'
             ),
             practice_spoken=(
-                'Peut-on montrer que les produits de A par B et de B par A sont différents '
+                'Changeons de matrices. Peut-on montrer que les produits de A par B '
+                'et de B par A sont différents '
                 'en comparant seulement leurs coefficients en haut à gauche ?'
             ),
             solution=PracticeSolution(
