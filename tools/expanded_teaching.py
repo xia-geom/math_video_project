@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -15,6 +16,21 @@ from tools.lesson_practice import load_practice
 from tools.teaching_layout import BODY_HEIGHT, BODY_WIDTH, TeachingScene, assert_inside, panel
 
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / 'curriculum/worked_examples'
+
+
+@dataclass(frozen=True)
+class WorkedDiagram:
+    """Keep a drawing beside the relevant steps only. Step zero is the prompt."""
+
+    figure: VGroup
+    first_step: int = 0
+    last_step: int | None = None
+
+    def visible_steps(self, count):
+        last = count if self.last_step is None else self.last_step
+        if not 0 <= self.first_step <= last <= count:
+            raise ValueError('Diagram steps must lie within the worked example.')
+        return range(self.first_step, last + 1)
 
 
 def step_premises(example):
@@ -130,11 +146,16 @@ class ExpandedTeachingScene(TeachingScene):
             self.visible_panel_checks += visible_checked
 
     def guided_examples(self, lesson_id, *, diagrams=None):
-        """Optionally show a diagram throughout a one-based worked example."""
+        """Show a drawing for an example, or for the steps specified by WorkedDiagram."""
         diagrams = diagrams or {}
         for example_index, example in enumerate(load_examples()[lesson_id], 1):
             diagram = diagrams.get(example_index)
-            illustration = () if diagram is None else (diagram,)
+            steps = len(example['steps'])
+            visible = range(steps + 1) if diagram is not None else range(0)
+            if isinstance(diagram, WorkedDiagram):
+                visible = diagram.visible_steps(steps)
+                diagram = diagram.figure
+            illustration = (diagram,) if 0 in visible else ()
             column_gap = 0.5
             card_width = 10.8 if diagram is None else BODY_WIDTH - diagram.width - column_gap
             contexts = step_premises(example)
@@ -160,7 +181,7 @@ class ExpandedTeachingScene(TeachingScene):
                 column = VGroup(premise, active).arrange(DOWN, buff=0.35)
                 body = VGroup(column, diagram).arrange(RIGHT, buff=column_gap)
                 self.new_page(example['title'], body)
-                self.page[1].remove(body).add(premise, active, diagram)
+                self.page[1].remove(body).add(premise, active, *illustration)
             for card in cards[1:]:
                 card.move_to(active)
             for candidate in premises.values():
@@ -172,15 +193,21 @@ class ExpandedTeachingScene(TeachingScene):
                 outgoing = ([active] if index else [])
                 if next_premise is not premise:
                     outgoing.append(premise)
+                if illustration and index + 1 not in visible:
+                    outgoing.append(diagram)
+                    illustration = ()
                 if outgoing:
                     self.play(*(FadeOut(obj) for obj in outgoing), run_time=0.4)
                     self.remove(*outgoing)
                     self.page[1].remove(*outgoing)
-                # Keep the logical order without rearranging the frozen positions.
-                self.page[1].remove(*list(self.page[1])).add(next_premise, card, *illustration)
                 reveal = [card]
                 if next_premise is not premise:
                     reveal.insert(0, next_premise)
+                if not illustration and index + 1 in visible:
+                    illustration = (diagram,)
+                    reveal.append(diagram)
+                # Keep the logical order without rearranging the frozen positions.
+                self.page[1].remove(*list(self.page[1])).add(next_premise, card, *illustration)
                 active, premise = card, next_premise
                 check_panels(self.page)
                 self.explain(step['narration'], *reveal, hold=step['reading_seconds'])

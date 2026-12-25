@@ -256,7 +256,11 @@ class LogarithmeSommeFR(TeachingScene):
             ),
             r"\ln(1+1)\ \overset{?}{=}\ \ln 1+\ln 1",
             'Un seul essai peut-il réfuter la règle ?',
-            recap_spoken='Vérifier que les arguments sont positifs. Le logarithme transforme un produit en somme. Une somme ne se sépare pas en général.',
+            recap_spoken=(
+                'En résumé, vérifiez que les arguments des logarithmes sont strictement positifs. Le '
+                'logarithme d’un produit de deux nombres positifs est une somme de logarithmes. Cette règle '
+                'ne permet pas de séparer une somme.'
+            ),
             practice_spoken=(
                 'Prenez deux arguments égaux à un. Comparez le logarithme de la somme à la somme des '
                 'logarithmes.'

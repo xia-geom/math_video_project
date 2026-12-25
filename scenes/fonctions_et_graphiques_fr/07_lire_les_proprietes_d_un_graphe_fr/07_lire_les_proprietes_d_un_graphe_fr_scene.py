@@ -122,17 +122,16 @@ SCRIPT = {
     ),
     "S1_left": (
         f"Maintenant on ajoute {X_SSML} inférieur à trois. "
-        "On garde la bande à gauche de x égal trois."
+        "On garde le demi-plan à gauche de la droite d’abscisse trois, sans inclure la droite."
     ),
     "S1_intersection": (
-        "L'intersection, c'est la région qui satisfait les deux contraintes à la fois. "
-        f"{Y_SSML} supérieur à zéro, {ET} {X_SSML} inférieur à trois. "
-        "C'est le ET logique, comme l'intersection de deux ensembles."
+        "Dans l’intersection, les deux conditions doivent être vraies en même temps. "
+        f"L’ordonnée {Y_SSML} est strictement positive {ET} l’abscisse {X_SSML} est strictement inférieure à trois. "
+        "C’est le sens du mot « et » en logique."
     ),
     "S1_venn": (
-        "Un diagramme de Venn illustre ce ET : "
-        "chaque cercle représente une contrainte, "
-        "et leur intersection, c'est la zone commune."
+        "Dans ce diagramme de Venn, chaque disque représente les points qui satisfont une contrainte. "
+        "La zone commune contient ceux qui satisfont les deux."
     ),
 
     # Section 2 — Properties
@@ -801,7 +800,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             y_length=3.5,
             tips=False,
             axis_config={"color": BLACK, "stroke_width": 2},
-        ).shift(DOWN * 0.8)
+        ).shift(DOWN * 0.20)
         ax_labels = axes.get_axis_labels(MathTex("x"), MathTex("f(x)"))
 
         curve = axes.plot(
@@ -814,8 +813,9 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
         ).to_corner(UR).shift(DOWN * 0.5)
         prop_title = Text("Fonction périodique", font_size=36, color="#008100").to_edge(UP).to_edge(LEFT, buff=0.65)
 
-        p_start = axes.c2p(0, 0)
-        p_end   = axes.c2p(2 * np.pi, 0)
+        # Measure one period below the axis and the trough, clear of both.
+        p_start = axes.c2p(0, -1.55)
+        p_end = axes.c2p(2 * np.pi, -1.55)
         period_brace = BraceBetweenPoints(p_start, p_end, direction=DOWN, color=BLACK)
         period_lbl   = MathTex(r"T = 2\pi", font_size=34, color=BLACK).next_to(period_brace, DOWN, buff=0.1)
 
@@ -832,7 +832,6 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             self.play_paced(Create(curve), FadeIn(lbl_curve), run_time=2.5)
             self.play_paced(GrowFromCenter(period_brace), FadeIn(period_lbl), run_time=1.2)
             self.wait_paced(0.8)
-            # self.play_paced(GrowFromCenter(period_brace2), FadeIn(period_lbl2), run_time=1.2)
             self.play_paced(FadeIn(repeat_lbl), run_time=0.7)
             self.wait_paced(1.5)
             self._hide_caption(cap)
@@ -1549,7 +1548,11 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=' '.join(RECAP),
+            recap_spoken=(
+                'En résumé, dans une intersection, toutes les conditions doivent être vérifiées. Sur le '
+                'graphe, cherchez les variations, les symétries et les répétitions. Pour une transformation, '
+                'demandez-vous si elle agit sur les entrées ou sur les sorties.'
+            ),
             practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
             narration=self._card_narration,
         )

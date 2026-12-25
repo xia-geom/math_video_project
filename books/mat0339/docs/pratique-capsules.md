@@ -1,7 +1,7 @@
 # De la capsule au cahier
 
 Le [répertoire de pratique](../curriculum/catalogue-videos.tex) accompagne
-l’édition du 23 décembre 2026. Pour chaque capsule, il propose une première
+l’édition du 25 décembre 2026. Pour chaque capsule, il propose une première
 action à effectuer sur papier. Par exemple, avant de remplacer une colonne
 dans la règle de Cramer, on peut cacher le calcul, nommer l’inconnue et
 indiquer la colonne à conserver. On vérifie ensuite le couple dans les deux
@@ -79,7 +79,7 @@ restent à effectuer.
 
 ## Travailler hors ligne
 
-Le [parcours de cette édition](revision-2026-12-23.md) ouvre le PDF sur la
+Le [parcours de cette édition](revision-2026-12-25.md) ouvre le PDF sur la
 question choisie, y compris quand elle continue sur la page suivante. Les
 ateliers du guide permettent de retrouver l’aire d’un disque par découpage,
 de changer l’indice d’une somme et de relier le produit par le nombre

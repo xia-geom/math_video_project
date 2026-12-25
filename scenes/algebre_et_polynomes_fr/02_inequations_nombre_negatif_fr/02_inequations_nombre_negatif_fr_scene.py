@@ -188,7 +188,10 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=' '.join(RECAP),
+            recap_spoken=(
+                'En résumé, multiplier ou diviser par un nombre positif conserve le sens de l’inégalité. Un '
+                'nombre négatif l’inverse. Vérifiez les valeurs obtenues dans l’inéquation de départ.'
+            ),
             practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
             narration=self._card_narration,
         )

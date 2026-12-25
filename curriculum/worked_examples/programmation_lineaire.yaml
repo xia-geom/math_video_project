@@ -30,15 +30,15 @@ examples:
     narration: 'Cette fois, une contrainte donne immédiatement une borne pour l’objectif : x plus <say-as interpret-as="characters">y</say-as> ne dépasse pas cinq. Encore faut-il montrer qu’un point admissible atteint cette valeur. Une borne seule ne prouve pas qu’elle est optimale.'
     reading_seconds: 10
   - math: 'z(4,1)=5,\qquad z(2,3)=5'
-    narration: 'Les deux sommets voisins quatre-un et deux-trois atteignent la borne. On a donc déjà deux solutions optimales. Ce résultat ne contredit pas la règle des sommets : elle garantit l’existence d’un sommet optimal, pas son unicité.'
+    narration: 'La borne est atteinte aux deux extrémités du segment en trait épais. À droite, les coordonnées sont quatre et un. À gauche, elles sont deux et trois. Chaque fois, la somme vaut cinq.'
     reading_seconds: 10
   - math: '(x,y)=(2+2t,3-2t),\qquad0\le t\le1'
-    narration: 'Les points du segment joignant ces deux sommets s’obtiennent avec ce paramètre. Pour t entre zéro et un, x reste entre deux et quatre, <say-as interpret-as="characters">y</say-as> entre un et trois. Toutes les contraintes sont donc respectées.'
+    narration: 'Partons du sommet de gauche. Quand le paramètre passe de zéro à un, on avance de deux unités vers la droite et on descend de deux unités. On parcourt le segment entier sans quitter la région admissible.'
     reading_seconds: 11
   - math: '(2+2t)+(3-2t)=5'
-    narration: 'La somme vaut cinq sur tout le segment. Chacun de ces points est optimal, y compris le point trois-deux qui n’est pas un sommet. Le problème admet donc une infinité de solutions optimales réparties sur un côté.'
+    narration: 'Les deux termes qui dépendent du paramètre s’annulent. La somme vaut cinq sur tout le segment, y compris au milieu. Là, l’abscisse vaut trois et l’ordonnée vaut deux. Ce point est optimal, même si ce n’est pas un sommet.'
     reading_seconds: 10
   - math: 'x\ge0,\ y\ge0\text{ seuls : }x+y\text{ non borné}'
     premise: 'z=x+y,\qquad x\ge0,\ y\ge0\text{ seulement}'
-    narration: 'Retirer des contraintes peut encore changer le problème. Avec seulement la non-négativité, on peut prendre x arbitrairement grand. Il n’y a plus de maximum fini. Avant d’appliquer une méthode graphique, examinez donc la région et l’existence d’une borne.'
+    narration: 'Retirons maintenant toutes les contraintes sauf la non-négativité des deux variables. Le polygone ne décrit plus la région admissible. Il suffit de rester sur l’axe horizontal et d’avancer vers la droite pour augmenter la somme sans limite. Il n’y a plus de maximum.'
     reading_seconds: 11

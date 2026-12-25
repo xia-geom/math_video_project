@@ -170,9 +170,9 @@ class TempsDoublementExistenceFR(TeachingScene):
         note = self.words("Tous les temps conviennent : aucun temps unique.", 28)
         self.new_page("Deux cas constants", constant, no_division, zero, note, gap=0.45)
         self.explain(
-            "Si b vaut un et que la quantité initiale est positive, la quantité "
-            "reste constante. Elle ne double pas. La formule ne s'applique pas, "
-            "puisque son dénominateur serait le logarithme de un, donc zéro.",
+            "Quand le facteur vaut un, une quantité initiale positive conserve toujours "
+            "la même valeur. Elle ne peut donc pas doubler. Dans la formule, le logarithme "
+            "de un donnerait un dénominateur nul.",
             constant, no_division,
         )
         self.explain(
@@ -194,9 +194,9 @@ class TempsDoublementExistenceFR(TeachingScene):
             target,
         )
         self.explain(
-            "Les deux logarithmes sont négatifs. Leur quotient est positif, "
-            "environ trois virgule onze heures : c'est une demi-vie. "
-            "Changer la cible change le problème, pas seulement le signe du résultat.",
+            "En divisant ces deux logarithmes négatifs, on obtient une durée positive "
+            "d’environ trois virgule onze heures. C’est le temps nécessaire pour perdre "
+            "la moitié de la quantité initiale. On l’appelle la demi-vie.",
             result, signs,
         )
 
@@ -206,9 +206,9 @@ class TempsDoublementExistenceFR(TeachingScene):
         question = self.words("Un doublement futur existe-t-il ? Si oui, quand ?", 29)
         self.new_page("À vous : vérifier avant de calculer", model, units, question, gap=0.65)
         self.explain(
-            "À vous. Le modèle commence à quatre-vingts et son facteur vaut "
-            "un virgule vingt-cinq par heure. Vérifiez d'abord si un doublement "
-            "futur existe. Ensuite seulement, donnez son temps exact avec des logarithmes.",
+            "Une quantité initiale de quatre-vingts augmente de vingt-cinq pour cent par heure. "
+            "Peut-elle atteindre cent soixante dans le futur ? Si oui, exprimez la durée "
+            "exacte à l’aide de logarithmes.",
             model, units, question, pause_after=6,
         )
 
@@ -242,7 +242,11 @@ class TempsDoublementExistenceFR(TeachingScene):
             ),
             r"Q(t)=100(0{,}85)^t,\quad t\geq 0",
             'La perte est-elle constante ? Peut-on atteindre 200 ?',
-            recap_spoken='Vérifier la cible et le domaine du temps. La formule de doublement a des hypothèses. Contrôler que le temps trouvé atteint la cible.',
+            recap_spoken=(
+                'En résumé, fixez la cible et le domaine du temps. Dans un modèle exponentiel de valeur '
+                'initiale positive, un doublement futur exige un facteur supérieur à un. Vérifiez la durée en '
+                'la remplaçant dans le modèle.'
+            ),
             practice_spoken=(
                 'La quantité est multipliée par zéro virgule quatre-vingt-cinq à chaque période. Comparez '
                 'les deux premières pertes. Peut-on doubler la valeur initiale ?'

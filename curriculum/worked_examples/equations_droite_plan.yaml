@@ -2,21 +2,21 @@ version: 1
 lesson_id: equations_droite_plan
 examples:
 - title: 'Le même paramètre partout'
-  premise: '(x,y)=(1,2)+t(2,-1),\qquad C=(5,0),\quad D=(5,1)'
-  prompt: 'Un point appartient à la droite si un même réel t donne toutes ses coordonnées. Chercher un paramètre pour x et un autre pour <say-as interpret-as="characters">y</say-as> ne suffit pas. Comparons les points C de coordonnées cinq, zéro et D de coordonnées cinq, un.'
+  premise: '\begin{gathered}(x,y)=(1,2)+t(2,-1)\\C=(5,0),\qquad D=(5,1)\end{gathered}'
+  prompt: 'Un même paramètre t doit donner les deux coordonnées du point. Comparons C et D. Tous deux ont pour abscisse cinq. L’ordonnée de C vaut zéro. Celle de D vaut un. Lequel de ces points appartient à la droite ?'
   intro_seconds: 6
   steps:
   - math: 'x=5\quad\Longrightarrow\quad1+2t=5\quad\Longrightarrow\quad t=2'
-    narration: 'La première coordonnée impose le paramètre deux. Ce n’est pas encore une preuve d’appartenance : toute l’information de la deuxième coordonnée doit aussi être respectée. Nous allons donc garder cette valeur de t et vérifier la suite.'
+    narration: 'Pour obtenir cinq comme première coordonnée, il faut résoudre un plus deux fois le paramètre égal à cinq. Le paramètre vaut donc deux. Gardons cette valeur pour contrôler la deuxième coordonnée.'
     reading_seconds: 10
   - math: 't=2:\quad y=2-2=0,\qquad C=(5,0)'
-    narration: 'Avec le paramètre deux, la deuxième coordonnée vaut zéro. Les deux conditions concordent pour le point C. On a trouvé un seul déplacement, deux fois le vecteur directeur, qui mène du point de départ à ce point.'
+    narration: 'Avec ce même paramètre, deux moins deux donne zéro. Sur la figure, la droite coupe bien l’axe horizontal au point C. Son abscisse vaut cinq et son ordonnée vaut zéro.'
     reading_seconds: 10
   - math: 'x_D=5\Rightarrow t=2,\qquad y_D=1\Rightarrow t=1'
-    narration: 'Pour le point D, les deux coordonnées réclament des paramètres différents. Aucun même t ne convient. D n’appartient donc pas à la droite, même si chacune de ses coordonnées peut être obtenue séparément par une certaine valeur du paramètre.'
+    narration: 'Le point D se trouve une unité au-dessus de C. Pour obtenir son ordonnée, il faudrait prendre le paramètre égal à un. Mais son abscisse impose deux. Aucun même paramètre ne donne ces deux coordonnées.'
     reading_seconds: 11
   - math: 'x+2y=5:\quad C\mapsto5,\qquad D\mapsto7'
-    narration: 'L’équation cartésienne donne le même verdict plus rapidement : cinq plus deux fois zéro vaut cinq, mais cinq plus deux fois un vaut sept. Ces deux méthodes décrivent le même ensemble, elles ne donnent pas deux notions différentes de droite.'
+    narration: 'Vérifions avec l’équation cartésienne. Pour C, cinq plus deux fois zéro donne cinq. Pour D, cinq plus deux fois un donne sept. Seul C appartient à la droite.'
     reading_seconds: 10
   - math: 't=\frac{x-1}{2},\quad x+2y=5\Rightarrow y=2-t'
     narration: 'On peut même revenir de l’équation cartésienne à la description paramétrique. Ce calcul vérifie que nous n’avons pas seulement une implication : tout point satisfaisant l’équation cartésienne possède bien le paramètre nécessaire pour retrouver les deux coordonnées.'

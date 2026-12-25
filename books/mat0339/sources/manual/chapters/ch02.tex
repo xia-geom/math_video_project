@@ -8,14 +8,18 @@ Comment transformer une expression sans changer sa valeur, et comment isoler une
 \section{Variables, monômes et polynômes}
 \label{manual:section:02.01}
 
-Un \emph{monôme en $x$} est une expression $ax^k$, où le coefficient $a$ est réel et l'exposant $k$ est un entier naturel. Un monôme à plusieurs variables est un produit de cette forme : par exemple $3x^2y$ a pour coefficient $3$ et pour exposants $2$ et $1$. Une constante est un monôme d'exposant $0$. Les expressions $x^{-1}$ et $\sqrt x=x^{1/2}$ ne sont pas des monômes en $x$.
+Un \emph{monôme en $x$} est une expression $ax^k$, où le coefficient $a$ est un réel et l'exposant $k$ est un entier naturel. Pour $k=0$, on écrit simplement la constante $a$. Elle garde sa valeur même en $x=0$, sans qu'il soit nécessaire de calculer $0^0$.
+
+Avec plusieurs variables, on multiplie un seul coefficient par des puissances de ces variables à exposants entiers naturels. Ainsi $3x^2y$ a pour coefficient $3$ et pour exposants $2$ et $1$. Les expressions $x^{-1}$ et $\sqrt x=x^{1/2}$ ne sont pas des monômes en $x$.
 
 \begin{definition}{Polynôme}{}
 Un polynôme en $x$ à coefficients réels est une somme finie de monômes : pour un entier $n\ge0$ et des coefficients $a_0,\ldots,a_n\in\R$,
 \[
 P(x)=a_nx^n+\cdots+a_1x+a_0.
 \]
-Si le polynôme n'est pas nul, son degré est le plus grand exposant associé à un coefficient non nul. Si tous les coefficients sont nuls, on obtient le polynôme nul, auquel nous n'attribuons pas de degré ici.
+Pour chaque entier $k$ de $0$ à $n$, $a_k\in\R$ est le coefficient du terme d'exposant $k$. Ainsi, dans $-\tfrac12 x^2+3$, on a $a_2=-\tfrac12$, $a_1=0$ et $a_0=3$.
+
+Après réduction des termes semblables, le degré d'un polynôme non nul est le plus grand exposant dont le coefficient est non nul. Si tous les coefficients sont nuls, on obtient le polynôme nul, auquel nous n'attribuons pas de degré ici.
 \end{definition}
 
 \begin{definition}{Degré total}{}

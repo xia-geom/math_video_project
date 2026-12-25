@@ -14,7 +14,7 @@ from tools import tts
 from tools.course_catalog import load_catalog, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORTED_LESSONS = (23, 27, 28, 29, 30, 31)
+REPORTED_LESSONS = (11, 22, 23, 27, 28, 29, 30, 31)
 
 
 class _NotLiteral(Exception):
@@ -68,7 +68,9 @@ def _lesson_speech(number):
     speech = []
     if number in (23, 31):
         speech.extend(names['SCRIPT'].values())
-    elif number == 27:
+    elif number == 11:
+        speech.extend(item['body'] for item in names['SCRIPT'])
+    elif number in (22, 27):
         speech.extend(item['ssml'] for item in names['SCRIPT'])
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
@@ -106,6 +108,7 @@ def test_reported_lessons_mark_math_y_and_have_no_vowel_collisions(number):
 
 
 @pytest.mark.parametrize(('number', 'expected'), [
+    (22, 'Que vaut ka fois le vecteur u ?'),
     (23, 'trois dans la direction iks, deux dans la direction i grec'),
     (27, "Puis l'inverse de a applique"),
     (28, 'moins deux fois moins i grec donne plus deux i grec'),
@@ -116,6 +119,17 @@ def test_reported_lessons_mark_math_y_and_have_no_vowel_collisions(number):
 def test_reported_phrases_reach_the_shared_spoken_form(number, expected):
     prepared = ' '.join(tts.prepare_math_speech(text) for text in _lesson_speech(number))
     assert expected in prepared
+
+
+def test_inverse_calculation_has_one_cue_per_transformation():
+    passage, = (text for text in _lesson_speech(11) if 'initial_equation' in text)
+    marks = re.findall(r"<bookmark mark='(\w+)'/>", passage)
+    assert marks == ['initial_equation', 'subtract_one', 'divide_by_two']
+    entry = resolve('11', load_catalog()[1])
+    tree = ast.parse((ROOT / entry['scene_file']).read_text(encoding='utf-8'))
+    calls = (node for node in ast.walk(tree) if isinstance(node, ast.Call)
+             and getattr(node.func, 'attr', '') == '_algebra_cue')
+    assert [ast.literal_eval(node.args[0]) for node in sorted(calls, key=lambda c: c.lineno)] == marks
 
 
 def test_coordinate_wording_and_natural_french_y_are_preserved():
@@ -148,6 +162,8 @@ def test_worked_examples_and_practice_use_the_same_pronunciation_contract():
     assert speech
     for text in speech:
         _check_authored_speech(text)
-    for natural in ('Il n’y a pas toujours', 'y compris le point trois-deux'):
+    for natural in ('Il n’y a pas toujours', 'y compris au milieu'):
         assert any(natural in text for text in speech)
         assert any(natural in tts.prepare_math_speech(text) for text in speech)
+    assert any('l’abscisse vaut trois et l’ordonnée vaut deux' in text for text in speech)
+    assert not any(re.search(r'\b(quatre-un|deux-trois|trois-deux)\b', text) for text in speech)

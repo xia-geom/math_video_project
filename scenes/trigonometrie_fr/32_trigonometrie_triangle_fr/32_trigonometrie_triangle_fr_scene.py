@@ -20,7 +20,12 @@ from manim import (
 
 from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.teaching_chapters import (
+    PracticeSolution,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 from tools.teaching_layout import panel
 
 CHAPTERS = ('Choisir l’angle et nommer les côtés', 'Construire et utiliser les rapports', 'Vérifier et s’entraîner')
@@ -88,11 +93,15 @@ class TrigonometrieTriangleFR(TeachingScene):
         a = self.formula(r'\sin\theta=\frac{\text{opposé}}{\text{hypoténuse}}=\frac35', 40)
         b = self.formula(r'\cos\theta=\frac{\text{adjacent}}{\text{hypoténuse}}=\frac45', 40)
         c = self.formula(r'\tan\theta=\frac{\text{opposé}}{\text{adjacent}}=\frac34', 40)
-        self.new_page('Sinus et cosinus', a, b, gap=0.4)
-        self.explain('Le sinus est le rapport du côté opposé à l’hypoténuse. Il vaut ici trois cinquièmes.', a, hold=4)
-        self.explain('Le cosinus compare le côté adjacent à l’hypoténuse. Il vaut quatre cinquièmes.', b, hold=4)
-        self.new_page('La tangente', c)
-        self.explain('La tangente compare le côté opposé au côté adjacent. Elle vaut trois quarts. Ces définitions concernent ici un angle aigu d’un triangle rectangle.', c, hold=4)
+        triangle = self.right_triangle(3.2, 2.4, ('4', '3', '5'), angle_label=r'\theta')
+        ratios = VGroup(panel(a), panel(b)).arrange(DOWN, buff=0.4)
+        self.new_page('Sinus et cosinus', VGroup(triangle, ratios).arrange(RIGHT, buff=0.85))
+        self.explain('En face de thêta, le côté vertical mesure trois. Le sinus rapporte cette longueur à celle de l’hypoténuse, cinq. On obtient trois cinquièmes.', triangle, ratios[0], hold=4)
+        self.explain('Le cosinus compare le côté adjacent, ici la base, à l’hypoténuse. Il vaut quatre cinquièmes.', ratios[1], hold=4)
+        same_angle = triangle.copy()
+        tangent = panel(c)
+        self.new_page('La tangente', VGroup(same_angle, tangent).arrange(RIGHT, buff=0.85))
+        self.explain('La tangente compare le côté opposé au côté adjacent. Elle vaut trois quarts. Ces définitions concernent ici un angle aigu d’un triangle rectangle.', same_angle, tangent, hold=4)
 
         a = panel(self.formula(r'\frac{3}{5}=\frac{6}{10},\qquad\frac45=\frac8{10}', 40))
         b = self.words('Agrandir le triangle conserve les rapports.')
@@ -138,17 +147,36 @@ class TrigonometrieTriangleFR(TeachingScene):
         self.explain('Dans le triangle trois, quatre, cinq, la somme du carré du sinus et du carré du cosinus vaut un.', a, hold=4)
         self.explain('C’est le théorème de Pythagore divisé par le carré de l’hypoténuse. Les formules sont liées à la géométrie.', b, hold=4)
 
-        a = self.words('Triangle rectangle 3–4–5 :\nangle opposé au côté de longueur 4.')
+        a = self.words('Cette fois, on choisit l’angle du haut.')
         b = self.formula(r'\sin\varphi=\frac45,\quad\cos\varphi=\frac35,\quad\tan\varphi=\frac43', 38)
         self.guided_examples('trigonometrie_triangle', diagrams={
             1: self.right_triangle(1.0, math.sqrt(3), ('d', 'h', '5'), angle_label=r'60^\circ'),
             2: self.right_triangle(1.9, 1.9 / math.sqrt(3), ('6', 'h', 'c'), angle_label=r'30^\circ'),
         })
-        self.new_page('À vous : changer l’angle de référence', a, b)
-        self.explain('Dans le triangle rectangle de côtés trois, quatre, cinq, quels sont les trois rapports pour l’angle opposé au côté de longueur quatre ?', a, hold=6, pause_after=6)
-        self.explain('Le côté opposé devient quatre et l’adjacent devient trois. L’hypoténuse reste cinq. On obtient quatre cinquièmes, trois cinquièmes et quatre tiers.', b, hold=4)
+        other = self.right_triangle(3.2, 2.4, ('4', '3', '5'))
+        top = [3.2, 2.4, 0]
+        other.add(Angle(Line(top, [0, 0, 0]), Line(top, [3.2, 0, 0]), radius=0.38, color=BLACK),
+                  self.formula(r'\varphi', 32).move_to([2.82, 1.65, 0]))
+        solution = panel(b)
+        details = VGroup(a, solution).arrange(DOWN, buff=0.55)
+        self.new_page('À vous • Changer l’angle de référence',
+                      VGroup(other, details).arrange(RIGHT, buff=0.65))
+        self.explain('Gardons le même triangle, mais choisissons l’angle du haut, phi. Quels sont son sinus, son cosinus et sa tangente ?', other, a, hold=6, pause_after=6)
+        self.explain('Le côté opposé devient quatre et l’adjacent devient trois. L’hypoténuse reste cinq. On obtient quatre cinquièmes, trois cinquièmes et quatre tiers.', solution, hold=4)
         play_lesson_closing(
             self, 'Trigonométrie du triangle', ('Repérer d’abord l’angle de référence.', 'Nommer opposé, adjacent et hypoténuse.', 'Choisir le rapport qui relie les données.'),
-            '\\text{Triangle rectangle : côtés }3,4,5', 'Pour l’angle opposé au côté 4, donnez\nle sinus, le cosinus et la tangente.',
-            recap_spoken='Repérer d’abord l’angle de référence. Nommer opposé, adjacent et hypoténuse. Choisir le rapport qui relie les données.', practice_spoken='Reprenez le triangle trois, quatre, cinq. Pour l’angle opposé au côté de longueur quatre, donnez les trois rapports.', narration=narration,
+            r'\text{Triangle rectangle de côtés }5,\ 12,\ 13',
+            'Donnez les trois rapports pour l’angle opposé au côté de longueur 12.',
+            recap_spoken=(
+                'En résumé, choisissez d’abord l’angle aigu de référence. Repérez le côté opposé, le côté '
+                'adjacent et l’hypoténuse. Utilisez le rapport qui relie les longueurs connues à celle que '
+                'vous cherchez.'
+            ),
+            practice_spoken='Dans un triangle rectangle de côtés cinq, douze et treize, trouvez le sinus, le cosinus et la tangente de l’angle opposé au côté de longueur douze.',
+            solution=PracticeSolution(
+                formula=r'\sin\alpha=\frac{12}{13},\qquad\cos\alpha=\frac5{13},\qquad\tan\alpha=\frac{12}{5}',
+                insight='L’hypoténuse mesure 13 et le côté adjacent mesure 5.',
+                spoken='L’hypoténuse mesure treize. Le côté opposé mesure douze et le côté adjacent, cinq. Le sinus vaut donc douze treizièmes, le cosinus cinq treizièmes et la tangente douze cinquièmes.',
+            ),
+            narration=narration,
         )

@@ -531,6 +531,10 @@ class PythagoreAireFR(VoiceoverScene):
         play_lesson_closing(
             self, 'Pythagore par les aires', ('Le grand carré a pour aire (a + b)².', 'Quatre triangles ont pour aire totale 2ab.', 'Le carré restant donne c² = a² + b².'),
             '(a+b)^2=2ab+c^2', 'Développez le membre de gauche\npour retrouver la relation de Pythagore.',
-            recap_spoken=f'Le grand carré a pour aire {A} plus {B}, le tout au carré. Quatre triangles ont pour aire totale deux fois {A} fois {B}. Le carré restant donne {C} au carré égal {A} au carré plus {B} au carré.',
+            recap_spoken=(
+                'En résumé, le côté du grand carré est la somme des deux côtés de l’angle droit. Soustrayez '
+                'de son aire celle des quatre triangles. L’aire du carré restant montre que le carré de '
+                'l’hypoténuse est la somme des carrés des deux autres côtés.'
+            ),
             practice_spoken=f'Reprenez l’égalité des aires. Développez le carré de {A} plus {B} puis soustrayez deux fois {A} fois {B}. Quelle relation reste-t-il ?', narration=self.narrated,
         )

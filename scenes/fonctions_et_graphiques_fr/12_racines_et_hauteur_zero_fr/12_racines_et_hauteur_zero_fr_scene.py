@@ -243,9 +243,10 @@ class RacineHauteurZeroFR(VoiceoverScene if VoiceoverScene is not None else Scen
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
             recap_spoken=(
-                f'Une racine est une entrée pour laquelle {tts.char("f")} de {tts.X} vaut zéro. '
-                f'La racine {tts.char("a")} correspond au point d’abscisse {tts.char("a")} '
-                'et d’ordonnée zéro. Vérifiez les racines par substitution.'),
+                'En résumé, une racine annule la fonction. Sur le graphe, c’est l’abscisse d’un point situé '
+                'sur l’axe horizontal. Pour la vérifier, remplacez l’inconnue par cette valeur dans la '
+                'formule initiale.'
+            ),
             practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
             narration=self._card_narration,
         )

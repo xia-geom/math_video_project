@@ -38,7 +38,12 @@ class RacineProduitHypothesesFR(TeachingScene):
         play_lesson_closing(
             self, 'Racine d’un produit', ('Dans les réels, vérifier les deux facteurs.', 'La règle s’applique si chacun est positif ou nul.', 'Une racine définie ne garantit pas les deux autres.'),
             r"a,b\geq 0,\qquad\sqrt{a+b}\ \overset{?}{=}\ \sqrt a+\sqrt b", 'Quand la racine se distribue-t-elle sur cette somme ?',
-            recap_spoken='Dans les réels, vérifier les deux facteurs. La règle s’applique si chacun est positif ou nul. Une racine définie ne garantit pas les deux autres.', practice_spoken=(
+            recap_spoken=(
+                'En résumé, dans les réels, vérifiez le signe de chacun des deux facteurs avant de séparer '
+                'une racine. Si les deux sont positifs ou nuls, la règle s’applique. Un produit positif peut '
+                'aussi provenir de deux facteurs négatifs.'
+            ),
+            practice_spoken=(
                 'Pour deux réels positifs ou nuls, quand peut-on séparer la racine de leur somme ? '
                 'Comparez les carrés des deux membres.'
             ),

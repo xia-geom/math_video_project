@@ -12,6 +12,7 @@ from manim import (
     RIGHT,
     UP,
     WHITE,
+    Arrow,
     Create,
     FadeIn,
     FadeOut,
@@ -117,7 +118,11 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
         play_lesson_closing(
             self, 'Solutions parasites', ('Repérer les conditions de domaine et de signe.', 'Après une étape non réversible : des candidates.', 'Vérifier dans l’équation initiale.'),
             r"x=\sqrt{x+6}", 'Quelles solutions résistent à la vérification ?',
-            recap_spoken='Repérer les conditions de domaine et de signe. Après une étape non réversible : des candidates. Vérifier dans l’équation initiale.',
+            recap_spoken=(
+                'En résumé, notez les conditions de domaine et de signe avant de transformer l’équation. Une '
+                'opération qui peut ajouter des solutions donne des valeurs candidates. Testez chacune dans '
+                'l’équation initiale.'
+            ),
             practice_spoken=(
                 'Résolvez cette équation. Après avoir élevé au carré, vérifiez chaque candidat dans '
                 'l’égalité initiale.'
@@ -279,7 +284,7 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
 
         good_card = self._candidate_card(
             r"x=2",
-            r"\begin{gathered}\sqrt{2+2}=2\\\Longrightarrow\quad 2=2\end{gathered}",
+            r"\begin{gathered}\sqrt{2+2}=\sqrt{4}\\=2\end{gathered}",
             "Solution valide",
             GOOD,
         )
@@ -287,15 +292,15 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
 
         bad_card = self._candidate_card(
             r"x=-1",
-            r"\begin{gathered}\sqrt{-1+2}=-1\\\Longrightarrow\quad 1\neq-1\end{gathered}",
+            r"\begin{gathered}\sqrt{-1+2}=\sqrt{1}\\=1\neq-1\end{gathered}",
             "Solution parasite",
             ERROR,
         )
         bad_card.move_to(RIGHT * 3.05 + DOWN * 0.8)
 
         spoken = ssml(
-            f"Testons d'abord {X} égale deux dans l'équation de départ. "
-            f"Racine de quatre vaut deux. Cette valeur fonctionne."
+            "Remplaçons l’inconnue par deux. À gauche, la racine carrée de quatre vaut deux. "
+            "Les deux membres sont égaux. Deux est bien une solution."
         )
         with self.voiceover(text=spoken, subcaption=strip_ssml(spoken)):
             self.play(FadeIn(instruction, shift=UP * 0.12), run_time=0.55)
@@ -306,9 +311,9 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
             self.wait(0.8)
 
         spoken = ssml(
-            f"Testons maintenant {X} égale moins un. Le membre de gauche vaut un, "
-            f"mais le membre de droite vaut moins un. Cette valeur ne résout pas "
-            f"l'équation initiale. C'est une solution parasite."
+            "Essayons maintenant moins un. À gauche, la racine carrée de un vaut un. "
+            "À droite, on obtient moins un. Les deux membres diffèrent. "
+            "Moins un est donc une solution parasite."
         )
         with self.voiceover(text=spoken, subcaption=strip_ssml(spoken)):
             self.play(FadeIn(bad_card[0]), run_time=0.45)
@@ -528,12 +533,11 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
         equation = MathTex(r"\sqrt{x+2}", "=", "x").scale(1.5)
         equation.move_to(UP * 1.85)
 
-        left_nonnegative = MathTex(r"\sqrt{x+2}\ge 0").scale(1.05)
-        left_nonnegative.set_color(ACCENT)
-        left_nonnegative.next_to(equation[0], DOWN, buff=0.42)
-
-        therefore = MathTex(r"\Longrightarrow\quad x\ge 0").scale(1.2)
-        therefore.next_to(left_nonnegative, RIGHT, buff=0.50)
+        # The radical alone does not imply x >= 0. The equation does.
+        domain = MathTex(r"\text{Domaine}\quad x\ge -2", color=ACCENT)
+        sign = MathTex(r"\text{Solution}\quad x=\sqrt{x+2}\ge 0", color=ACCENT)
+        conditions = VGroup(domain, sign).arrange(RIGHT, buff=0.95)
+        conditions.next_to(equation, DOWN, buff=0.42)
 
         number_line = NumberLine(
             x_range=[-3, 4, 1],
@@ -545,9 +549,10 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
         number_line.move_to(DOWN * 1.15)
         zero_point = number_line.n2p(0)
         right_end = number_line.n2p(4)
-        allowed_segment = Line(zero_point, right_end, color=ACCENT, stroke_width=8)
+        allowed_segment = Arrow(zero_point, right_end + RIGHT * 0.38, buff=0,
+                                color=ACCENT, stroke_width=8, tip_length=0.24)
         zero_dot = MathTex(r"\bullet", color=ACCENT).scale(1.25).move_to(zero_point)
-        allowed_label = Text("valeurs possibles", font_size=27, color=ACCENT)
+        allowed_label = Text("condition nécessaire", font_size=27, color=ACCENT)
         allowed_label.next_to(number_line, DOWN, buff=0.45).shift(RIGHT * 1.5)
 
         minus_one_marker = MathTex(r"-1", color=ERROR).scale(1.0)
@@ -556,20 +561,20 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
         minus_one_cross.next_to(minus_one_marker, LEFT, buff=0.15)
 
         spoken = ssml(
-            f"Revenons à l'équation avant de calculer. Une racine carrée est toujours "
-            f"positive ou nulle. Puisqu'elle est égale à {X}, le nombre {X} doit lui aussi "
-            f"être positif ou nul."
+            f"La racine est définie dès que {X} est supérieur ou égal à moins deux. "
+            f"Mais pour résoudre l’équation, il faut aussi que {X} soit égal à cette racine. "
+            f"Une racine carrée est positive ou nulle. Une solution doit donc être positive ou nulle."
         )
         with self.voiceover(text=spoken, subcaption=strip_ssml(spoken)):
             self.play(Write(equation), run_time=0.8)
-            self.play(Write(left_nonnegative), run_time=0.75)
+            self.play(Write(domain), run_time=0.75)
             self.wait(0.55)
-            self.play(Write(therefore), run_time=0.7)
+            self.play(Write(sign), run_time=0.7)
             self.wait(0.75)
 
         spoken = ssml(
-            f"Cette condition de signe était déjà présente dans l'équation initiale, "
-            f"même si elle n'était pas écrite. Elle élimine immédiatement {X} égale moins un."
+            "Moins un appartient au domaine, mais ne satisfait pas la condition de signe. "
+            "On peut donc écarter cette valeur avant même d’élever les deux membres au carré."
         )
         with self.voiceover(text=spoken, subcaption=strip_ssml(spoken)):
             self.play(FadeIn(number_line), run_time=0.6)
@@ -579,7 +584,7 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
             self.wait(1.0)
 
         condition_box = SurroundingRectangle(
-            VGroup(left_nonnegative, therefore),
+            conditions,
             color=ACCENT,
             buff=0.22,
         )
@@ -602,8 +607,7 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
 
         self.sign_group = VGroup(
             equation,
-            left_nonnegative,
-            therefore,
+            conditions,
             number_line,
             allowed_segment,
             zero_dot,

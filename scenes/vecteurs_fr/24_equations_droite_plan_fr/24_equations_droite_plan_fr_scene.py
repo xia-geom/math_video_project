@@ -1,12 +1,15 @@
 """S04 — parametric lines and Cartesian planes, with membership checks."""
 from manim import (
     BLACK,
+    DOWN,
     RIGHT,
     UP,
     WHITE,
     Arrow,
     Axes,
+    DashedLine,
     Dot,
+    Line,
     MathTex,
     Tex,
     Text,
@@ -16,7 +19,9 @@ from manim import (
 
 from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
+from tools.expanded_teaching import WorkedDiagram
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -50,14 +55,36 @@ class EquationsDroitePlanFR(TeachingScene):
             return nullcontext()
         return self.voiceover(text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken))
 
+    def membership_diagram(self):
+        axes = Axes(x_range=[0, 6, 1], y_range=[-1, 3, 1],
+                    x_length=3, y_length=2, tips=False, axis_config={'color': BLACK})
+        c, d = axes.c2p(5, 0), axes.c2p(5, 1)
+        return VGroup(
+            axes, Line(axes.c2p(0, 2.5), axes.c2p(6, -0.5), color=BLACK),
+            DashedLine(c, d, dash_length=0.08, color=BLACK),
+            Dot(c, radius=0.07, color=BLACK), Dot(d, radius=0.07, color=BLACK),
+            self.formula('C', 30).next_to(c, DOWN, buff=0.15),
+            self.formula('D', 30).next_to(d, UP, buff=0.12),
+            axes.get_axis_labels(self.formula('x', 28), self.formula('y', 28)),
+        )
+
     def _finish_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Droite : un point et un vecteur directeur non nul.', 'Plan : un point et une normale non nulle.', 'Tester un point en remplaçant ses coordonnées.'),
-            '\\Pi:x+2y-z+1=0,\\quad Q=(1,1,4)',
-            'Le point Q appartient-il au plan ?\nÉcrivez le calcul qui justifie votre réponse.',
-            recap_spoken='Droite : un point et un vecteur directeur non nul. Plan : un point et une normale non nulle. Tester un point en remplaçant ses coordonnées.',
-            practice_spoken=f'Reprenez le plan x plus deux {tts.char("y")} moins z plus un égal à zéro et le point Q de coordonnées un, un et quatre, dans cet ordre. Remplacez ses coordonnées pour décider s’il appartient au plan.',
+            r'\Pi:x+2y-z+1=0,\qquad R=(1,1,3)',
+            'Le point R appartient-il encore au plan ?',
+            recap_spoken=(
+                'En résumé, un point et un vecteur directeur non nul déterminent une droite. Dans l’espace, '
+                'un point et une normale non nulle déterminent un plan. Vérifiez l’appartenance d’un point en '
+                'remplaçant ses coordonnées.'
+            ),
+            practice_spoken='On garde le même plan et on diminue la dernière coordonnée du point d’une unité. Le nouveau point, de coordonnées un, un et trois, appartient-il au plan ?',
+            solution=PracticeSolution(
+                formula=r'1+2\times1-3+1=1\ne0,\qquad R\notin\Pi',
+                insight='Les deux premières coordonnées ne suffisent pas.',
+                spoken='Non. Un plus deux, moins trois, plus un donne un. Pour appartenir au plan, il fallait obtenir zéro.',
+            ),
             narration=self._chapter_narration,
         )
 
@@ -154,7 +181,9 @@ class EquationsDroitePlanFR(TeachingScene):
             r'\begin{gathered}\Pi:x+2y-z+1=0\\'
             r'Q=(1,1,4)\quad\text{appartient-il à }\Pi\text{ ?}\end{gathered}', 36))
         b = self.formula(r'1+2\times1-4+1=0\quad\Longrightarrow\quad\text{oui}', 38)
-        self.guided_examples('equations_droite_plan')
+        self.guided_examples('equations_droite_plan', diagrams={
+            1: WorkedDiagram(self.membership_diagram(), first_step=2),
+        })
         self.new_page('À vous : remplacer les coordonnées', a, b)
         self.explain('Revenons au plan dont le second membre vaut zéro. Testez le point un, un, quatre dans l’équation affichée.', a, hold=8, pause_after=6)
         self.explain('Le résultat est zéro. Ce point appartient donc au plan. Pour une droite comme pour un plan, conservez les coordonnées et les conditions de définition.', b, hold=4)

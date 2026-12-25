@@ -291,7 +291,11 @@ class ReciproqueInverseNumeriqueFR(TeachingScene):
             ),
             r"f(x)=3x-7,\qquad g=f^{-1}",
             'En 7/3, la réciproque et l’inverse numérique existent-ils ?',
-            recap_spoken='La réciproque retrouve une entrée et se vérifie par composition. L’inverse numérique agit sur une valeur non nulle et se vérifie par multiplication. Précisez le domaine de chaque fonction.',
+            recap_spoken=(
+                'En résumé, une fonction réciproque retrouve l’entrée. On la vérifie par composition. '
+                'L’inverse d’un nombre non nul donne un produit égal à un. Vérifiez dans chaque cas que '
+                'l’opération est définie.'
+            ),
             practice_spoken=(
                 'Au point sept tiers, peut-on évaluer la fonction réciproque ? Peut-on aussi prendre '
                 'l’inverse numérique de la valeur de la fonction ?'

@@ -263,7 +263,11 @@ class CasAmbiguSinusFR(TeachingScene):
             ),
             r"A=40^\circ,\qquad a=7,\qquad b=10",
             'Combien de triangles ? Vérifiez les deux angles possibles.',
-            recap_spoken='Un même sinus peut donner deux angles. Chaque candidat doit laisser un troisième angle strictement positif. Une figure aplatie ne compte pas comme triangle.',
+            recap_spoken=(
+                'En résumé, deux angles supplémentaires peuvent avoir le même sinus. Pour chaque candidat, '
+                'calculez l’angle qui reste. Il doit être strictement positif. Un triangle aplati ne convient '
+                'pas.'
+            ),
             practice_spoken=(
                 'L’angle mesure quarante degrés. Le côté opposé mesure sept et l’autre côté connu mesure '
                 'dix. Combien de triangles peut-on construire ?'

@@ -150,7 +150,11 @@ class VecteursDeplacementComposantesFR(BaseScene):
             ('Un point est une position ; un vecteur, un déplacement.', 'Composantes : arrivée moins départ.', 'La norme mesure la longueur du déplacement.'),
             'A=(-3,-1),\\quad B=(1,2)',
             'Calculez le vecteur AB, sa norme\net le vecteur BA.',
-            recap_spoken='Un point est une position ; un vecteur, un déplacement. Composantes : arrivée moins départ. La norme mesure la longueur du déplacement.',
+            recap_spoken=(
+                'En résumé, un point indique une position. Un vecteur décrit un déplacement. Pour calculer '
+                'ses composantes, soustrayez les coordonnées du départ de celles de l’arrivée. Sa norme est '
+                'la longueur du déplacement.'
+            ),
             practice_spoken=f'Reprenez le point {A} d’abscisse moins trois et d’ordonnée moins un, puis le point {B} d’abscisse un et d’ordonnée deux. Calculez les composantes du vecteur {A} {B}, sa norme, puis les composantes du vecteur opposé {B} {A}.',
             narration=self._chapter_narration,
         )
@@ -207,8 +211,7 @@ class VecteursDeplacementComposantesFR(BaseScene):
             MathTex("y", font_size=29),
         )
 
-        header = Text("Un point indique une position.", font_size=31)
-        header.to_edge(UP, buff=0.42).shift(RIGHT * 1.25)
+        header = capsule_heading("Un point indique une position.", font_size=31, y=3.4)
 
         a_xy = (-3, -1)
         b_xy = (1, 2)
@@ -243,11 +246,7 @@ class VecteursDeplacementComposantesFR(BaseScene):
         )
         label_ab = MathTex(r"\overrightarrow{AB}", font_size=38, color=ACCENT)
         label_ab.next_to(vector_ab.get_center(), UP + LEFT, buff=0.18)
-        vector_header = Text(
-            "Un vecteur indique un déplacement.",
-            font_size=31,
-            color=ACCENT,
-        ).move_to(header)
+        vector_header = capsule_heading("Un vecteur indique un déplacement.", font_size=31, y=3.4)
 
         spoken = (
             f"Le vecteur de {A} vers {B} n'est pas un troisième point. "
@@ -255,7 +254,8 @@ class VecteursDeplacementComposantesFR(BaseScene):
             "l'arrivée."
         )
         with self._chapter_narration(spoken) as tracker:
-            self.play(Transform(header, vector_header), run_time=0.55)
+            self.play(FadeOut(header), run_time=0.25)
+            self.play(FadeIn(vector_header), run_time=0.30)
             tracker.wait_until_bookmark("arrow")
             self.play(GrowArrow(vector_ab), Write(label_ab), run_time=0.95)
         self.wait(0.7)

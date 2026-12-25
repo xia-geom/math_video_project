@@ -4,6 +4,7 @@ from manim import BLACK, WHITE, MathTex, Tex, Text, config
 from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -53,10 +54,19 @@ class RegleCramerFR(TeachingScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Cramer exige un déterminant non nul.', 'Remplacer la colonne de l’inconnue recherchée.', 'Vérifier la solution dans le système initial.'),
-            '\\begin{cases}2x+y=5\\\\x-y=1\\end{cases}',
-            'Calculez D, puis x et y par Cramer.\nVérifiez les deux équations.',
-            recap_spoken='Cramer exige un déterminant non nul. Remplacer la colonne de l’inconnue recherchée. Vérifier la solution dans le système initial.',
-            practice_spoken=f'Reprenez le système deux x plus {tts.char("y")} égal à cinq et x moins {tts.char("y")} égal à un. Vérifiez le déterminant, résolvez par Cramer, puis contrôlez les deux équations.',
+            r'2x+y=5,\qquad x-y=4,\qquad D=-3',
+            'Quelle colonne remplacer pour trouver y ? Calculez sa valeur.',
+            recap_spoken=(
+                'En résumé, la règle de Cramer exige un déterminant non nul. Remplacez uniquement la colonne '
+                'de l’inconnue cherchée par les seconds membres. Vérifiez les deux valeurs dans le système de '
+                'départ.'
+            ),
+            practice_spoken=f'Le second membre de la deuxième équation vaut quatre. Le déterminant des coefficients reste égal à moins trois. Quelle colonne faut-il remplacer pour calculer {tts.char("y")} ? Combien vaut cette inconnue ?',
+            solution=PracticeSolution(
+                formula=r'D_y=\begin{vmatrix}2&5\\1&4\end{vmatrix}=8-5=3,\qquad y=\frac{3}{-3}=-1',
+                insight='La colonne de x reste en place. On remplace celle de y.',
+                spoken=f'Pour calculer {tts.char("y")}, remplacez la deuxième colonne par cinq et quatre. Le nouveau déterminant vaut huit moins cinq, donc trois. En divisant trois par moins trois, on retrouve moins un.',
+            ),
             narration=self._chapter_narration,
         )
 

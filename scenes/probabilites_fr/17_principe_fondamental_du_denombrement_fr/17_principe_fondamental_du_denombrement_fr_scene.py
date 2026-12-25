@@ -138,7 +138,8 @@ SCRIPT = [
             "<bookmark mark='pair_groups'/>Après chacun des trois sandwichs, "
             "il y a exactement deux continuations. "
             "<bookmark mark='compact_groups'/>Conservons seulement ces trois groupes de deux. "
-            f"<bookmark mark='repeated_sum'/>On peut compter deux, {tts.PLUS} deux, {tts.PLUS} deux. "
+            "<bookmark mark='repeated_sum'/>Additionnons les deux possibilités du premier groupe, "
+            "les deux du deuxième et les deux du troisième. "
             "<bookmark mark='first_product'/>Comme le groupe de deux se répète trois fois, "
             "cette addition s'écrit trois multiplié par deux, donc six. "
             "<bookmark mark='two_stage_rule'/>Plus généralement, si chaque premier choix est suivi "
@@ -153,7 +154,8 @@ SCRIPT = [
             "<bookmark mark='code_counts'/>Il y a vingt-six choix pour la lettre, "
             "dix choix pour le premier chiffre et dix pour le deuxième. "
             "Les chiffres peuvent se répéter. "
-            f"<bookmark mark='sample_code'/>Par exemple, {tts.char('M')} quarante-deux est un chemin complet. "
+            f"<bookmark mark='sample_code'/>Le code affiché commence par la lettre {tts.char('M')}, "
+            "suivie du chiffre quatre puis du chiffre deux. "
             "<bookmark mark='code_product'/>Le nombre total de codes est donc "
             "vingt-six multiplié par dix, puis encore par dix : deux mille six cents."
         ),
@@ -357,7 +359,11 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
             ('Définir d’abord un résultat complet.', 'Multiplier les nombres de choix réguliers.', 'Additionner des cas disjoints.'),
             '3\\ \\text{sandwichs},\\quad 2\\ \\text{boissons}',
             'Comptez les repas avec un sandwich\net une boisson. Justifiez l’opération.',
-            recap_spoken='Définir d’abord un résultat complet. Multiplier les nombres de choix réguliers. Additionner des cas disjoints.',
+            recap_spoken=(
+                'En résumé, décrivez un résultat complet. Si chaque choix offre le même nombre de suites '
+                'possibles, multipliez les nombres de choix. Si vous séparez les résultats en cas disjoints, '
+                'additionnez leurs effectifs.'
+            ),
             practice_spoken='Reprenez le menu de trois sandwichs et deux boissons. Combien de repas complets peut-on former ? Expliquez pourquoi on multiplie.',
             narration=self._chapter_narration,
         )

@@ -30,7 +30,7 @@ examples:
     narration: 'Au départ, les cinq boules ont la même chance d’être choisies. Trois sont rouges. La première branche de notre raisonnement a donc le poids trois cinquièmes. Nous n’avons encore rien affirmé sur la couleur de la seconde boule.'
     reading_seconds: 10
   - math: 'P(\text{seconde rouge après une rouge})=\frac24'
-    narration: 'Après avoir tiré une rouge, il reste deux rouges parmi quatre boules. Le nouveau quotient est deux quarts, et non trois cinquièmes. Le mot sans remise a une conséquence concrète sur le calcul ; on ne répète pas simplement la première probabilité.'
+    narration: 'Après avoir tiré une rouge, il reste deux rouges parmi quatre boules. La probabilité de tirer encore une rouge passe donc de trois cinquièmes à deux quarts, soit une chance sur deux. Le tirage sans remise modifie à la fois le nombre de rouges et le nombre total de boules.'
     reading_seconds: 11
   - math: 'P(RR)=\frac35\times\frac24=\frac3{10}'
     narration: 'Pour suivre cette branche complète, on multiplie le poids du premier choix par celui du second dans la situation obtenue. La probabilité de deux rouges vaut trois dixièmes. Cette multiplication tient compte du changement de sac après le premier tirage.'

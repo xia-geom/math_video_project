@@ -23,7 +23,7 @@ examples:
     reading_seconds: 10
 - title: 'Lire les deux asymptotes'
   premise: 'f(x)=\frac{2x+3}{x-1}\qquad(x\ne1)'
-  prompt: 'Passons à un quotient dont le facteur du dénominateur ne disparaît pas. Au lieu de mémoriser une forme de graphe, cherchons une écriture qui permette de prévoir ce qui se passe près de un et très loin de l’origine.'
+  prompt: 'Dans cette fraction, le facteur du dénominateur ne se simplifie pas. Cherchons une écriture qui permette de prévoir ce qui se passe près de un et très loin de l’origine.'
   intro_seconds: 6
   steps:
   - math: '2x+3=2(x-1)+5'

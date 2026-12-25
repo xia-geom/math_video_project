@@ -19,7 +19,6 @@ from manim import (
     Circumscribe,
     Create,
     DashedLine,
-    DecimalNumber,
     Dot,
     FadeIn,
     FadeOut,
@@ -54,6 +53,7 @@ except ImportError:
     AzureService = None
 
 import tools.tts as tts
+from tools.teaching_numbers import FrenchDecimalNumber
 from tools.teaching_chapters import (
     CAPSULE_GREEN,
     CAPSULE_LEFT_MARGIN,
@@ -225,7 +225,7 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
     def _decimal(value, color, places=1):
         # Keep the backing outside the changing digit list: always_redraw's
         # alignment must never turn a rectangle into a newly appearing minus.
-        number = VGroup(DecimalNumber(
+        number = VGroup(FrenchDecimalNumber(
             value,
             num_decimal_places=places,
             include_sign=False,
@@ -266,7 +266,11 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=' '.join(RECAP),
+            recap_spoken=(
+                'En résumé, dans une composition, on commence par la fonction de droite. Sa sortie doit être '
+                'une entrée permise pour la suivante. Inverser cet ordre peut changer le résultat ou rendre '
+                'le calcul impossible.'
+            ),
             practice_spoken=f'Revenez au premier exemple. Retrouvez la formule de {G_SSML} composée avec {F_SSML} et son domaine.',
             narration=self._card_narration,
         )
@@ -316,8 +320,8 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
             unit_size=unit_size,
         )
         # Reserve a clear value band between the plots and the formula cards.
-        axes_f.shift(LEFT * 3.55 + DOWN * 0.50)
-        axes_g.shift(RIGHT * 3.55 + DOWN * 0.50)
+        axes_f.shift(LEFT * 3.55 + DOWN * 0.32)
+        axes_g.shift(RIGHT * 3.55 + DOWN * 0.32)
 
         axes_f_labels = axes_f.get_axis_labels(
             MathTex("x", font_size=25),
@@ -336,8 +340,8 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
 
         f_label = MathTex(r"f(x)=x+1", font_size=29, color=accent)
         g_label = MathTex(r"g(t)=\sqrt{t}", font_size=29, color=accent)
-        f_label.next_to(axes_f, UP, buff=0.24)
-        g_label.next_to(axes_g, UP, buff=0.24)
+        f_label.next_to(axes_f_labels[1], UP, buff=0.20).set_x(axes_f.get_x())
+        g_label.next_to(axes_g_labels[1], UP, buff=0.20).set_x(axes_g.get_x())
 
         x_tracker = ValueTracker(3.0)
 
@@ -437,7 +441,8 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
             font_size=21,
             color=accent,
         )
-        transfer_text.move_to(UP * 0.15)
+        # The output of g can reach two. Leave its moving digit backing clear.
+        transfer_text.move_to(UP * 0.55)
         transfer_background = BackgroundRectangle(
             transfer_text,
             color=WHITE,

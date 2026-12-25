@@ -116,7 +116,7 @@ SCRIPT = [
         "ssml": tts.ssml(
             "Pour comprendre le produit matriciel, commençons par une matrice qui agit sur un vecteur. "
             f"<bookmark mark='show_p'/>Le vecteur {tts.char('p')} vaut un, deux. "
-            f"<bookmark mark='show_ap'/>La matrice {tts.char('A')} l'envoie vers trois, deux. "
+            f"<bookmark mark='show_ap'/>Le produit de la matrice {tts.char('A')} par ce vecteur a pour composantes trois et deux. "
             "<bookmark mark='row_one'/>La première coordonnée vient de la première ligne de la matrice. "
             "<bookmark mark='row_two'/>La deuxième coordonnée vient de la deuxième ligne. "
             "<bookmark mark='vector_done'/>Chaque ligne produit donc une coordonnée de sortie."
@@ -402,7 +402,11 @@ class OperationsMatricesFR(BaseScene):
             ('Addition : combiner les mêmes positions.', 'Produit : une ligne rencontre une colonne.', 'Vérifier les dimensions et l’ordre des facteurs.'),
             'A=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix},\\quad p=\\begin{pmatrix}1\\\\2\\end{pmatrix}',
             'Calculez Ap.\nAssociez une sortie à chaque ligne de A.',
-            recap_spoken='Addition : combiner les mêmes positions. Produit : une ligne rencontre une colonne. Vérifier les dimensions et l’ordre des facteurs.',
+            recap_spoken=(
+                'En résumé, pour une addition, combinez les nombres de même position. Pour un produit, '
+                'associez chaque ligne à chaque colonne. Vérifiez les dimensions et l’ordre des facteurs. Sur '
+                'un vecteur, la matrice de droite agit en premier.'
+            ),
             practice_spoken='Reprenez la matrice A : un et un sur la première ligne, zéro et un sur la seconde. Le vecteur p a pour composantes un et deux, dans cet ordre. Calculez A multiplié par p et expliquez la contribution de chaque ligne.',
             narration=self._chapter_narration,
         )

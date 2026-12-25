@@ -1,20 +1,20 @@
 # MAT0339 — manuel, cahier, audit et banque d’examens
 
-**Édition du 23 décembre 2026 pour relecture.** Le manuel et les deux cahiers comportent cinq parties, dix-sept chapitres et une annexe, soit 134 sections alignées. Les monômes et coefficients réels, les puissances réelles, les quotients de dénombrement et le cosinus avant le produit scalaire sont précisés. Le chapitre 17 présente désormais les nombres complexes, avec huit exercices en trois volets, trois problèmes de synthèse et leurs réponses. Le mouvement circulaire et tous ses exercices et réponses sont conservés dans l'annexe A.
+**Édition du 25 décembre 2026 pour relecture.** Le manuel et les deux cahiers comportent cinq parties, dix-sept chapitres et une annexe, soit 134 sections alignées. Les monômes et coefficients réels, les puissances réelles, les quotients de dénombrement et le cosinus avant le produit scalaire sont précisés. Le chapitre 17 présente désormais les nombres complexes, avec huit exercices en trois volets, trois problèmes de synthèse et leurs réponses. Le mouvement circulaire et tous ses exercices et réponses sont conservés dans l'annexe A.
 
 La [migration documentée](docs/section-migration-2026-11-06.md) préserve les 126 identifiants historiques : `17.1` à `17.8` désignent toujours le mouvement circulaire, affiché `A.1` à `A.8`. Les nouvelles sections utilisent `complexes.1` à `complexes.8`, affichées `17.1` à `17.8`. Les index du manuel et du cahier font autorité pour distinguer identités et numéros imprimés. Les renvois vidéo historiques restent dirigés vers l'annexe; aucune capsule dédiée n'est associée au chapitre des complexes.
 
-Les modifications, la correspondance manuel–cahier et les contrôles sont consignés dans [le rapport du 23 décembre](docs/revision-2026-12-23.md) et [le rapport du 6 novembre](docs/revision-2026-11-06.md). Les rapports du [17 octobre](docs/revision-2026-10-17.md) et du [10 octobre](docs/revision-2026-10-10.md) conservent les preuves des révisions précédentes. Les sources, une compilation réussie et une relecture pédagogique ne constituent pas la même preuve. Les PDF restent des documents de travail.
+Les modifications, la correspondance manuel–cahier et les contrôles sont consignés dans [le rapport du 25 décembre](docs/revision-2026-12-25.md) et [le rapport du 6 novembre](docs/revision-2026-11-06.md). Les rapports du [17 octobre](docs/revision-2026-10-17.md) et du [10 octobre](docs/revision-2026-10-10.md) conservent les preuves des révisions précédentes. Les sources, une compilation réussie et une relecture pédagogique ne constituent pas la même preuve. Les PDF restent des documents de travail.
 
 ## Lire les documents
 
 Les trois PDF locaux sont produits par `make all` dans `dist/` (répertoire ignoré par Git) :
 
-- [Manuel](dist/MAT0339_manuel_2026-12-23.pdf).
-- [Cahier étudiant](dist/MAT0339_cahier_etudiant_2026-12-23.pdf).
-- [Cahier avec réponses](dist/MAT0339_cahier_reponses_2026-12-23.pdf).
+- [Manuel](dist/MAT0339_manuel_2026-12-25.pdf).
+- [Cahier étudiant](dist/MAT0339_cahier_etudiant_2026-12-25.pdf).
+- [Cahier avec réponses](dist/MAT0339_cahier_reponses_2026-12-25.pdf).
 - [Épreuves d’entraînement, corrigés et variantes pour le chapitre 17](exams/2026-12-23/README.md).
-- [Parcours hors ligne et guide de pratique](docs/revision-2026-12-23.md).
+- [Parcours hors ligne et guide de pratique](docs/revision-2026-12-25.md).
 - [Correspondance avec les capsules vidéo](curriculum/video-map.md).
 - [De la capsule au cahier, répertoire étudiant des 73 vidéos](curriculum/catalogue-videos.tex).
 
@@ -77,7 +77,7 @@ La compilation du manuel utilise `-no-shell-escape`, des sorties isolées et une
 
 ## Vérification et droits
 
-La compilation réussie ne prouve pas la justesse de toutes les mathématiques. Les tests contrôlent des exemples identifiés, pas chaque exercice du cours. Les identifiants stables et la migration explicite maintiennent les renvois du cahier malgré le passage de l'ancien chapitre 17 à l'annexe A. Le registre `docs/issues.json` conserve les constats antérieurs et ajoute les corrections et les preuves du 17 octobre, du 6 novembre et du 23 décembre. Les rapports historiques restent inchangés. Les cartes vidéo attestent la présence de sources de capsules, pas une vérification de leurs rendus finaux.
+La compilation réussie ne prouve pas la justesse de toutes les mathématiques. Les tests contrôlent des exemples identifiés, pas chaque exercice du cours. Les identifiants stables et la migration explicite maintiennent les renvois du cahier malgré le passage de l'ancien chapitre 17 à l'annexe A. Le registre `docs/issues.json` conserve les constats antérieurs et ajoute les corrections et les preuves du 17 octobre, du 6 novembre et du 25 décembre. Les rapports historiques restent inchangés. Les cartes vidéo attestent la présence de sources de capsules, pas une vérification de leurs rendus finaux.
 
 Voir [la notice conservée du manuel](NOTICE.md) : le texte original interdit la vente et l’utilisation commerciale. La licence Apache du code vidéo ne remplace pas cette notice propre aux documents pédagogiques.
 

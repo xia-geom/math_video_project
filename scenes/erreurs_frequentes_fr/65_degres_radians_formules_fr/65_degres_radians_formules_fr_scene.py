@@ -307,7 +307,10 @@ class DegresRadiansFormulesFR(TeachingScene):
             ),
             r"\sin(\pi/6)\approx 0{,}0091\quad\text{en mode DEG}",
             'Quel réglage explique ce résultat ? Comment le corriger ?',
-            recap_spoken='Identifiez l’unité de la mesure d’angle. Convertissez selon la formule ou le mode de calcul. Contrôlez ensuite la fraction du cercle et les unités du résultat.',
+            recap_spoken=(
+                'En résumé, repérez l’unité de l’angle. Avant de calculer, adaptez la mesure à la formule ou '
+                'au mode de la calculatrice. Vérifiez la fraction de tour obtenue et l’unité du résultat.'
+            ),
             practice_spoken=(
                 'Une calculatrice en mode degrés donne environ zéro virgule zéro zéro neuf un. Comment '
                 'obtenir le sinus de pi sur six radians ?'

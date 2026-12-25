@@ -660,10 +660,10 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             r"\frac{x^2-9}{x^2+x-6}",
             'Simplifiez et conservez toutes les valeurs interdites.',
             recap_spoken=(
-                'Retenons trois idées. Repérer les valeurs interdites d’origine. '
-                'Factoriser pour simplifier des facteurs, jamais des termes. '
-                'Et conserver toutes les restrictions après simplification. '
-                'Voir le même symbole ne suffit pas : il faut un facteur commun.'),
+                'En résumé, notez les valeurs interdites dans la fraction de départ. Pour simplifier, '
+                'cherchez un facteur commun à tout le numérateur et à tout le dénominateur. Conservez les '
+                'exclusions après la simplification.'
+            ),
             practice_spoken=(
                 'Factorisez le numérateur et le dénominateur. Quelles valeurs restent interdites après '
                 'simplification ?'

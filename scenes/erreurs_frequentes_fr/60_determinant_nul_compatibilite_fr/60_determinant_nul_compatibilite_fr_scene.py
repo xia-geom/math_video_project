@@ -261,7 +261,11 @@ class DeterminantNulCompatibiliteFR(TeachingScene):
             ),
             r"d_1:\ 2x+3y=1,\qquad 4x+6y=k",
             'Selon la valeur de k, combien de solutions existe-t-il ?',
-            recap_spoken='Un déterminant nul ne décide pas de l’existence des solutions. L’élimination doit garder les seconds membres. Une ligne nulle ne supprime pas les autres contraintes.',
+            recap_spoken=(
+                'En résumé, un déterminant nul ne suffit pas pour conclure. Faites l’élimination en gardant '
+                'les seconds membres. Une contradiction exclut toute solution. Une ligne entièrement nulle '
+                'laisse les autres contraintes en place.'
+            ),
             practice_spoken=(
                 'Les coefficients de la seconde équation sont le double de ceux de la première. Quelle '
                 'condition doit vérifier le second membre ?'

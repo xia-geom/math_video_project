@@ -9,11 +9,11 @@ Comment reconnaître une variation affine ou quadratique, puis vérifier que le 
 \label{manual:section:04.01}
 
 \begin{definition}{Fonction affine}{}
-Une fonction affine est de la forme
+Une fonction affine réelle est une fonction de $\R$ dans $\R$ de la forme
 \[
-f(x)=mx+b.
+f(x)=mx+b,\qquad m,b\in\R.
 \]
-Le nombre $m$ est la pente et $b=f(0)$ est l'ordonnée à l'origine.
+Le nombre $m$ est la pente et $b=f(0)$ est l'ordonnée à l'origine. Si $m=0$, la fonction est constante.
 \end{definition}
 
 La pente entre deux points $(x_1,y_1)$ et $(x_2,y_2)$, avec $x_1\neq x_2$, est
@@ -67,7 +67,7 @@ Une fonction quadratique réelle est une fonction de $\R$ dans $\R$ de la forme
 f(x)=ax^2+bx+c,
 \qquad a,b,c\in\R,\quad a\neq0.
 \]
-Son graphe est une parabole.
+Son graphe est une parabole. Si l'on prenait $a=0$, le terme de degré deux disparaîtrait et il resterait la fonction affine $x\mapsto bx+c$.
 \end{definition}
 
 La forme canonique
@@ -240,7 +240,7 @@ t&0&1&2&3&4\\\hline
 B(t)&12&18&27&40{,}5&60{,}75
 \end{array}
 \]
-Pour $A$, les différences successives valent $5$ : le modèle affine $A(t)=12+5t$ reproduit le tableau. Pour $B$, chaque valeur vaut $1{,}5$ fois la précédente. Le modèle exponentiel $B(t)=12(1{,}5)^t$, étudié au chapitre~\ref{manual:chapter:06}, reproduit ces valeurs. Dans les deux cas, prolonger le modèle à d'autres temps demande une hypothèse sur le phénomène.
+Pour $A$, les différences successives valent $5$. Le modèle affine $A(t)=12+5t$ reproduit le tableau. Pour $B$, chaque valeur vaut $1{,}5$ fois la précédente. Aux temps entiers $t\ge0$, on multiplie donc $12$ par $1{,}5$ exactement $t$ fois, ce qui donne $B(t)=12(1{,}5)^t$. Le chapitre~\ref{manual:chapter:06} donnera un sens à cette puissance pour des temps non entiers. Dans les deux cas, prolonger le modèle à d'autres temps demande une hypothèse sur le phénomène.
 
 \subsection{Résidus : regarder ce que le modèle n'explique pas}
 Si une observation vaut $y_i$ et que le modèle prédit $\widehat y_i$, le résidu est

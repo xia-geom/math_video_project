@@ -18,7 +18,13 @@ from manim import (
 
 from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.expanded_teaching import WorkedDiagram
+from tools.teaching_chapters import (
+    PracticeSolution,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 from tools.teaching_layout import panel
 
 CHAPTERS = ('Décrire les contraintes', 'Chercher le maximum', 'Vérifier et s’entraîner')
@@ -128,19 +134,57 @@ class ProgrammationLineaireFR(TeachingScene):
             *(Dot(vertex_axes.c2p(x, y), radius=0.045, color=BLACK) for x, y in VERTICES),
             vertex_axes.get_axis_labels(self.formula('x', 28), self.formula('y', 28)),
         )
-        self.guided_examples('programmation_lineaire', diagrams={1: vertex_diagram})
+        # Restore the same polygon, emphasizing the entire edge rather than one optimum.
+        # It must disappear when the final step drops the upper bounds.
+        edge_axes = vertex_axes.copy()
+        optimal_edge = VGroup(
+            edge_axes, shade_feasible_polygon(edge_axes),
+            edge_axes.get_axis_labels(self.formula('x', 28), self.formula('y', 28)),
+            Line(edge_axes.c2p(2, 3), edge_axes.c2p(4, 1), color=BLACK, stroke_width=8),
+            *(Dot(edge_axes.c2p(x, 5 - x), color=BLACK, radius=0.085) for x in (2, 3, 4)),
+        )
+        self.guided_examples('programmation_lineaire', diagrams={
+            1: vertex_diagram,
+            2: WorkedDiagram(optimal_edge, first_step=2, last_step=4),
+        })
         self.compare_workbook_region()
         a = panel(self.formula(
             r'\begin{gathered}z=3x+2y,\quad(x,y)=(4,3)\\'
             r'0\le x\le4,\quad0\le y\le3,\quad x+y\le5\end{gathered}', 36))
-        b = panel(self.formula(r'z=18,\quad x+y=7>5:\quad\text{point non admissible}', 36))
-        self.new_page('À vous : tester l’admissibilité', a, b)
+        b = panel(self.formula(r'z=18,\qquad 4+3=7>5', 38))
+        blocks = VGroup(a, b).arrange(DOWN, buff=0.4)
+        # Draw the excluded point only after students have tested the constraints.
+        test_axes = Axes(
+            x_range=[0, 5, 1], y_range=[0, 4, 1],
+            x_length=3.75, y_length=3, tips=False,
+            axis_config={'color': BLACK, 'include_numbers': True, 'font_size': 26,
+                         'decimal_number_config': {'color': BLACK, 'num_decimal_places': 0}},
+            x_axis_config={'numbers_to_include': [2, 4]},
+            y_axis_config={'numbers_to_include': [1, 3]},
+        )
+        outside = Dot(test_axes.c2p(4, 3), radius=0.075, color=BLACK)
+        check = VGroup(test_axes, shade_feasible_polygon(test_axes),
+                       test_axes.get_axis_labels(self.formula('x', 28), self.formula('y', 28)),
+                       outside, self.formula('(4,3)', 29).next_to(outside, RIGHT, buff=0.12))
+        self.new_page('À vous • Tester l’admissibilité', VGroup(blocks, check).arrange(RIGHT, buff=0.7))
         self.explain(f'Revenons au premier objectif, trois x plus deux {tts.char("y")}, et aux contraintes du polygone initial. Testez le point quatre, trois : quelle valeur donne-t-il, et respecte-t-il toutes les contraintes affichées ?', a, hold=8, pause_after=6)
-        self.explain('L’objectif vaut dix-huit, mais la somme des coordonnées vaut sept. Elle dépasse cinq : le point n’est pas admissible. Une grande valeur ne compense pas une contrainte violée. Vérifiez toujours l’objectif et la région du problème en cours.', b, hold=7)
+        self.explain('L’objectif vaut dix-huit. La somme des coordonnées vaut sept et dépasse la limite de cinq. Repérez le point au-dessus du bord oblique, en dehors de la zone grisée. Il faut donc l’écarter.', b, check, hold=7)
         play_lesson_closing(
             self, 'Programmation linéaire', ('Vérifier toutes les contraintes.', 'Comparer l’objectif aux sommets admissibles.', 'Une grande valeur ne suffit pas à être admissible.'),
-            '\\begin{gathered}z=3x+2y,\\quad(x,y)=(4,3)\\\\0\\le x\\le4,\\quad0\\le y\\le3,\\quad x+y\\le5\\end{gathered}', 'Calculez l’objectif, puis vérifiez chaque contrainte.',
-            recap_spoken='Vérifier toutes les contraintes. Comparer l’objectif aux sommets admissibles. Une grande valeur ne suffit pas à être admissible.', practice_spoken='Reprenez le point quatre, trois. Calculez la valeur de l’objectif et vérifiez toutes les contraintes.', narration=narration,
+            r'0\le x\le4,\quad 0\le y\le3,\quad x+y\le5,\quad z=3x+2y',
+            'Le point (3,2) est-il admissible ? Maximise-t-il la valeur de z ?',
+            recap_spoken=(
+                'En résumé, un point admissible respecte toutes les contraintes. Sur un polygone fermé et '
+                'borné, comparez les valeurs de l’objectif linéaire aux sommets. Écartez tout point qui viole '
+                'une contrainte, même si sa valeur semble meilleure.'
+            ),
+            practice_spoken='Essayez maintenant le point de coordonnées trois et deux. Respecte-t-il toutes les contraintes ? Donne-t-il le maximum de notre objectif ?',
+            solution=PracticeSolution(
+                formula=r'3+2=5,\qquad z(3,2)=13<14=z(4,1)',
+                insight='Le point est admissible. Un autre point fait mieux.',
+                spoken='Les deux coordonnées sont permises et leur somme vaut cinq. Ce point est admissible. Il donne treize, alors que le point de coordonnées quatre et un donne quatorze. Il ne maximise donc pas la fonction.',
+            ),
+            narration=narration,
         )
 
     def compare_workbook_region(self):

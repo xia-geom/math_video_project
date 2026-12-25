@@ -198,7 +198,11 @@ class DephasageFactorisationFR(TeachingScene):
             ),
             r"f(x)=3\sin(2x-\pi/2)-1",
             'Quel est le décalage horizontal ? Vérifiez la période.',
-            recap_spoken='Factoriser le coefficient de x. Contrôler un point caractéristique. Une période de plus donne la même courbe.',
+            recap_spoken=(
+                'En résumé, mettez en facteur le coefficient de la variable avant de lire le décalage '
+                'horizontal. Vérifiez un point caractéristique. Deux décalages qui diffèrent d’une période '
+                'donnent la même courbe.'
+            ),
             practice_spoken=(
                 'Factorisez l’argument du sinus. De combien le graphe est-il décalé vers la droite ? '
                 'Quelle est sa période ?'

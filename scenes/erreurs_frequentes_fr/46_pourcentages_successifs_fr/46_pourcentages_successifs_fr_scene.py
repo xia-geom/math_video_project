@@ -74,9 +74,9 @@ class PourcentagesSuccessifsFR(TeachingScene):
         question = self.words("Les deux variations s’annulent-elles ?", 31)
         self.new_page("Même pourcentage, même montant ?", start, changes, guess, question, gap=0.40)
         self.explain(
-            "Un prix de quatre-vingt-quatre dollars augmente de quinze pour cent, "
-            "puis diminue de quinze pour cent. On pourrait penser que plus quinze "
-            "et moins quinze s’annulent. Le prix reviendrait alors à son montant de départ.",
+            "Un article coûte quatre-vingt-quatre dollars. Son prix augmente de quinze pour cent. "
+            "Le magasin accorde ensuite un rabais de quinze pour cent sur le nouveau prix. "
+            "Retrouve-t-on le prix de départ ?",
             start, changes, guess,
         )
         self.explain(
@@ -177,9 +177,9 @@ class PourcentagesSuccessifsFR(TeachingScene):
         meaning = self.words("Le prix final vaut 97,75 % du prix initial.", 30)
         self.new_page("Multiplier les facteurs successifs", first, both, factor, meaning, gap=0.35)
         self.explain(
-            "La bonne écriture conserve les deux facteurs multiplicatifs. On ne "
-            "soustrait pas simplement les taux annoncés. Le produit des facteurs "
-            "vaut zéro virgule neuf mille sept cent soixante-quinze.",
+            "Gardons les deux facteurs de variation. On multiplie d’abord par un virgule quinze, "
+            "puis par zéro virgule quatre-vingt-cinq. Le prix final est de quatre-vingt-deux "
+            "dollars et onze cents.",
             first, both, factor,
         )
         self.explain(
@@ -192,8 +192,8 @@ class PourcentagesSuccessifsFR(TeachingScene):
         conditions = self.formula(r"V>0,\qquad 0\le r\le1", 40, BLACK)
         explanation = self.words("r est le taux écrit sous forme décimale.", 29)
         identity = self.formula(r"V(1+r)(1-r)=V(1-r^2)", 48)
-        example = self.formula(r"r=0{,}15:\qquad r^2=0{,}0225", 42)
-        self.new_page("Pourquoi il reste une baisse", conditions, explanation, identity, example, gap=0.45)
+        example = self.formula(r"r^2=\left(\frac{15}{100}\right)^2=\frac{225}{10\,000}=0{,}0225=2{,}25\,\%", 40)
+        self.new_page("Mesurer la perte relative", conditions, explanation, identity, example, gap=0.45)
         self.explain(
             "Plus généralement, appelons r le taux sous forme décimale. "
             "L’identité remarquable un plus r, fois un moins r, donne un moins "
@@ -202,8 +202,9 @@ class PourcentagesSuccessifsFR(TeachingScene):
             conditions, explanation, identity,
         )
         self.explain(
-            "Avec quinze pour cent, r vaut zéro virgule quinze. Son carré "
-            "vaut zéro virgule zéro deux deux cinq, soit deux virgule vingt-cinq pour cent.",
+            "Quinze pour cent, c’est quinze sur cent. En élevant cette fraction au carré, "
+            "on obtient deux cent vingt-cinq sur dix mille. La perte représente donc "
+            "deux virgule vingt-cinq pour cent du prix initial.",
             example,
         )
 
@@ -243,7 +244,11 @@ class PourcentagesSuccessifsFR(TeachingScene):
             ),
             r"84\ \xrightarrow{+15\,\%}\ ?\ \xrightarrow{-15\,\%}\ ?",
             'Quel montant sert de base au rabais ? Calculez le prix final.',
-            recap_spoken='Un pourcentage porte sur une base précise. Chaque variation donne un facteur. Multiplier les facteurs successifs.',
+            recap_spoken=(
+                'En résumé, un pourcentage s’applique à un montant précis. Après la première variation, le '
+                'montant de référence a changé. Pour calculer l’effet total, multipliez les facteurs '
+                'successifs.'
+            ),
             practice_spoken=(
                 'Une facture de quatre-vingt-quatre dollars augmente de quinze pour cent, puis baisse de '
                 'quinze pour cent. Sur quelle base calcule-t-on le rabais ? Quel montant reste-t-il ?'

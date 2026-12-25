@@ -1544,5 +1544,83 @@
       "../../tests/test_study_kit.py"
     ],
     "status": "implemented; controls and limitations recorded in docs/revision-2026-12-23.md"
+  },
+  {
+    "id": "REV-062",
+    "priority": "P2",
+    "path": "sources/manual/chapters/ch01.tex",
+    "finding": "La définition de la puissance entière couvrait implicitement le cas de zéro facteur avant la restriction.",
+    "change": "Distinguer les exposants positifs, nuls et négatifs. Vérifier la division pour le cas nul.",
+    "evidence": [
+      "sources/workbook/chapters/ch01.tex",
+      "sources/workbook/backmatter.tex",
+      "tests/test_pedagogical_definitions.py"
+    ],
+    "status": "implemented; controls and limitations recorded in docs/revision-2026-12-25.md"
+  },
+  {
+    "id": "REV-063",
+    "priority": "P2",
+    "path": "sources/manual/chapters/ch02.tex",
+    "finding": "La constante pouvait suggérer de calculer zéro puissance zéro.",
+    "change": "Expliciter chaque coefficient réel, y compris un coefficient absent ou fractionnaire. Identifier le terme constant en évaluant en zéro.",
+    "evidence": [
+      "sources/workbook/chapters/ch02.tex",
+      "sources/workbook/backmatter.tex",
+      "tests/test_pedagogical_definitions.py"
+    ],
+    "status": "implemented; controls and limitations recorded in docs/revision-2026-12-25.md"
+  },
+  {
+    "id": "REV-064",
+    "priority": "P2",
+    "path": "sources/manual/chapters/ch04.tex",
+    "finding": "Le domaine des paramètres affines et la frontière du cas quadratique méritaient une comparaison.",
+    "change": "Tester la pente nulle et la disparition du terme quadratique. Limiter les puissances du tableau aux temps entiers avant le chapitre 6.",
+    "evidence": [
+      "sources/workbook/chapters/ch04.tex",
+      "sources/workbook/backmatter.tex",
+      "tests/test_pedagogical_definitions.py"
+    ],
+    "status": "implemented; controls and limitations recorded in docs/revision-2026-12-25.md"
+  },
+  {
+    "id": "REV-065",
+    "priority": "P2",
+    "path": "sources/manual/chapters/ch06.tex",
+    "finding": "L’encadrement utilisait une puissance irrationnelle avant sa définition.",
+    "change": "Justifier les écritures équivalentes, admettre explicitement la limite avant usage, définir e et encadrer une puissance de base inférieure à un.",
+    "evidence": [
+      "sources/workbook/chapters/ch06.tex",
+      "sources/workbook/backmatter.tex",
+      "tests/test_pedagogical_definitions.py"
+    ],
+    "status": "implemented; controls and limitations recorded in docs/revision-2026-12-25.md"
+  },
+  {
+    "id": "REV-066",
+    "priority": "P2",
+    "path": "sources/manual/chapters/ch07.tex",
+    "finding": "La nature entière des quotients devait apparaître dans les formules.",
+    "change": "Afficher l’appartenance aux naturels et relier les deux sélections extrêmes à la factorielle.",
+    "evidence": [
+      "sources/workbook/chapters/ch07.tex",
+      "sources/workbook/backmatter.tex",
+      "tests/test_pedagogical_definitions.py"
+    ],
+    "status": "implemented; controls and limitations recorded in docs/revision-2026-12-25.md"
+  },
+  {
+    "id": "REV-067",
+    "priority": "P2",
+    "path": "sources/manual/chapters/ch09.tex",
+    "finding": "Le signe du cosinus était décrit sans représentation géométrique avant le produit scalaire.",
+    "change": "Projeter deux rayons sur le diamètre horizontal et comparer les angles associés à un vecteur et à son opposé.",
+    "evidence": [
+      "sources/workbook/chapters/ch09.tex",
+      "sources/workbook/backmatter.tex",
+      "tests/test_pedagogical_definitions.py"
+    ],
+    "status": "implemented; controls and limitations recorded in docs/revision-2026-12-25.md"
   }
 ]

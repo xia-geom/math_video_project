@@ -248,7 +248,11 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=' '.join(RECAP),
+            recap_spoken=(
+                'En résumé, comparez des entrées régulièrement espacées. Un modèle affine donne des premiers '
+                'écarts constants. Pour un modèle quadratique, ce sont les seconds écarts qui sont constants '
+                'et non nuls. Un tableau seul ne détermine pas la fonction entre ces entrées.'
+            ),
             practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
             narration=self._card_narration,
         )

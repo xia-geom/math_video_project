@@ -7,7 +7,7 @@ Collection of Manim Community scenes for a French math-education video series, w
 Use this README for installation and commands, [ARCHITECTURE.md](ARCHITECTURE.md)
 for the folder map, and [AGENTS.md](AGENTS.md) for coding-agent instructions.
 For the [MAT0339 manual, workbook and assessments](books/mat0339/README.md),
-see the [December edition and offline practice guide](books/mat0339/docs/revision-2026-12-23.md).
+see the [December edition and offline practice guide](books/mat0339/docs/revision-2026-12-25.md).
 For promotional videos, start at [miscellaneous/README.md](miscellaneous/README.md).
 
 ## Project Status

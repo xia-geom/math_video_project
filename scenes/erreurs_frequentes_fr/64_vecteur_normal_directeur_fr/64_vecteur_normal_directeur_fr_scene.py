@@ -313,7 +313,11 @@ class VecteurNormalDirecteurFR(TeachingScene):
             ),
             r"d:\ 3x-2y+7=0,\qquad P=(-1,2)",
             'Quelle droite passe par P et est perpendiculaire à d ?',
-            recap_spoken='Les coefficients d’une équation de droite donnent un vecteur normal. Un directeur non nul lui est perpendiculaire. Déplacer un point connu de la droite permet de vérifier ce choix.',
+            recap_spoken=(
+                'En résumé, dans une équation cartésienne de droite, les coefficients des coordonnées donnent '
+                'un vecteur normal. Choisissez un vecteur non nul qui lui est perpendiculaire. Vérifiez qu’en '
+                'suivant cette direction depuis un point de la droite, on reste sur la droite.'
+            ),
             practice_spoken=(
                 'Construisez la perpendiculaire à la droite donnée au point de coordonnées moins un et '
                 'deux. Quel vecteur devient normal à la nouvelle droite ?'

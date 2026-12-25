@@ -143,10 +143,14 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
     def _finish_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE,
-            ('Le logarithme retrouve un exposant.', 'Un produit devient une somme de logarithmes.', 'Changer de base permet de calculer.'),
+            ('Le logarithme retrouve un exposant.', 'Pour deux facteurs positifs, les logarithmes s’additionnent.', 'Changer de base permet de calculer.'),
             '2^t=10^6',
             'Estimez le temps continu, puis le premier\nnombre entier d’heures dépassant un million.',
-            recap_spoken='Le logarithme retrouve un exposant. Un produit devient une somme de logarithmes. Changer de base permet de calculer.',
+            recap_spoken=(
+                'En résumé, le logarithme retrouve l’exposant d’une puissance. Pour deux nombres positifs, le '
+                'logarithme de leur produit est la somme de leurs logarithmes. La formule de changement de '
+                'base facilite le calcul.'
+            ),
             practice_spoken='Reprenez la croissance bactérienne. Résolvez deux puissance t égal à un million, puis distinguez le temps continu et la première génération entière qui dépasse un million.',
             narration=self._chapter_narration,
         )
@@ -527,6 +531,7 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
             axis_config={"color": BLACK, "stroke_width": 2},
         ).shift(DOWN * 0.2)
         axis_labels = axes.get_axis_labels(MathTex("x"), MathTex("y"))
+        axis_labels[1].next_to(axes.c2p(0, 5), LEFT, buff=0.20)
 
         diagonal = DashedVMobject(
             axes.plot(lambda x: x, x_range=[0, 5.2], color=BLACK, stroke_width=2),

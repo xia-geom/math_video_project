@@ -56,6 +56,11 @@ def capsule_heading(text, *, font_size=40, y=2.75):
         [-config.frame_width / 2 + CAPSULE_LEFT_MARGIN, y, 0], aligned_edge=LEFT)
 
 
+def _centered_lines(text, *, gap=0.22, **style):
+    """Center each authored line. Pango left-aligns lines inside a single Text."""
+    return VGroup(*(Text(line, **style) for line in text.splitlines())).arrange(DOWN, buff=gap)
+
+
 def chapter_card(titles, active, *, capsule_protocol=False):
     if not titles or not 0 <= active < len(titles):
         raise ValueError('A chapter card needs an existing active chapter.')
@@ -71,9 +76,7 @@ def chapter_card(titles, active, *, capsule_protocol=False):
                 aligned_edge=LEFT)
             card = VGroup(heading, rows)
         else:
-            heading = Text(titles[active], font_size=44, color=CAPSULE_GREEN,
-                           weight='BOLD').move_to([0, 0, 0])
-            card = VGroup(heading)
+            card = _centered_lines(titles[active], font_size=44, color=CAPSULE_GREEN, weight='BOLD')
         assert_card_fits(card)
         return card
     heading = Text('Plan de la vidéo', font_size=40, color=INK).move_to([0, 2.75, 0])
@@ -147,12 +150,11 @@ def play_lesson_opening(scene, title, objective, *, narration=None, capsule_prot
     scene._uqam_intro_played = True
     scene.camera.background_color = WHITE
     if _capsule_format(scene, capsule_protocol):
-        heading = Text(title, font_size=44, color=CAPSULE_GREEN,
-                       weight='BOLD').move_to([0, 0, 0])
+        heading = _centered_lines(title, font_size=44, color=CAPSULE_GREEN, weight='BOLD')
         spoken = title.replace('\n', ' ').strip()
         if not spoken.endswith(('.', '?', '!')):
             spoken += '.'
-        _present(scene, VGroup(heading), spoken, narration, 4.0,
+        _present(scene, heading, spoken, narration, 4.0,
                  {'kind': 'opening', 'title': title, 'capsule_protocol': True})
         return
     heading = Text(title, font_size=44, color=INK, weight='BOLD').move_to([0, 1.9, 0])
@@ -229,7 +231,7 @@ class PracticeSolution:
 
 def _solved_practice(scene, title, heading, practice_tex, task, spoken, solution, narration):
     """Keep the problem visible when revealing the reasoning below it."""
-    prompt = VGroup(Text(task, font_size=30, color=INK),
+    prompt = VGroup(_centered_lines(task, font_size=30, color=INK),
                     MathTex(practice_tex, font_size=41, color=INK)).arrange(DOWN, buff=0.32)
     feedback = VGroup(MathTex(solution.formula, font_size=41, color=INK),
                       Text(solution.insight, font_size=29, color=INK)).arrange(DOWN, buff=0.32)

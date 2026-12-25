@@ -260,7 +260,11 @@ class IndependanceIncompatibiliteFR(TeachingScene):
             ),
             r"A\cap B=\varnothing,\quad P(A)>0,\quad P(B)>0",
             'Ces événements peuvent-ils être indépendants ?',
-            recap_spoken='Pour l’incompatibilité, l’intersection doit être vide. Pour l’indépendance, la probabilité de l’intersection doit être le produit des deux probabilités. Vérifiez séparément ces deux critères.',
+            recap_spoken=(
+                'En résumé, deux événements incompatibles n’ont aucune issue en commun. Pour vérifier '
+                'l’indépendance, comparez la probabilité de leur intersection au produit de leurs '
+                'probabilités. Effectuez les deux tests séparément.'
+            ),
             practice_spoken=(
                 'Deux événements incompatibles ont chacun une probabilité strictement positive. '
                 'Peuvent-ils être indépendants ? Et si l’une des probabilités était nulle ?'

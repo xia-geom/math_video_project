@@ -230,7 +230,11 @@ class ComiteOuPodiumFR(TeachingScene):
             ),
             r"10\ \text{personnes},\qquad 3\ \text{places}",
             'Combien de podiums ? Combien de comités sans rôles ?',
-            recap_spoken='Les rangs distinguent les podiums. Un comité sans rôles garde seulement ses membres. Pour diviser un comptage, il faut connaître une multiplicité identique pour chaque résultat.',
+            recap_spoken=(
+                'En résumé, l’ordre distingue les places d’un podium. Pour un comité sans rôles, seuls les '
+                'membres comptent. Avant de diviser un dénombrement, vérifiez que chaque résultat a été '
+                'compté le même nombre de fois.'
+            ),
             practice_spoken=(
                 'Parmi dix personnes, choisissez-en trois sans répétition. Combien de podiums ordonnés et '
                 'combien de comités sans rôles obtient-on ?'

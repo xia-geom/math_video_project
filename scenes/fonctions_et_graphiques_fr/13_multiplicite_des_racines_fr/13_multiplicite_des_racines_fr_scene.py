@@ -163,8 +163,8 @@ SCRIPT = [
             f"Le facteur {tts.char('x')} plus deux apparaît une seule fois. "
             "Près de moins deux, le signe change : la courbe traverse l’axe. "
             "<bookmark mark='double_root'/>"
-            f"Le facteur {tts.char('x')} moins un apparaît deux fois. "
-            "Près de un, le signe reste positif des deux côtés. La courbe touche l’axe et repart."
+            f"Le facteur {tts.char('x')} moins un est au carré. Il reste positif de part et d’autre de un. "
+            f"Comme {tts.char('x')} plus deux est aussi positif près de un, la courbe touche l’axe sans le traverser."
         ),
     },
     {
@@ -295,7 +295,11 @@ class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Sc
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=' '.join(RECAP),
+            recap_spoken=(
+                'En résumé, près d’une racine de multiplicité impaire, le polynôme change de signe et sa '
+                'courbe traverse l’axe. Pour une multiplicité paire, elle le touche sans le traverser. Une '
+                'racine double représente une seule valeur.'
+            ),
             practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
             narration=self._card_narration,
         )

@@ -292,7 +292,11 @@ class ProjectionSigneeLongueurFR(TeachingScene):
             ),
             r"\vec u=(3,4),\qquad \vec w=(-1,-2)",
             'Inversez la direction. Le projeté change-t-il ?',
-            recap_spoken='Normalisez la direction non nulle. Distinguez la composante signée du vecteur projeté. La longueur est la valeur absolue de la composante, et le reste doit être orthogonal à la direction.',
+            recap_spoken=(
+                'En résumé, commencez par rendre unitaire le vecteur qui donne la direction. La composante '
+                'signée est un nombre. Sa valeur absolue donne la longueur de la projection. Vérifiez que le '
+                'vecteur restant est perpendiculaire à la direction choisie.'
+            ),
             practice_spoken=(
                 'Gardons le vecteur de composantes trois et quatre. Inversons le sens de la direction de '
                 'projection. Le vecteur projeté change-t-il ?'

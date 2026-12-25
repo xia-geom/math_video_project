@@ -553,6 +553,10 @@ class CircleAreaFR(VoiceoverScene):
         play_lesson_closing(
             self, 'Aire du cercle', ('Le découpage et le déplacement conservent l’aire.', 'À la limite, la base vaut πr et la hauteur r.', 'L’aire du disque est donc πr².'),
             '\\text{base}=\\pi r,\\qquad\\text{hauteur}=r', 'Retrouvez l’aire à partir de ces deux dimensions.',
-            recap_spoken=f'Le découpage et le déplacement conservent l’aire. À la limite, la base vaut pi fois {R} et la hauteur vaut {R}. L’aire du disque est donc pi fois {R} au carré.',
+            recap_spoken=(
+                'En résumé, découper et déplacer les secteurs conserve l’aire du disque. À la limite, la base '
+                'vaut pi fois le rayon et la hauteur vaut le rayon. En multipliant ces longueurs, on obtient '
+                'pi fois le carré du rayon.'
+            ),
             practice_spoken=f'Reprenez le rectangle limite. Sa base vaut pi fois {R} et sa hauteur vaut {R}. Retrouvez l’aire du disque.', narration=self.chapter_narration,
         )

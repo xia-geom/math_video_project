@@ -13,7 +13,7 @@ examples:
     narration: 'Le sinus vaut moins une moitié. À ce stade, l’angle de départ n’est plus dans l’expression : l’entrée de l’arcsinus est simplement ce nombre réel. Plusieurs angles auraient pu produire la même entrée.'
     reading_seconds: 10
   - math: '\arcsin x\in[-\pi/2,\pi/2]'
-    narration: 'La définition impose une sortie dans l’intervalle de moins pi sur deux à pi sur deux. Sept pi sur six n’y appartient pas. Nous cherchons donc l’angle de cet intervalle dont le sinus vaut moins une moitié.'
+    narration: 'La valeur principale doit être comprise entre moins pi sur deux et pi sur deux. Or, l’angle de départ dépasse même pi. Cherchons donc dans l’intervalle imposé un autre angle dont le sinus vaut moins un demi.'
     reading_seconds: 10
   - math: '\arcsin(-1/2)=-\frac\pi6\ne\frac{7\pi}{6}'
     narration: 'La réponse est moins pi sur six. Son sinus est bien moins une moitié et il est dans la branche imposée. Les deux vérifications sont nécessaires : le bon sinus ne suffit pas si l’angle proposé est hors de l’intervalle.'

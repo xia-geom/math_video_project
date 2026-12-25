@@ -18,17 +18,23 @@ Pour une base $b>0$, les puissances entières sont déjà définies. Si $p\in\Z$
 \[
 b^{p/q}=\sqrt[q]{b^p},
 \]
-où la racine choisie est positive. Cette valeur ne dépend pas de l'écriture du rationnel : ainsi $8^{2/3}=\sqrt[3]{64}=4=8^{4/6}$ et $8^{-2/3}=1/4$.
-
-Un exposant irrationnel ne s'écrit pas $p/q$. On l'approche par des rationnels et on approche sa puissance par les puissances correspondantes. Par exemple,
+où la racine choisie est positive. Pour $q=1$, on retrouve $b^p$.
+Par exemple,
 \[
-1{,}4142<\sqrt2<1{,}4143
-\quad\Longrightarrow\quad
-2^{1{,}4142}<2^{\sqrt2}<2^{1{,}4143}.
+8^{2/3}=\sqrt[3]{64}=4=8^{4/6}
+\quad\text{et}\quad 8^{-2/3}=1/4.
 \]
-En affinant les approximations rationnelles, les puissances convergent vers une même valeur positive, quelle que soit la suite d'approximations choisie. On admet ici ce résultat d'existence et d'unicité; cette valeur définit $b^x$ pour tout réel $x$. Autrement dit, les puissances rationnelles se prolongent de façon continue aux exposants réels. Le mot \emph{continue} signifie ici qu'une petite variation de l'exposant produit une petite variation de la valeur.
 
-Les lois $b^{x+y}=b^xb^y$ et $b^{-x}=1/b^x$ restent valables pour les exposants réels. L'hypothèse $b>0$ est essentielle pour cette définition sur tout $\R$ : par exemple $(-2)^{1/2}$ n'est pas un nombre réel.
+Pourquoi deux écritures du même exposant donnent-elles la même valeur?
+Si $p/q=r/s$ avec $q,s>0$ entiers et $p,r\in\Z$, alors $ps=rq$. En élevant les deux racines à la puissance $qs$, on obtient
+\[
+\left(\sqrt[q]{b^p}\right)^{qs}=b^{ps}=b^{rq}=\left(\sqrt[s]{b^r}\right)^{qs}.
+\]
+Ces deux nombres positifs sont donc égaux par unicité de la racine positive.
+
+Pour un réel $x$, choisissons des rationnels $r_1,r_2,\ldots$ qui se rapprochent indéfiniment de $x$. On admet le résultat d'existence et d'unicité suivant. Les puissances $b^{r_n}$ tendent vers un même nombre strictement positif, quel que soit le choix des approximations. \emph{On appelle $b^x$ cette limite.} Si $x$ est rationnel, on peut prendre $r_n=x$ à chaque étape et on retrouve la définition précédente.
+
+Ce prolongement est continu. Une petite variation de l'exposant produit une petite variation de la valeur. Les lois $b^{x+y}=b^xb^y$ et $b^{-x}=1/b^x$ restent valables. L'hypothèse $b>0$ permet de traiter tout $x\in\R$. En effet, $(-2)^{1/2}$ et $0^{-1}$ ne sont pas définis dans $\R$.
 
 \begin{definition}{Fonction exponentielle}{}
 Pour $b>0$ et $b\neq1$, la fonction exponentielle de base $b$ est
@@ -38,22 +44,34 @@ f(x)=b^x.
 Son domaine est $\R$ et son image est $]0,+\infty[$.
 \end{definition}
 
-Si $b>1$, la fonction est croissante. Si $0<b<1$, elle est décroissante. Dans tous les cas, $b^0=1$.
+Si $b>1$, la fonction est strictement croissante. Si $0<b<1$, elle est strictement décroissante. Dans les deux cas, $b^0=1$. La base $1$ est écartée car $1^x=1$ pour tout réel $x$.
+
+Par exemple, l'encadrement $1{,}4142<\sqrt2<1{,}4143$ donne
+\[
+2^{1{,}4142}<2^{\sqrt2}<2^{1{,}4143}
+\quad\text{et}\quad
+(1/2)^{1{,}4143}<(1/2)^{\sqrt2}<(1/2)^{1{,}4142}.
+\]
+Pour la base $1/2$, le plus grand exposant donne la plus petite valeur.
 
 \begin{center}
 \begin{tikzpicture}[scale=0.78]
 \draw[-{Stealth},thick] (-4,0)--(4.5,0) node[right] {$x$};
 \draw[-{Stealth},thick] (0,-0.5)--(0,5) node[above] {$y$};
 \draw[teal,very thick,domain=-3.2:2.15,samples=100] plot(\x,{2^(\x)});
-\draw[gold,very thick,dashed,domain=-2.15:3.2,samples=100] plot(\x,{0.5^(\x)});
-\node[teal] at (2.6,4.3) {$2^x$};
-\node[gold] at (-2.7,4.3) {$(1/2)^x$};
-\fill (0,1) circle (2pt) node[above right] {$(0,1)$};
+\draw[terracotta,very thick,dashed,domain=-2.15:3.2,samples=100] plot(\x,{0.5^(\x)});
+\node[teal,right] at (2.25,4.3) {$2^x$};
+\node[terracotta,left] at (-2.25,4.3) {$(1/2)^x$};
+\fill (0,1) circle (2pt);
+\draw[thin,-{Stealth}] (0.82,2.95) node[above] {$(0,1)$} -- (0.06,1.15);
 \end{tikzpicture}
 \end{center}
 
+\Needspace{14\baselineskip}
 \begin{definition}{Exponentielle et logarithme naturels}{}
-Le nombre $\e\approx2{,}71828$ sert de base à l'exponentielle naturelle $x\mapsto\e^x$, définie sur $\R$ et d'image $]0,+\infty[$. Le logarithme naturel $\ln x=\log_{\e}x$ est l'exposant qui donne $x$ en base $\e$ :
+On note $\e$ le nombre dont les valeurs $\left(1+\frac1n\right)^n$ se rapprochent lorsque l'entier $n\ge1$ augmente indéfiniment. On admet l'existence de cette limite, qui vaut environ $2{,}71828$.
+
+L'exponentielle naturelle $x\mapsto\e^x$ est définie sur $\R$ et son image est $]0,+\infty[$. Pour $x>0$, le logarithme naturel $\ln x$ est l'unique exposant qui donne $x$ en base $\e$. On écrit aussi $\ln x=\log_{\e}x$.
 \[
 \ln x=y\quad\Longleftrightarrow\quad\e^y=x
 \qquad(x>0,\ y\in\R).

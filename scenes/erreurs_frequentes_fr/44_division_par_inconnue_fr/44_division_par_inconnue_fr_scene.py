@@ -230,7 +230,10 @@ class DivisionParInconnueFR(TeachingScene):
             ),
             r"x=3\quad\Longrightarrow\quad x^2=3x",
             'Peut-on toujours revenir à l’équation de départ ?',
-            recap_spoken='Vérifier si le diviseur peut être nul. Factoriser ou séparer les cas. Contrôler les solutions dans l’équation initiale.',
+            recap_spoken=(
+                'En résumé, avant de diviser, vérifiez si le diviseur peut s’annuler. Factorisez ou traitez '
+                'séparément le cas où il vaut zéro. Contrôlez toutes les solutions dans l’équation initiale.'
+            ),
             practice_spoken=(
                 'On multiplie les deux membres par x. L’équation obtenue est-elle équivalente à la '
                 'première ?'

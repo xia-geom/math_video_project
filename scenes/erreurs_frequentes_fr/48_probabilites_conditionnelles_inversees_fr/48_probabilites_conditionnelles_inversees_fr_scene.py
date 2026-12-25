@@ -335,7 +335,11 @@ class ProbabilitesConditionnellesInverseesFR(TeachingScene):
             ),
             r"P(M\mid F)=\ ?\qquad P(F\mid M)=\ ?",
             '18 femmes (F) dont 6 en maths (M).\n12 hommes dont 3 en maths.',
-            recap_spoken='La condition fixe le groupe de référence. Compter les cas recherchés dans ce groupe. Les probabilités inversées peuvent différer.',
+            recap_spoken=(
+                'En résumé, la condition détermine le groupe de référence. Pour des issues équiprobables, '
+                'comptez les cas favorables dans ce groupe. Inverser la condition et l’événement peut changer '
+                'le résultat.'
+            ),
             practice_spoken=(
                 'Parmi dix-huit femmes et douze hommes, six femmes et trois hommes étudient les maths. '
                 'Calculez les deux proportions conditionnelles en inversant le groupe de référence.'

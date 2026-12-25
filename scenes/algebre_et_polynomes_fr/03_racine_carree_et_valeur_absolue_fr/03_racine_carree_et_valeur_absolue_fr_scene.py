@@ -182,7 +182,11 @@ class RacineCarreeValeurAbsolueFR(VoiceoverScene):
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=' '.join(RECAP),
+            recap_spoken=(
+                'En résumé, la racine carrée désigne toujours une valeur positive ou nulle. Une équation du '
+                'second degré peut avoir deux solutions. La racine carrée du carré d’un réel donne sa valeur '
+                'absolue.'
+            ),
             practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
             narration=self._card_narration,
         )
@@ -292,7 +296,7 @@ class RacineCarreeValeurAbsolueFR(VoiceoverScene):
         negative_calculation = MathTex(
             r"\sqrt{(-4)^2}=\sqrt{16}=4"
         ).scale(1.30)
-        negative_calculation.move_to(calculation)
+        negative_calculation.move_to(calculation).shift(0.24 * UP)
         contradiction = MathTex(
             r"\underbrace{4}_{\text{résultat}}\neq"
             r"\underbrace{-4}_{\text{entrée}}"
@@ -300,7 +304,8 @@ class RacineCarreeValeurAbsolueFR(VoiceoverScene):
         contradiction.move_to(DOWN * 0.30)
 
         with self.narration(
-            f"Avec {x_spoken} égal à moins quatre, le carré vaut encore seize, et la racine carrée vaut encore quatre."
+            "Partons cette fois de moins quatre. Son carré vaut encore seize. "
+            "La racine carrée de seize est positive et vaut quatre."
         ):
             # These are different examples, not corresponding glyph-by-glyph objects.
             # Clear the first example before introducing the negative one so the

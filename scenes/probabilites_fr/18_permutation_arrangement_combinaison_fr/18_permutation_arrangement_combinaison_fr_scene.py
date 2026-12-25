@@ -198,7 +198,7 @@ SCRIPT_SEGMENTS: list[dict[str, str]] = [
             f"Dans les formules, {N_SPOKEN} est le nombre d'éléments disponibles, et {R_SPOKEN} le nombre d'éléments choisis. "
             "<bookmark mark='recap_definitions'/> "
             "Voici les trois cas. <bookmark mark='recap_rows'/> "
-            "Arrangement : l'ordre compte et on utilise seulement une partie des éléments. "
+            "Arrangement : l'ordre des objets choisis compte. "
             "Combinaison : l'ordre ne compte pas. "
             "Permutation : l'ordre compte et tous les éléments sont utilisés. "
             "<bookmark mark='recap_final'/> "
@@ -262,7 +262,11 @@ class PermutationArrangementCombinaisonFR(BaseScene):
             ('Arrangement : choisir en tenant compte de l’ordre.', 'Combinaison : choisir sans tenir compte de l’ordre.', 'Permutation : ordonner tous les éléments.'),
             '5\\ \\text{personnes},\\quad 3\\ \\text{places}',
             'Formez un podium de trois personnes distinctes.\nChoisissez le modèle et calculez.',
-            recap_spoken='Arrangement : choisir en tenant compte de l’ordre. Combinaison : choisir sans tenir compte de l’ordre. Permutation : ordonner tous les éléments.',
+            recap_spoken=(
+                'En résumé, un arrangement tient compte de l’ordre. Une combinaison retient seulement les '
+                'objets choisis. Quand on ordonne tous les objets distincts, l’arrangement est une '
+                'permutation.'
+            ),
             practice_spoken='Reprenez le podium de trois personnes choisies parmi cinq. Les trois places sont distinctes et personne ne peut occuper deux places. Choisissez le modèle et refaites le calcul.',
             narration=self._chapter_narration,
         )
@@ -484,7 +488,7 @@ class PermutationArrangementCombinaisonFR(BaseScene):
         self._clear(title, question, cards, answers, key_question, underline)
 
     def arrangement_segment(self) -> None:
-        title = self._title("Arrangement", "Une partie des éléments est choisie et l'ordre compte")
+        title = self._title("Arrangement", "On choisit des éléments distincts et on les ordonne")
         badge = self._pill("ordre important", font_size=25).next_to(title, DOWN, buff=0.22).set_x(0)
 
         podium_abc = self._podium("ABC", "A est premier")
@@ -579,10 +583,10 @@ class PermutationArrangementCombinaisonFR(BaseScene):
         committee_box.set_fill(ACCENT, opacity=0.035)
         committee_cards = VGroup(*[self._person_card(letter, width=0.7, height=0.8) for letter in "ABC"])
         committee_cards.arrange(RIGHT, buff=0.25).move_to(committee_box)
-        committee = VGroup(committee_box, committee_cards).move_to(UP * 1.05)
-        committee_label = Text("un comité", font_size=24, color=SOFT).next_to(committee, UP, buff=0.08)
+        committee_label = Text("un comité", font_size=24, color=SOFT).next_to(badge, DOWN, buff=0.18)
+        committee = VGroup(committee_box, committee_cards).next_to(committee_label, DOWN, buff=0.13)
 
-        set_equality = MathTex(r"\{A,B,C\}=\{B,A,C\}", font_size=43).move_to(DOWN * 0.1)
+        set_equality = MathTex(r"\{A,B,C\}=\{B,A,C\}", font_size=43).next_to(committee, DOWN, buff=0.26)
 
         orderings = VGroup(
             *[MathTex(word, font_size=31) for word in ("ABC", "ACB", "BAC", "BCA", "CAB", "CBA")]

@@ -573,8 +573,11 @@ class LayoutGeometryTests(unittest.TestCase):
             self.assertAlmostEqual(ax.y_axis.get_unit_size(), 0.46)
 
     def test_composition_values_clear_static_tick_numbers(self):
+        from tools.teaching_numbers import FrenchDecimalNumber
+
         tree = lesson_tree("composition_de_fonctions")
         ns = self.geometry_namespace(tree)
+        ns["FrenchDecimalNumber"] = FrenchDecimalNumber
         ns["accent"] = self.manim.BLUE_D
         decimal = copy.deepcopy(next(node for node in ast.walk(tree)
                                      if isinstance(node, ast.FunctionDef) and node.name == "_decimal"))

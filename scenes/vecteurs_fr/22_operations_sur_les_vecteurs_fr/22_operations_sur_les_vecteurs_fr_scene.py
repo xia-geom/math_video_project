@@ -124,7 +124,8 @@ SCRIPT = [
     {
         "ssml": tts.ssml(
             f"Prenons un nouveau vecteur {tts.char('u')} de composantes deux et un. "
-            f"<bookmark mark='scalar_question'/>Choisissons un nombre réel {tts.char('k')}. Que vaut le produit de ce nombre par le vecteur ? "
+            f"<bookmark mark='scalar_question'/>Soit {tts.char('k')} un nombre réel. "
+            f"Que vaut {tts.char('k')} fois le vecteur {tts.char('u')} ? "
             f"<bookmark mark='double'/>Deux fois {tts.char('u')} donne quatre, deux. "
             "La longueur double et le sens reste le même. "
             "<bookmark mark='negative_half'/>Multiplions maintenant chaque composante par moins un demi. "
@@ -368,7 +369,11 @@ class OperationsVecteursFR(BaseScene):
             ('Additionner les composantes correspondantes.', 'Multiplier chaque composante par le scalaire.', 'Soustraire revient à ajouter le vecteur opposé.'),
             'u=(2,-1,3),\\quad v=(-4,5,1)',
             'Calculez u + v dans l’espace.\nVérifiez les trois composantes.',
-            recap_spoken='Additionner les composantes correspondantes. Multiplier chaque composante par le scalaire. Soustraire revient à ajouter le vecteur opposé.',
+            recap_spoken=(
+                'En résumé, pour additionner deux vecteurs, additionnez les composantes de même rang. Un '
+                'scalaire multiplie chacune des composantes. Soustraire un vecteur revient à ajouter son '
+                'opposé.'
+            ),
             practice_spoken='Reprenez les vecteurs de composantes deux, moins un, trois et moins quatre, cinq, un. Calculez leur somme en associant les composantes correspondantes, puis vérifiez chaque signe.',
             narration=self._chapter_narration,
         )
@@ -658,7 +663,7 @@ class OperationsVecteursFR(BaseScene):
             (1, -2),
             r"-\vec v=(1,-2)",
             color=WARN,
-            offset=LEFT * 0.95 + DOWN * 0.15,
+            offset=LEFT * 1.28 + DOWN * 0.64,
         )
         difference_label = self.vector_label(
             plane,

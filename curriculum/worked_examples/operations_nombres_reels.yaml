@@ -10,11 +10,11 @@ examples:
     narration: 'La multiplication ne passe pas systématiquement avant la division. Ces deux opérations ont la même priorité. On commence donc par celle qui apparaît à gauche : dix-huit divisé par trois donne six. Le facteur deux attend son tour.'
     reading_seconds: 9
   - math: '18\div3\times2=6\times2=12'
-    narration: 'On remplace uniquement le premier quotient par sa valeur. Le reste de l’expression ne change pas. Il faut encore multiplier six par deux. Le résultat est douze ; aucune parenthèse supplémentaire n’a été introduite.'
+    narration: 'Remplaçons dix-huit divisé par trois par le résultat obtenu, six. Le facteur deux est toujours à droite. Six fois deux donne douze.'
     reading_seconds: 9
   - math: '18\div(3\times2)=18\div6=3'
     premise: '18\div(3\times2)'
-    narration: 'Comparons avec une autre expression, où des parenthèses sont réellement écrites. Cette fois, trois fois deux doit être calculé d’abord. Le quotient vaut trois. Ce résultat différent ne contredit pas le précédent : la question a changé.'
+    narration: 'Et si les parenthèses regroupaient trois et deux ? Il faudrait commencer par leur produit, qui vaut six. Dix-huit divisé par six donne trois. Les parenthèses ont changé le diviseur.'
     reading_seconds: 9
   - math: '\frac{18}{3}\times2\ne\frac{18}{3\times2}'
     premise: '\frac{18}{3}\times2\quad\text{et}\quad\frac{18}{3\times2}'

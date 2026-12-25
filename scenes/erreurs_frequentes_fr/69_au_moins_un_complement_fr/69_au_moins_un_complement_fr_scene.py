@@ -218,7 +218,11 @@ class AuMoinsUnComplementFR(TeachingScene):
             ),
             r"(b_1,\ldots,b_8)\in\{0,1\}^8",
             'Combien de chaînes contiennent au moins deux chiffres 1 ?',
-            recap_spoken='Au moins un permet plusieurs occurrences et se compte souvent par complément. Exactement un exclut les autres occurrences. Dans tous les cas, comptez chaque objet une seule fois.',
+            recap_spoken=(
+                'En résumé, l’expression « au moins un » autorise plusieurs occurrences. On peut souvent '
+                'passer par le cas contraire, qui en contient zéro. « Exactement un » impose une seule '
+                'occurrence. Comptez chaque résultat une seule fois.'
+            ),
             practice_spoken=(
                 'Parmi les chaînes binaires de longueur huit, combien contiennent au moins deux chiffres '
                 'un ? Décrivez les cas à enlever.'

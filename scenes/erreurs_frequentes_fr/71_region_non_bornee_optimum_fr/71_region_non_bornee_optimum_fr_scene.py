@@ -304,7 +304,11 @@ class RegionNonBorneeOptimumFR(TeachingScene):
             ),
             r"D=\{(x,y):x\geq0,\ y\geq0,\ x+y\geq2\}",
             'La somme des coordonnées a-t-elle un minimum ? Un maximum ?',
-            recap_spoken='Séparez la région, la fonction objectif et le sens recherché. Une borne atteinte prouve un optimum. Une région non bornée peut avoir un optimum : il faut étudier chaque objectif.',
+            recap_spoken=(
+                'En résumé, distinguez la région admissible, la fonction objectif et le sens de '
+                'l’optimisation. Une borne atteinte permet de prouver un optimum. Même sur une région non '
+                'bornée, un objectif peut avoir un minimum ou un maximum.'
+            ),
             practice_spoken=(
                 'Dans cette région, peut-on minimiser la somme des coordonnées ? Peut-on aussi la '
                 'maximiser ? Cherchez des points admissibles pour le prouver.'

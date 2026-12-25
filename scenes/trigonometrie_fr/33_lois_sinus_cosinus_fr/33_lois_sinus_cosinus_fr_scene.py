@@ -10,6 +10,7 @@ from manim import (
     WHITE,
     Angle,
     DashedLine,
+    Dot,
     Line,
     MathTex,
     RightAngle,
@@ -21,7 +22,13 @@ from manim import (
 
 from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.expanded_teaching import WorkedDiagram
+from tools.teaching_chapters import (
+    PracticeSolution,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 from tools.teaching_layout import panel
 
 CHAPTERS = ('Associer côtés et angles : loi des sinus', 'Utiliser la loi des cosinus', 'Contrôler le choix et s’entraîner')
@@ -43,6 +50,25 @@ class LoisSinusCosinusFR(TeachingScene):
 
     def chapter_narration(self, spoken):
         return self.voiceover(text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken))
+
+    def ambiguous_triangles(self):
+        # AC = 8 at 30 degrees. A circle of radius 5 about C meets AB twice.
+        unit = 0.275
+        foot = 8 * math.cos(math.pi / 6)
+        height = 8 * math.sin(math.pi / 6)
+        offset = math.sqrt(5**2 - height**2)
+        a, c = [0, 0, 0], [foot * unit, height * unit, 0]
+        far, near = [(foot + offset) * unit, 0, 0], [(foot - offset) * unit, 0, 0]
+        return VGroup(
+            Line(a, far, color=BLACK), Line(a, c, color=BLACK),
+            Line(c, far, color=BLACK), DashedLine(c, near, color=BLACK, dash_length=0.11),
+            Dot(near, color=BLACK, radius=0.055), Dot(far, color=BLACK, radius=0.055),
+            self.formula('A', 30).next_to(a, DOWN, buff=0.12),
+            self.formula('C', 30).next_to(c, UP, buff=0.12),
+            self.formula('B_1', 30).next_to(far, DOWN, buff=0.12),
+            self.formula('B_2', 30).next_to(near, DOWN, buff=0.12),
+            self.formula(r'CB_1=CB_2=5', 29).move_to([1.35, -1, 0]),
+        )
 
     def cosine_distance_diagram(self):
         # Illustrate the acute case; the same coordinate formula covers obtuse C.
@@ -151,12 +177,26 @@ class LoisSinusCosinusFR(TeachingScene):
 
         a = self.words('Deux côtés et leur angle compris sont connus.')
         b = self.words('Commencer par la loi des cosinus.')
-        self.guided_examples('lois_sinus_cosinus', diagrams={1: self.cosine_distance_diagram()})
+        self.guided_examples('lois_sinus_cosinus', diagrams={
+            1: self.cosine_distance_diagram(),
+            2: WorkedDiagram(self.ambiguous_triangles(), first_step=2),
+        })
         self.new_page('À vous : choisir la loi utile', a, b)
         self.explain('Quelle loi permet de trouver directement le troisième côté quand on connaît deux côtés et leur angle compris ?', a, hold=6, pause_after=6)
         self.explain('La loi des cosinus. Si l’on connaît plutôt une paire côté-angle opposé et un autre angle, la loi des sinus est souvent la plus directe.', b, hold=4)
         play_lesson_closing(
             self, 'Lois des sinus et des cosinus', ('Associer chaque côté à son angle opposé.', 'Deux côtés et l’angle compris : loi des cosinus.', 'Avec un sinus connu, vérifier l’angle possible.'),
-            '\\text{Deux côtés et leur angle compris sont connus.}', 'Quelle loi donne directement le troisième côté ?',
-            recap_spoken='Associer chaque côté à son angle opposé. Deux côtés et l’angle compris : loi des cosinus. Avec un sinus connu, vérifier l’angle possible.', practice_spoken='Deux côtés et leur angle compris sont connus. Quelle loi donne directement le troisième côté ?', narration=narration,
+            r'a=3,\quad b=5,\quad C=120^\circ', 'L’angle compris devient obtus. Calculez la longueur du côté c.',
+            recap_spoken=(
+                'En résumé, associez chaque côté à l’angle opposé. Avec deux côtés et l’angle compris, '
+                'utilisez la loi des cosinus. Si vous connaissez le sinus d’un angle, vérifiez aussi si son '
+                'supplémentaire convient au triangle.'
+            ),
+            practice_spoken='Gardez les côtés de longueurs trois et cinq. Leur angle compris passe à cent vingt degrés. Quelle est la longueur du troisième côté ?',
+            solution=PracticeSolution(
+                formula=r'c^2=9+25-30\left(-\tfrac12\right)=49,\qquad c=7',
+                insight='Le cosinus est négatif. Le terme correctif ajoute 15.',
+                spoken='Le cosinus de cent vingt degrés vaut moins un demi. Dans la loi des cosinus, le terme correctif ajoute donc quinze à trente-quatre. Le carré de la longueur vaut quarante-neuf. La longueur vaut sept.',
+            ),
+            narration=narration,
         )

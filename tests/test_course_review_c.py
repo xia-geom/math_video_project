@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import math
 import re
 import tempfile
 import unittest
@@ -167,6 +168,44 @@ class NarrationModeTests(unittest.TestCase):
 
 
 class DisplayedMathematicsTests(unittest.TestCase):
+
+    def test_sine_reading_and_point_are_stationary_through_each_quarter_turn_cue(self):
+        lesson = 'du_cercle_unite_a_la_fonction_sinus'
+        tree = ast.parse(scene_path(lesson).read_text(encoding='utf-8'))
+        dictionary = next(node.value for node in tree.body if isinstance(node, ast.Assign)
+                          and getattr(node.targets[0], 'id', None) == 'SCRIPT')
+        script = {k.value: ast.literal_eval(v) for k, v in zip(dictionary.keys, dictionary.values)
+                  if re.fullmatch('P[24]_[1-4]', k.value)}
+        animate = scene_method(lesson, '_animate_quarter_turns', {
+            'PI': math.pi, 'linear': None, 'INK': None, 'SCRIPT': script,
+            'MathTex': lambda reading, **_: SimpleNamespace(move_to=lambda _: reading),
+            'FadeIn': lambda reading: ('reading', reading),
+            'FadeOut': lambda _: ('reading', None),
+        })
+        theta = SimpleNamespace(animate=SimpleNamespace(set_value=lambda x: ('angle', x)))
+        for graph in (False, True):
+            state, heard, moves = {}, [], []
+
+            def play(event, **_):
+                moves.append(event)
+                state.update([event])
+
+            @contextmanager
+            def narrated(words):
+                heard.append((state['angle'], state['reading'], words))
+                before = len(moves)
+                yield
+                self.assertEqual(len(moves), before, words)
+
+            scene = SimpleNamespace(play=play, wait=lambda _: None, narrated=narrated)
+            animate(scene, theta, graph=graph)
+            self.assertEqual(len(heard), 4)
+            self.assertIsNone(state['reading'])
+            for i, (theta_value, reading, words) in enumerate(heard, 1):
+                self.assertAlmostEqual(theta_value, math.radians(i * 90))
+                angle = (r'\pi/2', r'\pi', r'3\pi/2', r'2\pi')[i - 1] if graph else rf'{i * 90}^\circ'
+                self.assertEqual(reading, rf'\sin\left({angle}\right)={round(math.sin(theta_value))}')
+                self.assertTrue(words.endswith(('vaut un.', ' zéro.', ' moins un.', ' zéro.')[i - 1]))
     @unittest.skipUnless(importlib.util.find_spec('manim'), 'Manim required for actual area-row geometry')
     def test_pythagorean_area_rows_use_full_formula_height(self):
         import manim

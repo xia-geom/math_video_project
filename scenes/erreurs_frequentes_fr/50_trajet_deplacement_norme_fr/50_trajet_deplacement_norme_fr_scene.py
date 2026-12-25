@@ -224,7 +224,11 @@ class TrajetDeplacementNormeFR(TeachingScene):
             ),
             '(4,1)+(-2,3)+(1,-5)=(3,-1)',
             'Quel déplacement ramène au départ ? Quelle distance ajoute-t-il ?',
-            recap_spoken='Le déplacement additionne les composantes. Sa norme mesure la liaison directe. Le trajet additionne les longueurs des étapes.',
+            recap_spoken=(
+                'En résumé, additionnez les vecteurs pour obtenir le déplacement total. Sa norme mesure la '
+                'distance directe entre le départ et l’arrivée. Pour mesurer le trajet parcouru, additionnez '
+                'les longueurs des étapes.'
+            ),
             practice_spoken=(
                 'Le marcheur termine à trois unités à droite et une unité plus bas. Quel déplacement '
                 'rectiligne le ramène au départ ? De combien le trajet s’allonge-t-il ?'

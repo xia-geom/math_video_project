@@ -235,7 +235,11 @@ class SolutionsTrigonometriquesCompletesFR(TeachingScene):
             ),
             r"\sin x=\frac{\sqrt3}{2},\qquad x\in[0,2\pi]",
             'Résolvez sur un tour, puis sur tous les réels.',
-            recap_spoken='La valeur principale ne donne pas toute la liste. Les symétries et les tours donnent les familles. L’intervalle filtre les solutions, et ses extrémités doivent être vérifiées.',
+            recap_spoken=(
+                'En résumé, la valeur principale fournit un premier angle. Utilisez les symétries et les '
+                'tours complets pour décrire toutes les solutions. Sélectionnez ensuite celles de '
+                'l’intervalle demandé, en vérifiant ses extrémités.'
+            ),
             practice_spoken=(
                 'Sur le cercle, trouvez les deux angles du premier tour qui donnent cette hauteur. Comment '
                 'décrire ensuite toutes les solutions réelles ?'

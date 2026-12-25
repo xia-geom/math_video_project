@@ -104,7 +104,24 @@ Pour $\mathbf v=(3,4)$,
 
 Le \emph{cercle unité} a pour centre $O=(0,0)$ et pour rayon $1$. À partir du point $(1,0)$, on effectue une rotation d'angle $\theta$ dans le sens antihoraire. Par définition, l'abscisse du point obtenu est $\cos\theta$; son ordonnée est $\sin\theta$. Le cosinus mesure donc la projection horizontale du rayon unitaire.
 
-Pour l'angle entre deux vecteurs non nuls, on utilise $0^\circ\le\theta\le180^\circ$. Sur ce demi-cercle, le cosinus passe de $1$ à $-1$ :
+Pour l'angle entre deux vecteurs non nuls, on utilise $0^\circ\le\theta\le180^\circ$. Sur ce demi-cercle, le cosinus passe de $1$ à $-1$.
+
+\begin{center}
+\begin{tikzpicture}[scale=3.15,>=Stealth,every node/.style={font=\small}]
+\draw[->] (-1.16,0)--(1.2,0) node[right] {$x$};
+\draw[->] (0,0)--(0,1.15) node[above] {$y$};
+\draw[thick] (1,0) arc (0:180:1);
+\foreach \ang/\abscisse/\valeur in {60/.5/{\tfrac12},120/-.5/{-\tfrac12}}{
+  \draw[navy,very thick] (0,0)--(\ang:1);
+  \draw[teal,thick,dashed] (\ang:1)--(\abscisse,0);
+  \fill[navy] (\ang:1) circle (.65pt) node[above=3pt] {$\ang^\circ$};
+  \fill[teal] (\abscisse,0) circle (.65pt) node[below=3pt] {$\valeur$};
+}
+\foreach \abscisse in {-1,0,1}
+  \fill (\abscisse,0) circle (.55pt) node[below=3pt] {$\abscisse$};
+\end{tikzpicture}
+\end{center}
+Les deux points ont la même hauteur. En suivant les pointillés jusqu'à l'axe horizontal, on lit deux abscisses opposées.
 \[
 \begin{array}{c|ccccc}
 \theta & 0^\circ & 60^\circ & 90^\circ & 120^\circ & 180^\circ\\ \hline

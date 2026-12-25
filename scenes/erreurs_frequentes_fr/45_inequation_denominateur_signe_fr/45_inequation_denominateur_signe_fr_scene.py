@@ -131,20 +131,20 @@ class InequationDenominateurSigneFR(TeachingScene):
         self.new_page("Trois essais, trois régions", diagram, calculations, observation, gap=0.65)
         self.explain(
             "Testons une valeur dans chacune des trois régions. À moins trois, "
-            "le numérateur et le dénominateur sont tous deux négatifs. Leur quotient est positif.",
+            "le numérateur et le dénominateur sont tous deux négatifs. La division donne un nombre positif.",
             diagram, calculations[0],
         )
         self.play(FadeOut(calculations[0]), probe.animate.move_to(line.n2p(0)), run_time=1.2)
         calculations[0].set_opacity(0)
         self.explain(
             "À zéro, les signes sont opposés : positif au numérateur, négatif au "
-            "dénominateur. Le quotient est négatif.",
+            "dénominateur. La fraction est donc négative.",
             calculations[1],
         )
         self.play(FadeOut(calculations[1]), probe.animate.move_to(line.n2p(4)), run_time=1.2)
         calculations[1].set_opacity(0)
         self.explain(
-            "À quatre, les deux signes sont positifs. Le quotient est positif. "
+            "À quatre, on divise six par un. Le résultat est positif. "
             "Ces essais suggèrent la réponse ; le tableau de signes va la justifier "
             "pour toutes les valeurs des intervalles.",
             calculations[2], observation,
@@ -219,7 +219,7 @@ class InequationDenominateurSigneFR(TeachingScene):
         question = self.words("Quel intervalle ? Quelles extrémités ?", 31)
         self.new_page("À vous : une inégalité large", equation, question, gap=0.85)
         self.explain(
-            "À vous. Résolvez ce quotient négatif ou nul. Distinguez la valeur "
+            "À vous. Pour quelles valeurs cette fraction est-elle négative ou nulle ? Distinguez la valeur "
             "interdite de celle qui annule le numérateur. Puis décidez quelles "
             "extrémités appartiennent à la solution.",
             equation, question, pause_after=6,
@@ -284,7 +284,11 @@ class InequationDenominateurSigneFR(TeachingScene):
             ),
             r"\frac{x+2}{x-3}\geq 0",
             'Que change le passage de > à ≥ aux extrémités ?',
-            recap_spoken='Exclure les zéros du dénominateur. Comparer à zéro, puis étudier les signes. Justifier chaque extrémité de la solution.',
+            recap_spoken=(
+                'En résumé, excluez les valeurs qui annulent le dénominateur. Ramenez l’inéquation à une '
+                'comparaison avec zéro, puis étudiez les signes. Pour chaque borne, vérifiez si l’égalité est '
+                'permise.'
+            ),
             practice_spoken=(
                 'Reprenez l’inéquation en autorisant aussi l’égalité à zéro. Quelle extrémité faut-il '
                 'inclure ?'

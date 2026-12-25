@@ -9,12 +9,40 @@ import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.course_catalog import load_catalog  # noqa: E402
 from tools.course_review import input_hashes, sha256  # noqa: E402
+
+
+def label_overlaps(states):
+    """Keep the strongest intersection for each pair of labels, for frame review.
+
+    The checkpoint rectangles include white space inside formulas. They cannot
+    establish that glyphs touch or detect a line crossing a label.
+    """
+    candidates = {}
+    for state in states:
+        for first, second in combinations(state['labels'], 2):
+            left, right, bottom, top = first['box']
+            x0, x1, y0, y1 = second['box']
+            width = min(right, x1) - max(left, x0)
+            height = min(top, y1) - max(bottom, y0)
+            # Ignore touching edges and sub-pixel rounding at the preview scale.
+            if width < .005 or height < .005:
+                continue
+            smaller = min((right - left) * (top - bottom), (x1 - x0) * (y1 - y0))
+            fraction = width * height / smaller
+            pair = tuple(sorted((first['text'], second['text'])))
+            if pair not in candidates or fraction > candidates[pair]['fraction']:
+                candidates[pair] = {
+                    'labels': list(pair), 'fraction': fraction,
+                    'time': round(max(0, state['time'] - .09), 3),
+                }
+    return sorted(candidates.values(), key=lambda item: item['time'])
 
 
 def inspect(folder, entry, sample_set):
@@ -67,6 +95,9 @@ def inspect(folder, entry, sample_set):
         if any(x['outside_frame'] for x in state['labels']):
             selected[round(max(0, state['time'] - .09), 3)] = 'clipping candidate'
     selected[round(duration - .09, 3)] = 'last frame'
+    overlaps = label_overlaps(states)
+    for item in overlaps:
+        selected.setdefault(item['time'], 'overlap candidate')
     frames = output / 'frames'
     frames.mkdir(exist_ok=True)
     index = [{'time': time, 'kind': kind, 'file': f'frame_{i:03d}.png'}
@@ -95,7 +126,8 @@ def inspect(folder, entry, sample_set):
             sheet.save(output / f'{name}_{start // 12:02d}.png')
     review = {'lesson_id': entry['lesson_id'], 'video_sha256': status['video_sha256'],
               'sampled_frames': len(index), 'structural_cards': len(structural),
-              'sample_policy': 'all fully visible structural cards; stratified stable body holds and clipping candidates',
+              'label_overlap_candidates': overlaps,
+              'sample_policy': 'structural cards, stable body holds, clipping and label overlap candidates',
               'sample_set': sample_set, 'extractor_sha256': sha256(Path(__file__)),
               'visual_inspection': 'pending', 'full_motion': 'not_checked', 'listening': 'not_performed'}
     (output / 'sample-review.json').write_text(json.dumps(review, ensure_ascii=False, indent=2) + '\n')

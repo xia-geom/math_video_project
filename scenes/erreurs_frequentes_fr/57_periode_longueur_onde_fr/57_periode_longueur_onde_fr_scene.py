@@ -10,7 +10,6 @@ from manim import (
     WHITE,
     Axes,
     DashedLine,
-    DecimalNumber,
     Dot,
     DoubleArrow,
     FadeOut,
@@ -24,6 +23,7 @@ from manim import (
 )
 
 from tools import tts
+from tools.teaching_numbers import FrenchDecimalNumber
 from tools.teaching_chapters import (
     PracticeSolution,
     play_chapter_outline,
@@ -182,7 +182,7 @@ class PeriodeLongueurOndeFR(TeachingScene):
         y_label = self.formula(r"y\ (\mathrm{m})", 27).next_to(axes.y_axis, UP, buff=0.12)
         graph = VGroup(axes, curve, fixed_line, crest, observer, x_label, y_label)
         legend = self.words("Cercle : même crête. Point plein : position fixe.", 28)
-        elapsed = DecimalNumber(0, num_decimal_places=2, font_size=33, color=BLACK)
+        elapsed = FrenchDecimalNumber(0, num_decimal_places=2, font_size=33, color=BLACK)
         time_label = VGroup(self.formula("t=", 33), elapsed, self.formula(r"\mathrm{s}", 33)).arrange(RIGHT, buff=0.15)
         self.new_page("Suivre la crête ou rester sur place", legend, graph, time_label, gap=0.32)
         self.explain(
@@ -335,7 +335,11 @@ class PeriodeLongueurOndeFR(TeachingScene):
             ),
             r"y(x,t)=3\sin\left(\frac{2\pi}{5}x+4\pi t\right)",
             'Le signe du terme en temps change. Dans quel sens va l’onde ?',
-            recap_spoken='À temps fixé, mesurer une distance. À position fixée, mesurer une durée. La vitesse relie longueur d’onde et période.',
+            recap_spoken=(
+                'En résumé, à un instant fixé, la distance entre deux crêtes consécutives donne la longueur '
+                'd’onde. En un point fixé, le temps entre leurs passages donne la période. Divisez la '
+                'longueur d’onde par la période pour obtenir la vitesse.'
+            ),
             practice_spoken=(
                 'Remplaçons le signe moins par un signe plus devant le terme en temps. Quels sont '
                 'maintenant le sens et la vitesse de propagation, en mètres par seconde ?'

@@ -44,6 +44,12 @@ def test_authored_plan_and_profile_are_used_for_the_entire_lesson(entry):
     assert spoken[0].startswith('Dans cette capsule, nous allons ')
     for text in spoken:
         tts.validate_pronunciation(text)
+    closing, = (c for c in cards if c.func.id == 'play_lesson_closing')
+    recap, = (kw.value for kw in closing.keywords if kw.arg == 'recap_spoken')
+    opening = recap.values[0] if isinstance(recap, ast.JoinedStr) else recap
+    first = ast.literal_eval(opening)
+    assert first.startswith('En résumé, ')
+    assert first.removeprefix('En résumé, ')[0].islower()
 
 
 def practice(entry):
@@ -95,6 +101,20 @@ def test_compounded_cost_and_integer_optimum():
     candidates = [(2*x+y, x, y) for x, y in product(range(6), range(1, 6)) if x+y <= 5.5]
     value, x, y = max(candidates)
     assert f'Q({x},{y})={value}' in answer('arrondi_optimum_entier')
+
+
+def test_feasible_point_is_distinct_from_the_maximizer():
+    entry = next(e for e in LESSONS if e['lesson_id'] == 'programmation_lineaire')
+    constraints, prompt, feedback = practice(entry)
+    _, cards = lesson_calls(entry)
+    closing, = (c for c in cards if c.func.id == 'play_lesson_closing')
+    assert '(3,2)' in ast.literal_eval(closing.args[4]) and 'trois et deux' in prompt
+    assert r'x+y\le5' in constraints and 'z=3x+2y' in constraints
+    feasible = [(3*x + 2*y, x, y) for x, y in product(range(5), range(4)) if x+y <= 5]
+    assert (13, 3, 2) in feasible
+    assert max(feasible) == (14, 4, 1)
+    assert 'z(3,2)=13<14=z(4,1)' in feedback['formula']
+    assert 'treize' in feedback['spoken'] and 'quatorze' in feedback['spoken']
 
 
 def test_ambiguous_angle_and_shifted_sinusoid():

@@ -4,6 +4,7 @@ from manim import BLACK, RIGHT, WHITE, Axes, Dot, MathTex, Tex, Text, VGroup, co
 from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -39,10 +40,18 @@ class EliminationVariablesFR(TeachingScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Éliminer une inconnue simplifie une équation.', 'Conserver un système équivalent à chaque étape.', 'Vérifier la solution dans les équations initiales.'),
-            r'\begin{cases}3x+2y=13\\5x-2y=11\end{cases}',
-            'Éliminez d’abord y, puis recommencez avec x.\nVérifiez la solution commune.',
-            recap_spoken='Éliminer une inconnue simplifie une équation. Conserver un système équivalent à chaque étape. Vérifier la solution dans les équations initiales.',
-            practice_spoken=f'Reprenez le système du cahier. Éliminez d’abord {tts.char("y")}, puis repartez du système initial et éliminez x. Vérifiez la solution dans les deux équations.',
+            r'2x+y=5,\qquad x-y=4',
+            'Additionnez les deux équations. Quelle est la solution ?',
+            recap_spoken=(
+                'En résumé, éliminez une inconnue en conservant un système équivalent. Gardez une équation '
+                'pour retrouver l’autre valeur. Vérifiez ensuite la solution dans les équations de départ.'
+            ),
+            practice_spoken=f'Le second membre de la deuxième équation vaut maintenant quatre. Additionnez les deux équations pour éliminer {tts.char("y")}, puis retrouvez les deux inconnues.',
+            solution=PracticeSolution(
+                formula=r'3x=9\ \Rightarrow\ x=3,\qquad y=3-4=-1',
+                insight='On vérifie les deux égalités, 6 − 1 = 5 et 3 + 1 = 4.',
+                spoken=f'La somme donne trois x égal à neuf, donc x vaut trois. La seconde équation donne alors {tts.char("y")} égal à moins un. Vérifions. Six moins un vaut cinq. Retrancher moins un à trois donne bien quatre.',
+            ),
             narration=self._chapter_narration,
         )
 

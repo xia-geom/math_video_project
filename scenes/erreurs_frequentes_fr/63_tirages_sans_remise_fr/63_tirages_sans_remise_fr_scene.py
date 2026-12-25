@@ -186,8 +186,9 @@ class TiragesSansRemiseFR(TeachingScene):
         )
         self.explain(
             "Cinq huitièmes fois quatre septièmes donne vingt sur cinquante-six, "
-            "soit cinq quatorzièmes. Le mot et ne justifie pas, à lui seul, "
-            "la multiplication de deux probabilités non conditionnelles.",
+            "soit cinq quatorzièmes. Pourquoi quatre septièmes et pas cinq huitièmes "
+            "au deuxième tirage ? La première boule rouge a été retirée. "
+            "Il reste quatre rouges parmi sept boules.",
             result, meaning,
         )
 
@@ -291,7 +292,11 @@ class TiragesSansRemiseFR(TeachingScene):
             ),
             r"3R,\quad 2B,\qquad P(R_1\cap R_2)=\ ?",
             'Deux rouges sans remise. Que changerait la remise ?',
-            recap_spoken='Après chaque tirage connu, actualisez le sac. Multipliez les probabilités conditionnelles le long d’un chemin. Additionnez ensuite les chemins favorables disjoints.',
+            recap_spoken=(
+                'En résumé, sans remise, actualisez le contenu du sac après chaque tirage. Multipliez les '
+                'probabilités le long de chaque chemin en tenant compte des tirages précédents. Additionnez '
+                'les probabilités des chemins favorables disjoints.'
+            ),
             practice_spoken=(
                 'Un sac contient trois boules rouges et deux bleues. On tire au hasard. Comparez la '
                 'probabilité de deux rouges sans remise et avec remise.'

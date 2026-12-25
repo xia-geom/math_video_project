@@ -92,19 +92,20 @@ SCRIPT = {
     "decode_sum": "Le symbole sigma commande d'additionner les résultats.",
     "decode_start": f"En bas, {I_SSML} égale zéro donne la première valeur du compteur.",
     "decode_end": f"En haut, quatre donne la dernière valeur de {I_SSML}.",
-    "decode_rule": f"À droite, deux {I_SSML} plus un est l'expression à calculer.",
+    "decode_rule": "À droite, l’expression indique comment calculer chaque terme. On double l’indice et on ajoute un.",
     "decode_logic": (
         f"La logique est donc la suivante : faire varier {I_SSML} de zéro à quatre, "
         "calculer deux fois sa valeur plus un, puis additionner tous les résultats."
     ),
     "loop_start": (
-        f"Rendons maintenant la boucle visible. Le compteur {I_SSML} prend d'abord la valeur zéro. "
-        "Deux fois zéro plus un donne un."
+        "Suivons la première ligne. L’indice commence à zéro. "
+        "Le double de zéro vaut zéro. En ajoutant un, on obtient le premier terme, un."
     ),
     "loop_continue": (
-        f"Puis {I_SSML} prend successivement un, deux, trois et quatre. "
-        "On obtient alors trois, cinq, sept et neuf. "
-        "Une seule nouvelle valeur est introduite à chaque passage."
+        "Quand l’indice vaut un, le terme vaut trois.",
+        "Pour un indice de deux, on obtient cinq.",
+        "En remplaçant l’indice par trois, on obtient sept.",
+        "Pour le dernier indice, quatre, le terme vaut neuf.",
     ),
     "values_ready": (
         "La notation a donc produit cinq valeurs : un, trois, cinq, sept et neuf. "
@@ -309,7 +310,11 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
         play_lesson_closing(
             self, 'Notation sigma', ('L’indice parcourt toutes les valeurs indiquées.', 'On calcule un terme pour chaque valeur.', 'Sigma additionne ; le grand pi multiplie.'),
             '\\sum_{i=0}^{4}(2i+1)', 'Développez les cinq termes, puis calculez la somme.',
-            recap_spoken='L’indice parcourt toutes les valeurs indiquées. On calcule un terme pour chaque valeur. Sigma additionne ; le grand pi multiplie.',
+            recap_spoken=(
+                'En résumé, dans ces exemples, l’indice parcourt les valeurs entières entre les deux bornes '
+                'incluses. Calculez un terme pour chaque valeur. Le symbole sigma demande de les additionner. '
+                'Le grand pi demande de les multiplier.'
+            ),
             practice_spoken=f'Reprenez la somme de deux fois {I_SSML} plus un, pour {I_SSML} allant de zéro à quatre. Développez les termes puis calculez le total.', narration=self.narration,
         )
 
@@ -464,8 +469,8 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
             self.play(FadeIn(value_cells[0]), run_time=0.65)
             self.wait(0.8)
 
-        with self.narration(SCRIPT["loop_continue"]):
-            for i, value in enumerate(values[1:], start=1):
+        for i, (value, spoken) in enumerate(zip(values[1:], SCRIPT["loop_continue"], strict=True), 1):
+            with self.narration(spoken):
                 next_active = SurroundingRectangle(
                     index_cells[i], color=ACCENT, stroke_width=4, buff=0.08
                 )
@@ -477,7 +482,7 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
                     run_time=0.95,
                 )
                 self.wait(0.45)
-            self.wait(0.8)
+        self.wait(0.8)
 
         produced_values = MathTex("1", "+", "3", "+", "5", "+", "7", "+", "9", font_size=54)
         produced_values.move_to(DOWN * 0.15)

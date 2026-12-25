@@ -124,8 +124,8 @@ SCRIPT = {
         "<bookmark mark='r3_xy_axes'/> Les deux premières directions forment le plan horizontal. "
         "<bookmark mark='r3_z_axis'/> Une troisième coordonnée ajoute la direction verticale. "
         "Le schéma est dessiné en perspective; dans l'espace, les trois axes sont perpendiculaires. "
-        f"<bookmark mark='r3_a'/> Le drone part du point {A_SPOKEN}, de coordonnées un, zéro, zéro. "
-        f"<bookmark mark='r3_b'/> Il arrive au point {B_SPOKEN}, de coordonnées quatre, deux, deux. "
+        f"<bookmark mark='r3_a'/> Au départ, les coordonnées du drone au point {A_SPOKEN} sont un, zéro, zéro. "
+        f"<bookmark mark='r3_b'/> À l’arrivée, ses coordonnées au point {B_SPOKEN} sont quatre, deux, deux. "
         "<bookmark mark='r3_components'/> Pour calculer le déplacement, on fait arrivée moins départ, "
         f"coordonnée par coordonnée. On obtient trois dans la direction {X_SPOKEN}, deux dans la direction {Y_SPOKEN}, "
         f"et deux dans la direction {Z_SPOKEN}. "
@@ -304,7 +304,11 @@ class VecteursR2R3FR(VoiceoverScene):
             ('Le déplacement se calcule par arrivée moins départ.', 'Le milieu fait la moyenne des coordonnées.', 'La distance est la norme du déplacement.'),
             'A=(-2,-1),\\quad B=(2,2)',
             'Retrouvez le vecteur AB, le milieu\ndu segment et la distance AB.',
-            recap_spoken='Le déplacement se calcule par arrivée moins départ. Le milieu fait la moyenne des coordonnées. La distance est la norme du déplacement.',
+            recap_spoken=(
+                'En résumé, pour calculer un déplacement, faites arrivée moins départ, coordonnée par '
+                'coordonnée. Pour le milieu, faites la moyenne des coordonnées. La distance directe est la '
+                'norme du déplacement.'
+            ),
             practice_spoken='Reprenez le point A d’abscisse moins deux et d’ordonnée moins un, puis le point B d’abscisse deux et d’ordonnée deux. Retrouvez le déplacement de A vers B, le milieu du segment et la distance directe.',
             narration=self._chapter_narration,
         )
@@ -669,14 +673,15 @@ class VecteursR2R3FR(VoiceoverScene):
 
         step_x = Arrow(a, step_x_end, buff=0, color=BLACK, stroke_width=4)
         step_y = Arrow(step_x_end, step_y_end, buff=0, color=BLACK, stroke_width=4)
-        step_z = Arrow(step_y_end, b, buff=0, color=BLACK, stroke_width=4)
+        # Keep both arrowheads distinct where the route and displacement meet at B.
+        step_z = Arrow(step_y_end, b, buff=0.10, tip_length=0.18, color=BLACK, stroke_width=4)
         step_labels = VGroup(
             MathTex("3", color=BLACK).scale(0.68).next_to(step_x, DOWN, buff=0.08),
             MathTex("2", color=BLACK).scale(0.68).move_to((step_x_end + step_y_end) / 2 + 0.18 * UP),
             MathTex("2", color=BLACK).scale(0.68).next_to(step_z, RIGHT, buff=0.08),
         )
 
-        direct = Arrow(a, b, buff=0, color=ACCENT, stroke_width=6)
+        direct = Arrow(a, b, buff=0.10, tip_length=0.18, color=ACCENT, stroke_width=5)
         direct_label = MathTex(r"\overrightarrow{AB}", color=ACCENT).scale(0.76)
         direct_label.move_to((a + b) / 2 + 0.30 * RIGHT + 0.45 * DOWN)
 

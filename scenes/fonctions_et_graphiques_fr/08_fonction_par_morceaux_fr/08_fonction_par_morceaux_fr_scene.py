@@ -172,7 +172,11 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=' '.join(RECAP),
+            recap_spoken=(
+                'En résumé, situez d’abord l’entrée dans le bon intervalle. Les signes des inégalités '
+                'décident si une borne en fait partie. Appliquez ensuite la règle qui correspond à cette '
+                'entrée.'
+            ),
             practice_spoken='Reprenez cet exemple sans regarder la correction. Retrouvez C de un et C de deux virgule quatre, en justifiant le choix du morceau.',
             narration=self._card_narration,
         )

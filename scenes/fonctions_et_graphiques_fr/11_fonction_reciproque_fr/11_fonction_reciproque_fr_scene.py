@@ -158,18 +158,19 @@ SCRIPT = [
     {
         "caption": "On trouve la règle inverse en isolant l'entrée.",
         "body": (
-            "Comment trouver la formule de la réciproque? "
-            f"Partons de {Y_SSML} égale deux {X_SSML} plus un, "
-            f"puis isolons {X_SSML}. On soustrait un et on divise par deux."
+            f"Comment retrouver l’entrée {X_SSML} quand on connaît la sortie {Y_SSML} ? "
+            f"<bookmark mark='initial_equation'/>Partons de {Y_SSML} égale deux {X_SSML} plus un. "
+            "<bookmark mark='subtract_one'/>Soustrayons un des deux côtés. "
+            f"Il reste {Y_SSML} moins un à gauche et deux {X_SSML} à droite. "
+            f"<bookmark mark='divide_by_two'/>Divisons les deux membres par deux pour isoler {X_SSML}."
         ),
     },
     {
         "caption": "L'ancienne sortie devient l'entrée de la réciproque.",
         "body": (
-            f"Nous avons obtenu {X_SSML} égale la différence entre {Y_SSML} et un, le tout divisé par deux. "
-            "Dans la fonction réciproque, l'ancienne sortie devient la nouvelle entrée. "
-            f"On écrit donc {F_SSML} exposant moins un de {X_SSML} "
-            f"égale la différence entre {X_SSML} et un, le tout divisé par deux."
+            "L’ancienne sortie devient l’entrée de la réciproque. "
+            f"Appelons cette nouvelle entrée {X_SSML}. Pour calculer {F_SSML} exposant moins un "
+            f"de {X_SSML}, on soustrait un à {X_SSML}, puis on divise le résultat par deux."
         ),
     },
     {
@@ -277,6 +278,12 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
     def _card_narration(self, spoken):
         return self.narrated({"body": spoken})
 
+    def _algebra_cue(self, mark):
+        if self._voiceover_enabled:
+            self.wait_until_bookmark(mark)
+        else:
+            self.wait(0.65)
+
     def _chapter(self, active, *, preserve_content=False):
         play_chapter_outline(self, CHAPTERS, active, CHAPTER_CUES[active],
                              narration=self._card_narration,
@@ -286,8 +293,10 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
             recap_spoken=(
-                'La réciproque retrouve l’entrée. Chaque sortie visée doit avoir un unique antécédent. '
-                f'Les graphes sont symétriques par rapport à la droite {Y_SSML} égale {X_SSML}.'),
+                'En résumé, une réciproque retrouve l’entrée à partir de la sortie. Chaque sortie visée doit '
+                'avoir un seul antécédent. L’échange des coordonnées donne deux graphes symétriques par '
+                f'rapport à la droite {Y_SSML} égale {X_SSML}.'
+            ),
             practice_spoken=f'Retrouvez la réciproque de {F_SSML}, puis vérifiez le retour de trois vers un.',
             narration=self._card_narration,
         )
@@ -526,13 +535,17 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
             ],
         )
 
-        with self.narrated(SCRIPT[4]) as tracker:
+        with self.narrated(SCRIPT[4]):
             self.play(FadeOut(comp_scene), run_time=0.9)
             self.play(FadeIn(heading_alg), FadeIn(algebra_prompt), run_time=0.9)
+            self._algebra_cue("initial_equation")
             self.play(Write(eq1), run_time=0.9)
+            self._algebra_cue("subtract_one")
             self.play(Write(eq2), FadeIn(step1_note), run_time=1.0)
+            self._algebra_cue("divide_by_two")
             self.play(Write(eq3), FadeIn(step2_note), run_time=1.0)
-            self.wait_for_narration(tracker, 3.8, fallback=0.9)
+        # The voiceover context waits for the last fragment to finish.
+        self.wait(0.9)
 
         with self.narrated(SCRIPT[5]) as tracker:
             self.play(

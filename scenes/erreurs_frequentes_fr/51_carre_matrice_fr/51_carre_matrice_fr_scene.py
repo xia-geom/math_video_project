@@ -207,7 +207,11 @@ class CarreMatriceFR(TeachingScene):
             ),
             r"A=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad n\geq 1\ \text{entier}",
             'Après le carré et le cube, quelle forme aura la puissance n ?',
-            recap_spoken='Une puissance utilise le produit matriciel. Chaque entrée se calcule ligne par colonne. Une puissance répète la transformation.',
+            recap_spoken=(
+                'En résumé, pour élever une matrice carrée à une puissance entière positive, utilisez le '
+                'produit matriciel. Calculez chaque entrée ligne par colonne. La puissance obtenue représente '
+                'les applications successives de la même transformation.'
+            ),
             practice_spoken=(
                 'Appliquez cette matrice plusieurs fois. Que vaut le coefficient en haut à droite après n '
                 'applications ?'

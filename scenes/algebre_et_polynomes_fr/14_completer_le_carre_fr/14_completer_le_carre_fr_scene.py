@@ -146,7 +146,11 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=' '.join(RECAP),
+            recap_spoken=(
+                'En résumé, pour compléter le carré, ajoutez et retranchez la même quantité. La forme '
+                'canonique permet de lire le sommet. Avant de calculer les racines réelles, vérifiez le signe '
+                'du discriminant.'
+            ),
             practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
             narration=self._card_narration,
         )

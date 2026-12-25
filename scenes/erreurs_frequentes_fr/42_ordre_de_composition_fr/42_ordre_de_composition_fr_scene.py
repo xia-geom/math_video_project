@@ -401,7 +401,11 @@ class CompositionNonCommutativeFR(
         play_lesson_closing(
             self, 'Ordre de composition', ('La fonction à droite s’applique en premier.', 'Comparer les deux ordres sur la même entrée.', 'La composition n’est pas commutative en général.'),
             r"f(x)=2x-3,\qquad g(x)=x^2+1", 'Les deux compositions coïncident-elles en zéro ?',
-            recap_spoken='La fonction à droite s’applique en premier. Comparer les deux ordres sur la même entrée. La composition n’est pas commutative en général.',
+            recap_spoken=(
+                'En résumé, appliquez d’abord la fonction de droite. Pour comparer les deux ordres, partez de '
+                'la même entrée et vérifiez chaque étape. Une seule différence montre que ces fonctions ne '
+                'commutent pas.'
+            ),
             practice_spoken=(
                 'Appliquez les deux fonctions dans chaque ordre en partant de zéro. Les composées '
                 'peuvent-elles être égales ?'

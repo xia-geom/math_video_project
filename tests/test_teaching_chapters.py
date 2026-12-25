@@ -230,6 +230,21 @@ def test_title_only_opening_is_opt_in_and_keeps_duplicate_guard(tmp_path, capsul
         play_lesson_opening(scene, title, objective, capsule_protocol=capsule_protocol)
 
 
+def test_each_line_of_the_opening_title_is_centered_independently(tmp_path):
+    scene = ClockScene()
+    title = 'Modèles probabilistes\nélémentaires'
+    with tempconfig({'media_dir': str(tmp_path)}):
+        play_lesson_opening(scene, title, 'Conception', capsule_protocol=True)
+    lines, = scene.presented
+    assert [line.original_text for line in lines] == title.splitlines()
+    assert all(line.get_center()[0] == pytest.approx(0) for line in lines)
+    assert lines[0].get_bottom()[1] > lines[1].get_top()[1]
+    assert lines.get_center() == pytest.approx([0, 0, 0])
+    for line in lines:
+        assert_rendered_ink(line, CAPSULE_GREEN)
+    assert scene.chapter_review_events[0]['spoken'] == 'Modèles probabilistes élémentaires.'
+
+
 def test_capsule_plan_lists_and_speaks_all_points_before_title_only_transitions(tmp_path):
     scene = ClockScene()
     scene.capsule_protocol = True

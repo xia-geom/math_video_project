@@ -105,13 +105,14 @@ SCRIPT = {
         "L'angle thêta mesure la rotation depuis la direction horizontale."
     ),
     "P2_sinus": (
-        "L’abscisse du point donne le cosinus. Son ordonnée donne le sinus. "
-        "Cette hauteur est signée. Elle devient négative sous l’axe horizontal. "
-        f"Elle varie entre moins un{ET}un. "
-        f"Repérons cette seconde coordonnée, que nous appelons {Y}. "
-        "En haut du cercle, le sinus vaut un. Sur l'axe horizontal, il vaut zéro. "
-        "Et en bas du cercle, il vaut moins un."
+        "L’abscisse du point donne le cosinus. "
+        f"Son ordonnée, que nous appelons {Y}, donne le sinus. "
+        f"Cette hauteur signée varie entre moins un{ET}un. Suivons-la par quarts de tour."
     ),
+    "P2_1": "En haut du cercle, après un quart de tour, le sinus vaut un.",
+    "P2_2": "À gauche, le point est sur l’axe horizontal. Sa hauteur vaut zéro.",
+    "P2_3": "En bas, la hauteur est négative. Le sinus vaut moins un.",
+    "P2_4": "De retour au point de départ, la hauteur vaut de nouveau zéro.",
     "P2_workbook": (
         "Prenons le point de l’exercice quatorze point deux du cahier. "
         "Il se trouve à gauche de l’axe vertical et au-dessus de l’axe horizontal, "
@@ -120,21 +121,25 @@ SCRIPT = {
     ),
     "P3_angle": (
         "Sur le graphe du sinus, l’abscisse change de rôle. "
-        "On place l’angle thêta en radians sur l’axe horizontal, et non son cosinus. "
-        "Pour une rotation dans le sens positif, la longueur de l’arc vaut le rayon multiplié par cet angle. "
-        "Ici, le rayon r vaut un, donc la longueur parcourue s est égale à thêta. "
-        "On peut alors dérouler cet arc sur une ligne droite : "
-        "plus le point tourne, plus on avance vers la droite."
+        "Sur l’axe horizontal, on place désormais l’angle thêta mesuré en radians."
+    ),
+    "P3_arc": (
+        "Quand la rotation se fait dans le sens positif, la longueur de l’arc parcouru "
+        "est le produit du rayon par l’angle en radians."
+    ),
+    "P3_unit": (
+        "Le rayon vaut ici un. La longueur parcourue est donc égale à thêta. "
+        "Déroulons l’arc. À mesure que le point tourne, le repère avance vers la droite."
     ),
     "P4_curve": (
         "À chaque angle thêta, on reporte la hauteur du point sur le graphique. "
-        "Le point de droite a donc pour coordonnées thêta et sinus de thêta. "
-        "À pi sur deux, la hauteur vaut un. "
-        "À pi, elle revient à zéro. "
-        "À trois pi sur deux, elle vaut moins un. "
-        "Et à deux pi, après un tour complet, elle revient encore à zéro. "
-        f"L'ensemble de ces points forme le graphique d'équation {tts.char('y')} égale sinus de thêta."
+        "Le point de droite a donc pour coordonnées thêta et sinus de thêta."
     ),
+    "P4_1": "À pi sur deux, on atteint le sommet de la courbe. La hauteur vaut un.",
+    "P4_2": "À pi, la courbe recoupe l’axe horizontal. Le sinus vaut zéro.",
+    "P4_3": "À trois pi sur deux, la hauteur atteint son minimum, moins un.",
+    "P4_4": "À deux pi, le tour est complet. La hauteur revient à zéro.",
+    "P4_equation": f"Les points tracés forment le graphe d’équation {Y} égale sinus de thêta.",
     "P5_period": (
         "Que se passe-t-il si le point effectue un deuxième tour ? "
         "Le point décalé à gauche montre la position correspondante pendant le premier tour. "
@@ -242,24 +247,19 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
         self.play(FadeIn(new), run_time=0.35)
         return new
 
-    def _animate_quarter_turns(
-        self,
-        theta: ValueTracker,
-        start: float,
-        total_duration: float,
-    ):
-        """Advance through four quarter-turns with short observation pauses."""
-        pause = min(0.45, total_duration * 0.045)
-        motion_time = max(0.8, (total_duration - 3 * pause) / 4)
-
-        for index in range(1, 5):
-            self.play(
-                theta.animate.set_value(start + index * PI / 2),
-                run_time=motion_time,
-                rate_func=linear,
-            )
-            if index < 4:
-                self.wait(pause)
+    def _animate_quarter_turns(self, theta: ValueTracker, *, graph: bool):
+        """Reach the indicated point before speaking and keep it for the whole cue."""
+        radians = (r"\pi/2", r"\pi", r"3\pi/2", r"2\pi")
+        slot = [1.35, -2.25, 0] if graph else [1.45, 0.05, 0]
+        phase = "P4" if graph else "P2"
+        for index, height in enumerate((1, 0, -1, 0), 1):
+            angle = radians[index - 1] if graph else rf"{90 * index}^\circ"
+            reading = MathTex(rf"\sin\left({angle}\right)={height}", color=INK).move_to(slot)
+            self.play(theta.animate.set_value(index * PI / 2), run_time=1.15, rate_func=linear)
+            self.play(FadeIn(reading), run_time=0.25)
+            with self.narrated(SCRIPT[f"{phase}_{index}"]):
+                self.wait(1.45)
+            self.play(FadeOut(reading), run_time=0.25)
 
     # ------------------------------------------------------------------
     # Scene
@@ -610,17 +610,12 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
         sine_definition = MathTex(r"x=\cos\theta,\qquad y=\sin\theta", color=HEIGHT_COLOR).scale(1.05)
         sine_definition.move_to(np.array([1.45, 2.55, 0.0]))
 
-        with self.narrated(SCRIPT["P2_sinus"], fallback_duration=12.0) as tracker:
-            duration = self._duration(tracker, 12.0)
+        with self.narrated(SCRIPT["P2_sinus"]):
             caption = self._replace_phase_caption(caption, next_caption)
             self.play(FadeIn(sine_definition), FadeIn(height_scale), run_time=0.7)
             self.add(height_projection)
-            self._animate_quarter_turns(
-                theta,
-                start=0.0,
-                total_duration=max(7.0, duration - 1.4),
-            )
-            self.wait(0.8)
+            self.wait(2.5)
+        self._animate_quarter_turns(theta, graph=False)
 
         # Workbook 14.2. Keep the signed projection and the radius at the same angle.
         caption = self._replace_phase_caption(caption, self._phase_caption("Cahier 14.2 • Lire les deux coordonnées"))
@@ -658,8 +653,7 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
         ).scale(0.82)
         unit_arc_formula.move_to(arc_formula)
 
-        with self.narrated(SCRIPT["P3_angle"], fallback_duration=11.0) as tracker:
-            duration = self._duration(tracker, 11.0)
+        with self.narrated(SCRIPT["P3_angle"]):
             self.play(FadeIn(caption), run_time=0.6)
             self.play(
                 FadeOut(sine_definition),
@@ -672,18 +666,22 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
                 FadeIn(VGroup(x_axis_label, x_ticks, x_labels)),
                 run_time=1.2,
             )
+        with self.narrated(SCRIPT["P3_arc"]):
             self.play(
                 Create(angle_ruler_base),
                 FadeIn(ruler_label),
                 FadeIn(arc_formula),
                 run_time=0.9,
             )
-            self.play(FadeOut(arc_formula), run_time=0.4)
+            self.wait(2.0)
+        self.play(FadeOut(arc_formula), run_time=0.4)
+        with self.narrated(SCRIPT["P3_unit"], fallback_duration=8.0) as tracker:
+            duration = self._duration(tracker, 8.0)
             self.play(FadeIn(unit_arc_formula), run_time=0.4)
             self.add(angle_progress, angle_marker)
             self.play(
                 theta.animate.set_value(TAU),
-                run_time=max(6.5, duration - 3.8),
+                run_time=max(6.5, duration - 1.2),
                 rate_func=linear,
             )
             self.wait(0.8)
@@ -701,8 +699,7 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
         sine_equation = MathTex(r"y=\sin(\theta)", color=CURVE_COLOR).scale(1.00)
         sine_equation.move_to(graph_point_formula)
 
-        with self.narrated(SCRIPT["P4_curve"], fallback_duration=14.0) as tracker:
-            duration = self._duration(tracker, 14.0)
+        with self.narrated(SCRIPT["P4_curve"]):
             caption = self._replace_phase_caption(caption, next_caption)
             self.play(
                 FadeOut(unit_arc_formula),
@@ -725,12 +722,10 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
                 run_time=0.8,
             )
             self.add(height_projection, sine_trace, bridge_line, graph_dot)
-            self._animate_quarter_turns(
-                theta,
-                start=0.0,
-                total_duration=max(8.5, duration - 2.6),
-            )
-            self.play(FadeOut(graph_point_formula), run_time=0.4)
+            self.wait(1.45)
+        self._animate_quarter_turns(theta, graph=True)
+        self.play(FadeOut(graph_point_formula), run_time=0.4)
+        with self.narrated(SCRIPT["P4_equation"]):
             self.play(FadeIn(sine_equation), run_time=0.4)
             graph_point_formula = sine_equation
             self.wait(1.0)

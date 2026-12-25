@@ -482,7 +482,12 @@ class DeterminantEtMatriceInverseFR(BaseScene):
             ('Le déterminant décrit aire et orientation.', 'Déterminant non nul : la matrice est inversible.', 'M inversible : Mx = b donne x = M⁻¹b.'),
             'A=\\begin{pmatrix}1&1\\\\0&2\\end{pmatrix}',
             'Calculez le déterminant, puis l’inverse.\nVérifiez le produit de A avec son inverse.',
-            recap_spoken='Le déterminant décrit aire et orientation. Déterminant non nul : la matrice est inversible. Si M est inversible, l’équation M multiplié par x égale b donne x égal à la matrice inverse de M multipliée par b.',
+            recap_spoken=(
+                'En résumé, dans le plan, la valeur absolue du déterminant donne le facteur de changement '
+                'd’aire. Un signe négatif indique une inversion de l’orientation. Si le déterminant est non '
+                'nul, multipliez les deux membres du système à gauche par la matrice inverse pour retrouver '
+                'l’inconnue.'
+            ),
             practice_spoken='Reprenez la matrice A : un et un sur la première ligne, zéro et deux sur la seconde. Calculez son déterminant et sa matrice inverse. Vérifiez que le produit avec A donne la matrice identité.',
             narration=self._chapter_narration,
         )

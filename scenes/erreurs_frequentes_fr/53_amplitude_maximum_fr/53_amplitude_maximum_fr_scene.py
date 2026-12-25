@@ -204,11 +204,15 @@ class AmplitudeMaximumFR(TeachingScene):
             (
                 'L’amplitude est l’écart maximal à la médiane.',
                 'Une translation verticale décale les extrêmes.',
-                'Le signe du coefficient réfléchit la courbe.',
+                'Changer de signe réfléchit la courbe autour de la médiane.',
             ),
             r"f(x)=-4\cos(3x)+2",
             'Extrêmes, période et deux premiers maxima pour x > 0 ?',
-            recap_spoken='L’amplitude est l’écart maximal à la médiane. Une translation verticale décale les extrêmes. Le signe du coefficient réfléchit la courbe.',
+            recap_spoken=(
+                'En résumé, l’amplitude est la distance maximale à la ligne médiane. Une translation '
+                'verticale déplace les deux extrêmes de la même quantité. Changer le signe du coefficient '
+                'devant le cosinus réfléchit la courbe par rapport à sa ligne médiane.'
+            ),
             practice_spoken=(
                 'Trouvez le minimum et le maximum. Quelle est la période ? Où se trouvent les deux '
                 'premiers maxima d’abscisse strictement positive ?'

@@ -252,7 +252,11 @@ class ArrondiOptimumEntierFR(TeachingScene):
             ),
             r"Q=2x+y,\quad x+y\leq5{,}5,\quad x,y\in\mathbb Z_{\geq0},\quad y\geq1",
             'Quel maximum si le second produit devient obligatoire ?',
-            recap_spoken='Un arrondi peut violer les contraintes. Un choix réalisable peut être sous-optimal. Prouver l’optimum : comparer ou donner une borne.',
+            recap_spoken=(
+                'En résumé, après un arrondi, revérifiez chaque contrainte. Même si le point convient, son '
+                'résultat peut être dépassé. Pour prouver l’optimum entier, comparez tous les candidats '
+                'pertinents ou montrez qu’une borne est atteinte.'
+            ),
             practice_spoken=(
                 'Il faut désormais fabriquer au moins une unité du second produit. Quel maximum entier '
                 'peut-on atteindre ? Prouvez que personne ne peut faire mieux.'

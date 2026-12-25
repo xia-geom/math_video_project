@@ -361,7 +361,11 @@ class RepetitionsDenombrementFR(VoiceoverScene if VoiceoverScene is not None els
             ('Choix réutilisables : n possibilités à chaque position.', 'Objets identiques : retirer les permutations en double.', 'Décrire le résultat avant de choisir une formule.'),
             '\\text{BANANE}',
             'Comptez les arrangements distincts des lettres.\nExpliquez les divisions nécessaires.',
-            recap_spoken='Choix réutilisables : n possibilités à chaque position. Objets identiques : retirer les permutations en double. Décrire le résultat avant de choisir une formule.',
+            recap_spoken=(
+                'En résumé, décrivez d’abord ce qui distingue deux résultats. Si chaque symbole est '
+                'réutilisable, chaque position offre les mêmes choix. Si plusieurs objets sont identiques, '
+                'regroupez les ordres qui donnent le même résultat.'
+            ),
             practice_spoken='Reprenez les six lettres de BANANE. Combien d’arrangements distincts peut-on former ? Expliquez comment les deux A et les deux N interviennent dans le calcul.',
             narration=self._chapter_narration,
         )

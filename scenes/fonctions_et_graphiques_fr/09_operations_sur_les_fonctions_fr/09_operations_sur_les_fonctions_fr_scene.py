@@ -118,9 +118,8 @@ script = [
         "ssml": tts.ssml(
             "Passons à la différence. "
             "<bookmark mark='sub_formula'/>"
-            "Soustraire "
-            f"{tts.char('g')} de {tts.char('x')} "
-            "revient à ajouter son opposé. "
+            f"Pour calculer {tts.char('f')} moins {tts.char('g')} en un point, on garde la hauteur "
+            f"de {tts.char('f')} et on lui ajoute l’opposé de la hauteur de {tts.char('g')}. "
             "<bookmark mark='sub_left'/>"
             "À gauche, "
             f"{tts.char('g')} "
@@ -327,7 +326,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
     @staticmethod
     def _x_label(axes, x, tex):
         label = MathTex(tex).scale(0.65)
-        label.next_to(axes.c2p(x, -1.35), DOWN, buff=0.08)
+        label.next_to(axes.c2p(x, -1.35), DOWN, buff=0.26)
         return label
 
     def _card_narration(self, spoken):
@@ -341,7 +340,10 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=' '.join(RECAP),
+            recap_spoken=(
+                'En résumé, choisissez une abscisse commune aux deux domaines. Pour soustraire une hauteur, '
+                'ajoutez son opposé. Là où les courbes se rencontrent, la différence des hauteurs vaut zéro.'
+            ),
             practice_spoken='Reprenez cet exemple sans regarder la correction. Recalculez la somme de f de un et de g de un, puis leur différence dans cet ordre, en conservant la même entrée.',
             narration=self._card_narration,
         )
@@ -447,7 +449,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         graph_diff = axes.plot(diff_fg, x_range=x_plot, color=C_DIFF, stroke_width=4.5)
 
         label_f = MathTex(r"f", color=C_F).scale(0.76)
-        label_f.move_to(axes.c2p(-1.95, f(-1.95) + 0.27))
+        label_f.move_to(axes.c2p(-1.72, f(-1.72)) + 0.45 * UP)
 
         label_g = MathTex(r"g", color=C_G).scale(0.76)
         label_g.move_to(axes.c2p(2.15, g(2.15)) + RIGHT * 0.55)

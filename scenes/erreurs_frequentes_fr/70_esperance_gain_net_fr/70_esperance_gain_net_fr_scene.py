@@ -174,18 +174,21 @@ class EsperanceGainNetFR(TeachingScene):
         )
 
     def _self_check(self):
-        game = self.words("Un dé équilibré; participation de 1 $", 30)
+        game = self.words("Un lancer de dé équilibré coûte 1 $.", 30)
         rule = self.words("Versement de 6 $ si le résultat est 6, sinon 0 $.", 29)
         question = self.words("Calculez l'espérance du gain net.", 30)
         certainty = self.words("Un gain net nul est-il garanti ?", 30)
         cue = self.words("Commencez par les deux gains nets possibles.", 28, BLACK)
         self.new_page("À vous : le dé et la participation", game, rule, question, certainty, cue, gap=0.5)
         self.explain(
-            "À vous. Un jeu utilise un dé équilibré et coûte un dollar. Il "
-            "verse six dollars si le résultat est six et rien sinon. Le gain "
-            "net espéré est-il nul ? Un gain net nul est-il un résultat "
-            "certain ? Écrivez d'abord les deux gains nets possibles.",
-            game, rule, question, certainty, cue, pause_after=6,
+            "Vous payez un dollar pour lancer un dé équilibré. Vous recevez six dollars "
+            "si vous obtenez un six. Dans les autres cas, vous ne recevez rien.",
+            game, rule,
+        )
+        self.explain(
+            "Écrivez les deux gains nets possibles et calculez leur espérance. "
+            "Un gain net nul est-il garanti pour une partie ?",
+            question, certainty, cue, pause_after=6,
         )
 
     def _answer(self):
@@ -219,7 +222,11 @@ class EsperanceGainNetFR(TeachingScene):
             ),
             r"P(Y=20)=0{,}1,\quad P(Y=0)=0{,}9",
             'Quel prix d’entrée rendrait ce jeu équitable ?',
-            recap_spoken='Définissez le gain net en incluant le coût. Pondérez chaque gain par sa probabilité. L’espérance est une moyenne théorique et ne garantit pas le résultat d’une partie.',
+            recap_spoken=(
+                'En résumé, déduisez le coût de participation pour obtenir le gain net de chaque issue. '
+                'Multipliez chaque gain par sa probabilité et additionnez les résultats. Cette moyenne '
+                'théorique ne garantit aucun gain sur une partie.'
+            ),
             practice_spoken=(
                 'Le jeu rapporte vingt dollars une fois sur dix en moyenne et rien sinon. Par quel prix '
                 'd’entrée faudrait-il remplacer les quatre dollars pour rendre le jeu équitable ?'

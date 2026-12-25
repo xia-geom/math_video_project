@@ -20,6 +20,7 @@ from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
 from tools.teaching_chapters import (
     ACCENT,
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -136,15 +137,18 @@ class FonctionsRationnellesAsymptotesFR(TeachingScene):
              'Conserver les exclusions après simplification.',
              'Distinguer trou et asymptote avec les limites.'),
             r'R(x)=\frac{x^2-4}{x^2-x-6}',
-            'Retrouvez le domaine, le zéro, le trou\net l’asymptote verticale.',
+            'Quelle valeur faut-il ajouter en −2 pour combler le trou ?',
             recap_spoken=(
-                'Retenons trois idées. Déterminer le domaine de départ. '
-                'Conserver les exclusions après simplification. '
-                'Et utiliser les limites pour distinguer un trou d’une asymptote.'),
-            practice_spoken=(
-                'Reprenez cet exercice sans regarder la correction. '
-                'Retrouvez le domaine, le zéro, les coordonnées du trou et l’asymptote verticale. '
-                'Mettez la vidéo en pause, puis comparez votre démarche avec la correction déjà présentée.'),
+                'En résumé, cherchez les valeurs interdites avant de simplifier. Elles restent exclues du '
+                'domaine. À l’approche d’une valeur exclue, une limite finie indique un trou. Une limite '
+                'infinie d’un côté indique une asymptote verticale.'
+            ),
+            practice_spoken='On veut prolonger la fonction par continuité en moins deux. Quelle valeur faut-il donner à la nouvelle fonction en ce point ?',
+            solution=PracticeSolution(
+                formula=r'\lim_{x\to-2}R(x)=\frac{-2-2}{-2-3}=\frac45',
+                insight='On prolonge la fonction. La formule initiale reste indéfinie en −2.',
+                spoken='Près de moins deux, on peut simplifier le facteur commun. La limite vaut moins quatre divisé par moins cinq. On donne donc au prolongement la valeur quatre cinquièmes.',
+            ),
             narration=narration,
         )
 

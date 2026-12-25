@@ -358,7 +358,10 @@ class FonctionsDomaineImageFR(BaseScene):
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=' '.join(RECAP),
+            recap_spoken=(
+                'En résumé, le domaine indique les entrées permises. Chacune doit avoir une seule sortie. '
+                'L’image rassemble exactement les sorties atteintes.'
+            ),
             practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
             narration=self._card_narration,
         )

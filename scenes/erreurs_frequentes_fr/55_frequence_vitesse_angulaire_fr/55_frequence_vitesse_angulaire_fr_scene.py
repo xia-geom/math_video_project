@@ -7,7 +7,6 @@ from manim import (
     RIGHT,
     WHITE,
     Circle,
-    DecimalNumber,
     Dot,
     FadeOut,
     Line,
@@ -18,6 +17,7 @@ from manim import (
     linear,
 )
 
+from tools.teaching_numbers import FrenchDecimalNumber
 from tools.teaching_chapters import (
     PracticeSolution,
     play_chapter_outline,
@@ -120,7 +120,7 @@ class FrequenceVitesseAngulaireFR(TeachingScene):
         for label, unit in [('Temps écoulé', r'\mathrm{s}'),
                             ('Nombre de tours', r'\mathrm{tour}'),
                             ('Angle parcouru', r'\mathrm{rad}')]:
-            value = DecimalNumber(0, num_decimal_places=2, font_size=38, color=BLACK)
+            value = FrenchDecimalNumber(0, num_decimal_places=2, font_size=38, color=BLACK)
             values.append(value)
             number = VGroup(value, self.formula(unit, 32)).arrange(RIGHT, buff=0.22)
             counters.append(VGroup(self.words(label, 28, BLACK), number)
@@ -243,7 +243,11 @@ class FrequenceVitesseAngulaireFR(TeachingScene):
             ),
             r"18\ \mathrm{tours/min}\qquad\circlearrowleft",
             'Calculez la vitesse angulaire dans le sens antihoraire.',
-            recap_spoken='La fréquence compte les cycles par seconde. La vitesse angulaire s’exprime en radians par seconde. Un tour complet permet de vérifier la période.',
+            recap_spoken=(
+                'En résumé, la fréquence indique le nombre de cycles par seconde. La vitesse angulaire mesure '
+                'la variation de l’angle en radians par seconde. Un tour correspond à deux pi radians et dure '
+                'une période.'
+            ),
             practice_spoken=(
                 'Une roue tourne dans le sens antihoraire à dix-huit tours par minute. Quelle est sa '
                 'vitesse angulaire, en radians par seconde ?'

@@ -23,20 +23,20 @@ examples:
     reading_seconds: 10
 - title: 'Deux triangles possibles'
   premise: 'A=30^\circ,\quad a=5,\quad b=8'
-  prompt: 'Les données sont deux côtés et un angle qui n’est pas compris entre eux. Nous connaissons le côté <say-as interpret-as="characters">a</say-as> minuscule et son angle opposé A majuscule. La loi des sinus donne le sinus de l’angle B, mais pas forcément un seul angle B.'
+  prompt: 'L’angle A vaut trente degrés. Le côté opposé à cet angle mesure cinq. Un autre côté mesure huit. La loi des sinus nous donne le sinus de l’angle B. Cette information suffit-elle pour déterminer un seul triangle ?'
   intro_seconds: 6
   steps:
   - math: '\sin B=\frac{b\sin A}{a}=\frac{8\times(1/2)}5=0{,}8'
-    narration: 'Le nombre obtenu appartient à l’intervalle des valeurs possibles d’un sinus. Les données ne sont donc pas immédiatement impossibles. Il faut maintenant chercher les angles du triangle qui peuvent avoir ce sinus, pas seulement taper une touche et s’arrêter.'
+    narration: 'Multiplions huit par le sinus de trente degrés, soit un demi, puis divisons par cinq. Le sinus de l’angle B vaut donc quatre cinquièmes. Cherchons tous les angles possibles dans un triangle.'
     reading_seconds: 10
   - math: 'B_1\approx53{,}13^\circ,\qquad B_2\approx126{,}87^\circ'
-    narration: 'Deux angles entre zéro et cent quatre-vingts degrés ont le sinus zéro virgule huit. Ils sont supplémentaires. La calculatrice fournit généralement la valeur aiguë en premier, mais l’autre valeur doit aussi être examinée dans le problème géométrique.'
+    narration: 'Sur le dessin, le sommet B peut occuper deux positions. À droite, le segment plein donne un angle aigu d’environ cinquante-trois degrés. Le segment en pointillés donne son supplémentaire, un angle obtus d’environ cent vingt-sept degrés.'
     reading_seconds: 11
   - math: 'C_1\approx96{,}87^\circ,\qquad C_2\approx23{,}13^\circ'
-    narration: 'En soustrayant A puis B à cent quatre-vingts degrés, nous obtenons deux valeurs positives pour C. Les deux choix restent donc compatibles avec un triangle non aplati. Si l’une des sommes avait atteint ou dépassé cent quatre-vingts degrés, il aurait fallu rejeter ce choix.'
+    narration: 'Pour chaque triangle, retirons de cent quatre-vingts degrés l’angle de trente degrés et la valeur de l’angle B. Il reste environ quatre-vingt-dix-sept degrés dans le premier cas et vingt-trois dans le second. Les deux angles restants sont positifs.'
     reading_seconds: 11
   - math: 'c_1=10\sin C_1\approx9{,}93,\quad c_2=10\sin C_2\approx3{,}93'
-    narration: 'La loi des sinus permet de calculer le troisième côté dans chaque triangle. Les valeurs sont différentes : il ne s’agit pas seulement de deux dessins du même triangle. Les données de départ admettent véritablement deux solutions géométriques.'
+    narration: 'Dans chaque cas, le côté horizontal mesure dix fois le sinus de l’angle C. On trouve environ neuf virgule quatre-vingt-treize pour la grande base et trois virgule quatre-vingt-treize pour la petite. Ce sont bien deux triangles différents.'
     reading_seconds: 11
   - math: 'A>0,\ B>0,\ C>0,\quad A+B+C=180^\circ'
     narration: 'Le cas ambigu se traite donc en plusieurs étapes : vérifier la valeur du sinus, considérer les deux angles possibles, puis utiliser les autres contraintes. Une valeur principale donnée par la calculatrice n’est pas à elle seule la solution complète du problème.'

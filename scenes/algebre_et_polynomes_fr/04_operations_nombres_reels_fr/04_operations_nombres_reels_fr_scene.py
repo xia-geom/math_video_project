@@ -21,6 +21,7 @@ from manim import (
 from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
 from tools.teaching_chapters import (
+    PracticeSolution,
     clear_lesson_content,
     play_chapter_outline,
     play_formula_steps,
@@ -76,8 +77,17 @@ class OperationsNombresReelsFR(TeachingScene):
     def _close_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE, RECAP, PRACTICE_TEX, PRACTICE_TASK,
-            recap_spoken=' '.join(RECAP),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
+            recap_spoken=(
+                'En résumé, commencez par les parenthèses, puis les puissances. Pour les opérations de même '
+                'priorité, avancez de gauche à droite. Vérifiez ce que le carré englobe. Pour diviser par une '
+                'fraction non nulle, multipliez par son inverse.'
+            ),
+            practice_spoken='Cette fois, le signe moins est dans les parenthèses. Calculez le carré de moins deux, puis retranchez le résultat de la division de trois demis par trois quarts.',
+            solution=PracticeSolution(
+                formula=r'4-\frac32\times\frac43=4-2=2',
+                insight='Le carré porte sur le nombre négatif tout entier.',
+                spoken='Le carré de moins deux vaut quatre. Diviser par trois quarts revient à multiplier par quatre tiers. On retranche donc deux à quatre, ce qui donne deux.',
+            ),
             narration=self._card_narration,
         )
 

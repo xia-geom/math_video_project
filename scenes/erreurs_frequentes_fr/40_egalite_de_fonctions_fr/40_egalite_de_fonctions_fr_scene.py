@@ -36,7 +36,12 @@ class EgaliteDeFonctionsFR(TeachingScene):
         play_lesson_closing(
             self, 'Égalité de fonctions', ('Comparer les domaines.', 'Comparer les ensembles d’arrivée annoncés.', 'Comparer les valeurs pour chaque entrée.'),
             r"f(x)=\frac{x^2-1}{x-1},\qquad g(x)=x+1", 'Sur leurs domaines naturels, ces fonctions sont-elles égales ?',
-            recap_spoken='Comparer les domaines. Comparer les ensembles d’arrivée annoncés. Comparer les valeurs pour chaque entrée.', practice_spoken=(
+            recap_spoken=(
+                'En résumé, pour comparer deux fonctions selon la convention du cours, vérifiez leur domaine '
+                'et leur ensemble d’arrivée. Ensuite, comparez les valeurs pour chaque entrée. Une seule '
+                'différence suffit à conclure qu’elles sont distinctes.'
+            ),
+            practice_spoken=(
                 'Comparez ces fonctions réelles sur leurs domaines naturels. Que se passe-t-il en un ?'
             ),
             solution=PracticeSolution(
@@ -125,4 +130,4 @@ class EgaliteDeFonctionsFR(TeachingScene):
         box = panel(condition, width=9.8, height=2.5)
         self.new_page('Le critère complet', declaration, box, gap=0.55)
         self.explain('Rassemblons les trois vérifications pour les fonctions f et g.', declaration)
-        self.explain('Même domaine. Même ensemble d’arrivée. Puis, pour chaque entrée du domaine, exactement la même valeur. Dans notre convention, c’est le critère complet.', box, hold=1.8)
+        self.explain('Avec la convention de ce cours, deux fonctions sont égales si et seulement si elles ont le même domaine, le même ensemble d’arrivée et la même valeur pour chaque entrée du domaine.', box, hold=1.8)

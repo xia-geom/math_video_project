@@ -118,7 +118,11 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
         play_lesson_closing(
             self, 'Implication et équivalence', ('Une implication affirme un seul sens.', 'Tester la réciproque séparément.', 'Une équivalence exige les deux sens.'),
             r"x^2=4\quad\Longrightarrow\quad x=2\ \ ?", 'Dans quel sens l’implication est-elle vraie ?',
-            recap_spoken='Une implication affirme un seul sens. Tester la réciproque séparément. Une équivalence exige les deux sens.',
+            recap_spoken=(
+                'En résumé, une implication affirme un sens du raisonnement. Pour savoir si le retour est '
+                'possible, testez la réciproque séparément. Une équivalence exige que les deux implications '
+                'soient vraies.'
+            ),
             practice_spoken=(
                 'Si le carré de x vaut quatre, peut-on affirmer que x vaut deux ? Testez aussi le sens '
                 'inverse.'
@@ -462,7 +466,7 @@ class ImplicationEtEquivalenceFR(VoiceoverScene):
 
         statement = MathTex(r"x>2", r"\Longrightarrow", r"x^2>4").scale(1.35)
         statement[1].set_color(ACCENT)
-        statement.move_to(UP * 1.85)
+        statement.next_to(title, DOWN, buff=0.20).set_x(0)
 
         p_line = NumberLine(
             x_range=[-4, 4, 1],

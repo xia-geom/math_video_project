@@ -290,7 +290,11 @@ class DomaineCondensationLogarithmesFR(TeachingScene):
             ),
             r"\ln(x-1)+\ln(x+2)=\ln 4",
             'La constante change. Quels candidats sont admissibles ?',
-            recap_spoken='Écrivez le domaine initial, conservez-le pendant la condensation, puis filtrez les candidats et vérifiez dans l’expression de départ.',
+            recap_spoken=(
+                'En résumé, cherchez le domaine avant de regrouper les logarithmes. Conservez toutes les '
+                'restrictions pendant le calcul. Écartez les candidats hors du domaine et vérifiez les autres '
+                'dans l’équation de départ.'
+            ),
             practice_spoken=(
                 'Remplaçons le logarithme de douze par celui de quatre. Quel domaine faut-il conserver ? '
                 'Quels candidats résistent à la vérification ?'

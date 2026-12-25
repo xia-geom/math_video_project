@@ -6,6 +6,7 @@ from manim import BLACK, DOWN, RIGHT, WHITE, MathTex, Square, Tex, Text, VGroup,
 from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -98,11 +99,20 @@ class ModelesProbabilistesFR(TeachingScene):
     def _finish_lesson(self):
         play_lesson_closing(
             self, LESSON_TITLE,
-            ('Un modèle attribue des probabilités aux issues.', 'Compter les issues suppose l’équiprobabilité.', 'Pour une union, retirer le double comptage.'),
+            ('Le modèle attribue une probabilité à chaque issue.', 'Rapport des nombres de cas si les issues sont équiprobables.', 'Pour une union, retirer le double comptage.'),
             'A=\\{2,4,6\\},\\quad B=\\{4,5,6\\}',
-            'Pour un dé équilibré, calculez P(A ∪ B).\nExpliquez le rôle de l’intersection.',
-            recap_spoken='Un modèle attribue des probabilités aux issues. Compter les issues suppose l’équiprobabilité. Pour une union, retirer le double comptage.',
-            practice_spoken='Reprenez les événements A et B sur un dé équilibré. Calculez la probabilité de A ou B et expliquez pourquoi les issues communes ne doivent être comptées qu’une fois.',
+            'On lance un dé équilibré à six faces. Quelle est la probabilité\nde ne réaliser ni A ni B ?',
+            recap_spoken=(
+                'En résumé, un modèle attribue une probabilité à chaque issue. Le rapport des nombres de cas '
+                'convient quand les issues sont équiprobables. Pour réunir deux événements, retirez une fois '
+                'la probabilité de leur intersection.'
+            ),
+            practice_spoken='On lance un dé équilibré numéroté de un à six. Quelle est la probabilité que le résultat n’appartienne à aucun des deux événements affichés ?',
+            solution=PracticeSolution(
+                formula=r'(A\cup B)^c=\{1,3\},\qquad P\big((A\cup B)^c\big)=\frac26=\frac13',
+                insight='Les faces 1 et 3 sont absentes des deux ensembles.',
+                spoken='La réunion contient deux, quatre, cinq et six. Il reste un et trois. Ces deux issues sur six ont la même probabilité que les autres. On trouve donc un tiers.',
+            ),
             narration=self._chapter_narration,
         )
 
@@ -170,6 +180,6 @@ class ModelesProbabilistesFR(TeachingScene):
         self.two_dice()
         self.new_page('À vous : quelle hypothèse manque ?', a, b)
         self.explain('Une personne compte trois issues favorables parmi six. Sa réponse d’une moitié est-elle toujours justifiée ?', a, hold=6, pause_after=6)
-        self.explain('Non. Il faut connaître les probabilités des issues. Le quotient des effectifs est justifié dans le modèle équiprobable ; pour un autre modèle, on additionne les poids des issues favorables.', b, hold=4)
+        self.explain('Non. Il faut connaître les probabilités des issues. Si elles sont toutes égales, on divise le nombre de cas favorables par le nombre total de cas. Sinon, on additionne les probabilités des issues favorables.', b, hold=4)
         self.wait(1)
         self._finish_lesson()

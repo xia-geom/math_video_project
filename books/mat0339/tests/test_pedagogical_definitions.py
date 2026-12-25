@@ -1,4 +1,4 @@
-"""Prérequis explicites et exemples de la révision pédagogique du 6 novembre."""
+"""Prérequis et exemples des révisions pédagogiques de novembre et décembre."""
 
 import itertools
 import math
@@ -15,6 +15,18 @@ def manual(number):
 
 
 class PedagogicalDefinitions(unittest.TestCase):
+    def test_zero_powers_and_reduced_coefficients_in_both_books(self):
+        self.assertIn(r"$a\ne0$", manual(1).split("{Puissance entière}")[1].split(
+            r"\end{definition}")[0])
+        self.assertIn(r"$0^0$", manual(2).split("{Polynôme}")[0])
+        self.assertIn(r"a_k\in\R", manual(2))
+        self.assertIn(r"m,b\in\R", manual(4))
+        answers = (ROOT / "sources/workbook/backmatter.tex").read_text()
+        self.assertIn(r"(a_0,a_1,a_2)=(2,-8,5)", answers)
+        for x in range(-3, 4):
+            original = 4*x**2 - 3*x + 7 - (2*x**2 + 5*x - 1) + 3*(x**2 - 2)
+            self.assertEqual(original, 2 - 8*x + 5*x**2)
+
     def test_real_coefficients_are_explicit_before_use(self):
         polynomial = manual(2)
         self.assertLess(polynomial.index(r"\emph{monôme en $x$}"),
@@ -37,6 +49,21 @@ class PedagogicalDefinitions(unittest.TestCase):
         self.assertLess(text.index(r"b^{p/q}=\sqrt[q]{b^p}"),
                         text.index(r"\begin{definition}{Fonction exponentielle}"))
         self.assertIn("existence et d'unicité", text)
+        self.assertLess(text.index("cette limite"), text.index(r"2^{\sqrt2}"))
+        self.assertIn(r"b^{ps}=b^{rq}", text)
+        self.assertIn(r"\left(1+\frac1n\right)^n", text)
+
+    def test_workbook_decreasing_power_and_constant_factor_case(self):
+        answers = (ROOT / "sources/workbook/backmatter.tex").read_text()
+        self.assertIn(r"(0{,}88)^{1{,}42}<(0{,}88)^{\sqrt2}<(0{,}88)^{1{,}41}", answers)
+        self.assertLess(0.88**1.42, 0.88**math.sqrt(2))
+        self.assertLess(0.88**math.sqrt(2), 0.88**1.41)
+        for r in (Fraction(1, 2), Fraction(1), Fraction(3, 2)):
+            u = Fraction(5, 7)
+            first = u*r - u
+            second = u*r*r - u*r
+            self.assertEqual(second-first, u*(r-1)**2)
+            self.assertEqual(first == second, r == 1)
 
     def test_irrational_power_approximations_respect_both_monotonicities(self):
         exponent = math.sqrt(2)
@@ -65,6 +92,13 @@ class PedagogicalDefinitions(unittest.TestCase):
             self.assertEqual(quotient, len(groups))
 
     def test_arrangement_and_combination_integrality_including_empty_selection(self):
+        text = manual(7)
+        for formula in (r"\frac{n!}{n_1!n_2!\cdots n_r!}", r"A_n^k=\frac{n!}{(n-k)!}",
+                        r"\binom nk=\frac{n!}{k!(n-k)!}"):
+            self.assertIn(formula + r"\in\N", text)
+        answers = (ROOT / "sources/workbook/backmatter.tex").read_text()
+        self.assertIn(r"A_{10}^{10}=10!=3\,628\,800", answers)
+        self.assertEqual(math.perm(10, 10), 3628800)
         for n in range(8):
             for k in range(n + 1):
                 arrangements = list(itertools.permutations(range(n), k))
@@ -80,6 +114,10 @@ class PedagogicalDefinitions(unittest.TestCase):
         text = manual(9)
         self.assertLess(text.index(r"\emph{cercle unité}"),
                         text.index(r"\begin{definition}{Produit scalaire}"))
+        before = text.split(r"\emph{cercle unité}")[1].split(
+            r"\begin{definition}{Produit scalaire}")[0]
+        self.assertIn("arc (0:180:1)", before)
+        self.assertIn(r"60/.5/{\tfrac12},120/-.5/{-\tfrac12}", before)
         for angle, abscissa in ((0, 1), (60, 0.5), (90, 0), (120, -0.5), (180, -1)):
             self.assertAlmostEqual(math.cos(math.radians(angle)), abscissa)
         u, v = (2, 1), (-1, 3)
@@ -88,6 +126,7 @@ class PedagogicalDefinitions(unittest.TestCase):
         self.assertGreater(cosine, 0)
         self.assertLess(angle, 90)
         self.assertAlmostEqual(round(angle, 2), 81.87)
+        self.assertAlmostEqual(round(math.degrees(math.acos(-cosine)), 2), 98.13)
 
 
 if __name__ == "__main__":

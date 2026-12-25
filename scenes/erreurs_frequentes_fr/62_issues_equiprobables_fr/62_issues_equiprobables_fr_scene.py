@@ -266,7 +266,11 @@ class IssuesEquiprobablesFR(TeachingScene):
             ),
             r"S=D_1+D_2,\qquad P(S>10)=\ ?",
             'Deux dés équilibrés et indépendants. Et si on exclut 10 ?',
-            recap_spoken='Une catégorie peut regrouper plusieurs issues. Utiliser un rapport de nombres de cas exige des issues équiprobables. Sinon, additionnez les probabilités des issues favorables.',
+            recap_spoken=(
+                'En résumé, une même catégorie peut regrouper plusieurs issues. Pour utiliser le rapport des '
+                'nombres de cas, vérifiez que les issues sont équiprobables. Sinon, additionnez les '
+                'probabilités des issues favorables.'
+            ),
             practice_spoken=(
                 'Reprenons deux dés équilibrés et indépendants. On demande maintenant une somme '
                 'strictement supérieure à dix. Quels couples restent favorables ?'

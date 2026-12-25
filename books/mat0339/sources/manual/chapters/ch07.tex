@@ -49,11 +49,11 @@ Il y a $3\times2=6$ repas possibles.
 \label{manual:section:07.02}
 
 \begin{definition}{Factorielle}{}
-Pour $n\in\N$,
+Pour un entier $n\ge1$, la factorielle $n!$ est le produit des entiers de $1$ à $n$.
 \[
-n!=n(n-1)\cdots2\cdot1,
-\qquad 0!=1.
+1!=1,\qquad n!=n(n-1)\cdots2\cdot1\quad(n\ge2).
 \]
+On pose $0!=1$. Il y a en effet une seule façon de ranger zéro objet, à savoir la liste vide.
 \end{definition}
 
 \begin{definition}{Permutation}{}
@@ -74,9 +74,9 @@ façons.
 Si certains objets sont identiques, les permutations qui ne diffèrent que par l'échange d'objets identiques doivent être regroupées.
 
 \begin{proposition}{Permutations avec répétitions}{}
-Pour des entiers naturels $n,n_1,\ldots,n_r$ tels que $n_1+\cdots+n_r=n$, si les $n$ objets comprennent $n_i$ objets identiques du type $i$, le nombre d'ordres distincts est l'entier
+Soit $r\ge1$ un entier. Pour des entiers naturels $n,n_1,\ldots,n_r$ tels que $n_1+\cdots+n_r=n$, si les $n$ objets comprennent $n_i$ objets identiques du type $i$, le nombre d'ordres distincts est l'entier
 \[
-\frac{n!}{n_1!n_2!\cdots n_r!}.
+\frac{n!}{n_1!n_2!\cdots n_r!}\in\N.
 \]
 \end{proposition}
 
@@ -95,9 +95,9 @@ Le mot BANANE contient six lettres : deux A, deux N, un B et un E. Le nombre d'a
 \begin{definition}{Arrangement sans répétition}{}
 Pour des entiers $0\le k\le n$, un arrangement de $k$ objets choisis parmi $n$ objets distincts est une sélection ordonnée sans répétition. Son nombre est
 \[
-A_n^k=\frac{n!}{(n-k)!}.
+A_n^k=\frac{n!}{(n-k)!}\in\N.
 \]
-Ce quotient est un entier : pour $k\ge1$, il égale le produit $n(n-1)\cdots(n-k+1)$ des nombres de choix successifs. Pour $k=0$, il vaut $1$, correspondant à l'unique sélection vide.
+Ce quotient est un entier. Pour $k\ge1$, il égale le produit $n(n-1)\cdots(n-k+1)$ des nombres de choix successifs. Pour $k=0$, il vaut $1$, ce qui correspond à l'unique sélection vide. Pour $k=n$, on retrouve les $n!$ permutations.
 \end{definition}
 
 \begin{examplebox}
@@ -107,7 +107,7 @@ A_{10}^3=10\cdot9\cdot8=720.
 \]
 \end{examplebox}
 
-Avec répétition autorisée, le nombre de suites ordonnées de longueur $k$ formées à partir de $n$ symboles est $n^k$.
+Avec répétition autorisée, on peut former $n^k$ suites ordonnées de longueur $k\in\N$ à partir de $n\ge1$ symboles. Si aucun symbole n'est disponible, seule la suite vide est possible.
 
 \section{Combinaisons}
 \label{manual:section:07.04}
@@ -115,7 +115,7 @@ Avec répétition autorisée, le nombre de suites ordonnées de longueur $k$ for
 \begin{definition}{Combinaison}{}
 Pour des entiers $0\le k\le n$, une combinaison de $k$ objets choisis parmi $n$ objets distincts est une sélection sans répétition où l'ordre ne compte pas. Son nombre est
 \[
-\binom nk=\frac{n!}{k!(n-k)!}.
+\binom nk=\frac{n!}{k!(n-k)!}\in\N.
 \]
 \end{definition}
 

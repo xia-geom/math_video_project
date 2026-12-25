@@ -24,7 +24,12 @@ from manim import (
 
 from tools import tts
 from tools.expanded_teaching import ExpandedTeachingScene as TeachingScene
-from tools.teaching_chapters import play_chapter_outline, play_lesson_closing, play_lesson_opening
+from tools.teaching_chapters import (
+    PracticeSolution,
+    play_chapter_outline,
+    play_lesson_closing,
+    play_lesson_opening,
+)
 from tools.teaching_layout import panel
 
 CHAPTERS = ('Choisir une branche injective', 'Lire les domaines et les compositions', 'Vérifier et s’entraîner')
@@ -147,6 +152,17 @@ class FonctionsTrigonometriquesInversesFR(TeachingScene):
         self.explain('La première réponse est deux pi sur trois, qui appartient à l’intervalle de zéro à pi. La seconde expression n’est pas définie dans les réels, car deux est hors du domaine.', b, hold=4)
         play_lesson_closing(
             self, 'Fonctions trigonométriques inverses', ('Une réciproque utilise une branche injective.', 'Vérifier le domaine de l’entrée.', 'La sortie appartient à l’intervalle principal.'),
-            '\\arccos(-1/2)=\\ ?\\qquad\\arcsin(2)=\\ ?', 'Contrôlez le domaine et l’intervalle de sortie.',
-            recap_spoken='Une réciproque utilise une branche injective. Vérifier le domaine de l’entrée. La sortie appartient à l’intervalle principal.', practice_spoken='Calculez l’arccosinus de moins une moitié. Puis demandez-vous si l’arcsinus de deux existe dans les réels.', narration=narration,
+            r'\arcsin(-1/2)\qquad\arccos(-2)', 'Quelles expressions sont définies dans les réels ? Donnez leur valeur.',
+            recap_spoken=(
+                'En résumé, pour définir une fonction trigonométrique réciproque, on choisit une branche '
+                'injective. Vérifiez que l’entrée est permise et que l’angle obtenu appartient à l’intervalle '
+                'principal.'
+            ),
+            practice_spoken='Inversons les rôles. Pouvez-vous calculer dans les réels l’arcsinus de moins un demi et l’arccosinus de moins deux ? Donnez chaque valeur qui existe.',
+            solution=PracticeSolution(
+                formula=r'\arcsin(-1/2)=-\frac{\pi}{6},\qquad -2\notin[-1,1]',
+                insight='Aucun angle réel n’a pour cosinus −2.',
+                spoken='Le sinus de moins pi sur six vaut moins un demi. Cet angle est dans l’intervalle principal de l’arcsinus. En revanche, moins deux est hors du domaine de l’arccosinus.',
+            ),
+            narration=narration,
         )

@@ -330,7 +330,11 @@ class RefroidissementEcartEquilibreFR(TeachingScene):
             ),
             r"T(t)=T_a+(T_0-T_a)e^{-kt},\qquad k>0",
             'Quelle quantité tend vers zéro ? Quelle est la limite de T ?',
-            recap_spoken='Soustrayez la température d’équilibre avant d’appliquer la demi-vie à l’écart, puis ajoutez-la pour retrouver la température. Vérifiez aussi le seuil et le domaine du temps.',
+            recap_spoken=(
+                'En résumé, soustrayez la température d’équilibre pour obtenir l’écart. À chaque demi-vie, '
+                'divisez cet écart par deux. Ajoutez ensuite la température d’équilibre et vérifiez le seuil '
+                'dans le domaine de temps étudié.'
+            ),
             practice_spoken=(
                 'Dans ce modèle de refroidissement, soustrayez la température ambiante. Quelle quantité '
                 'tend vers zéro ? Vers quelle valeur tend la température ?'

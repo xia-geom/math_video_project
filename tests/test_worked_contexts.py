@@ -7,6 +7,7 @@ from manim import RIGHT, MathTex, VGroup, tempconfig
 from tools import expanded_teaching
 from tools.expanded_teaching import (
     ExpandedTeachingScene,
+    WorkedDiagram,
     check_frame,
     check_panels,
     load_examples,
@@ -78,6 +79,33 @@ def test_unbounded_optimization_case_no_longer_claims_the_old_region():
     assert 'Même région' in contexts[3]
     assert 'Même région' not in contexts[4]
     assert 'seulement' in contexts[4]
+
+
+def test_drawing_is_revealed_with_the_answer_and_removed_when_hypotheses_change(monkeypatch):
+    example = load_examples()['programmation_lineaire'][1]
+    monkeypatch.setattr(expanded_teaching, 'load_examples', lambda: {'test': [example]})
+    scene = object.__new__(ExpandedTeachingScene)
+    scene.page = None
+    scene.worked_example_steps = 0
+    scene.worked_contexts = []
+    scene.play = lambda *args, **kwargs: None
+    drawing = VGroup(MathTex('D'))
+    removed = []
+    scene.remove = lambda *items: removed.extend(items)
+    states = []
+
+    def explain(text, *items, **kwargs):
+        states.append((drawing in scene.page[1].submobjects, drawing in items))
+
+    scene.explain = explain
+    scene.guided_examples('test', diagrams={1: WorkedDiagram(drawing, first_step=2, last_step=4)})
+    assert states == [(False, False), (False, False), (True, True),
+                      (True, False), (True, False), (False, False)]
+    assert removed.count(drawing) == 1
+    assert drawing not in scene.page.get_family()
+    for start, stop in [(-1, 3), (3, 2), (1, 6)]:
+        with pytest.raises(ValueError, match='Diagram steps'):
+            WorkedDiagram(drawing, start, stop).visible_steps(5)
 
 
 def test_frame_guard_catches_a_card_that_contains_its_formula_but_is_offscreen():
