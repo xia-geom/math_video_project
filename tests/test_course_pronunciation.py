@@ -14,7 +14,11 @@ from tools import tts
 from tools.course_catalog import load_catalog, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORTED_LESSONS = (11, 22, 23, 27, 28, 29, 30, 31)
+
+
+@lru_cache(maxsize=1)
+def _catalogue():
+    return load_catalog()[1]
 
 
 class _NotLiteral(Exception):
@@ -49,7 +53,7 @@ def _value(node, names):
 
 @lru_cache(maxsize=None)
 def _lesson_speech(number):
-    entry = resolve(str(number), load_catalog()[1])
+    entry = resolve(str(number), _catalogue())
     tree = ast.parse((ROOT / entry['scene_file']).read_text(encoding='utf-8'))
     names = {}
     for node in tree.body:
@@ -95,14 +99,14 @@ def _unmarked_text(text):
 
 def _check_authored_speech(text):
     tts.validate_pronunciation(text)
-    # These are ordinary French pronouns in the selected lessons/data, not symbols.
-    unmarked = re.sub(r"\bn[’']y\b|\bil y\b|\by compris\b|\by atteint\b", '',
+    # Keep common pronouns, including the question « combien de termes y a-t-il ? ».
+    unmarked = re.sub(r"\b[ns][’']y\b|\bil y\b|\by (?:compris|atteint|a-t-il)\b", '',
                       _unmarked_text(text), flags=re.IGNORECASE)
     assert not re.search(r'\by\b', unmarked), text
 
 
-@pytest.mark.parametrize('number', REPORTED_LESSONS)
-def test_reported_lessons_mark_math_y_and_have_no_vowel_collisions(number):
+@pytest.mark.parametrize('number', [entry['order'] for entry in _catalogue()])
+def test_course_lessons_mark_math_y_and_have_no_vowel_collisions(number):
     for text in _lesson_speech(number):
         _check_authored_speech(text)
 
@@ -195,3 +199,25 @@ def test_right_triangle_uses_the_same_angle_name_throughout():
     lines = _lesson_speech(32)
     assert not any(re.search(r'\btheta\b', line, re.I) for line in lines)
     assert sum('thêta' in line for line in lines) >= 3
+
+
+def test_two_conditionals_are_questions_about_different_reference_groups():
+    text = ' '.join(_lesson_speech(48))
+    assert 'probabilité inverse' not in text
+    assert 'probabilité qu’elle joue aussi du violon' in text
+    assert 'probabilité qu’elle joue du piano' in text
+
+
+def test_parametric_solution_divides_the_entire_numerator_and_names_the_ordinate():
+    text = ' '.join(tts.prepare_math_speech(s) for s in _lesson_speech(60))
+    assert 'i grec, soustrayons deux fois té à un, puis divisons le résultat par trois' in text
+    assert 'numérateur un moins deux té et de dénominateur trois' in text
+
+
+def test_probability_question_speaks_the_two_coin_outcomes_in_full():
+    path = ROOT / 'curriculum/worked_examples/modeles_probabilistes.yaml'
+    question = yaml.safe_load(path.read_text(encoding='utf-8'))['examples'][0]
+    row, = (s for s in question['steps'] if 'P(PF)+P(FP)' in s['math'])
+    assert 'pile et la seconde face' in row['narration']
+    assert 'face et la seconde pile' in row['narration']
+    assert 'pile-face' not in row['narration']

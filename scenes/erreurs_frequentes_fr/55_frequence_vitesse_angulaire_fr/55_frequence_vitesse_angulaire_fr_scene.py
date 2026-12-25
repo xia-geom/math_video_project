@@ -76,10 +76,9 @@ class FrequenceVitesseAngulaireFR(TeachingScene):
         idea = self.words('Compter des tours, mesurer un angle, chronométrer.', 28)
         self.new_page('Trois mesures d’une même rotation', speed, guesses, idea)
         self.explain(
-            'Une roue tourne régulièrement à dix-huit tours par minute, dans '
-            'le sens antihoraire. Est-ce une fréquence de dix-huit hertz ? '
-            'Ou une vitesse angulaire de dix-huit radians par seconde ? '
-            'Le nombre seul ne suffit pas : regardons les unités.', speed, guesses)
+            'Une roue tourne uniformément à dix-huit tours par minute dans le sens antihoraire. '
+            'Peut-on garder le nombre dix-huit en passant aux hertz ou aux radians par seconde ? '
+            'Repérons ce qui change dans chaque unité.', speed, guesses)
         self.explain(
             'La fréquence compte les cycles par seconde. La vitesse angulaire '
             'mesure l’angle parcouru par seconde. La période mesure le temps '
@@ -181,10 +180,10 @@ class FrequenceVitesseAngulaireFR(TeachingScene):
             'La période est l’inverse de la fréquence. Plus les cycles '
             'se répètent rapidement, plus leur durée diminue.', period)
         self.explain(
-            'Deux produits permettent de vérifier les conversions. Fréquence '
-            'fois période donne un cycle. Vitesse angulaire fois période '
-            'donne deux pi radians. Si ces contrôles échouent, recherchez '
-            'un facteur soixante ou deux pi oublié.', cycles, angle)
+            'Vérifions les deux produits sur une période. En multipliant la fréquence par la période, '
+            'on retrouve un cycle. En multipliant la vitesse angulaire par cette même durée, '
+            'on retrouve deux pi radians pour le tour complet dans le sens antihoraire.',
+            cycles, angle)
 
     def _self_check(self):
         rotation = self.formula(r'30\ \mathrm{tours/min}', 56)

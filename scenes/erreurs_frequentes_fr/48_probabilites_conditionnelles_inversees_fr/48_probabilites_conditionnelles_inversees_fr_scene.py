@@ -190,7 +190,9 @@ class ProbabilitesConditionnellesInverseesFR(TeachingScene):
             first, second, hold=2,
         )
         self.explain(
-            'La méthode fiable consiste à traduire la question avec le mot parmi, à identifier ce groupe, puis à y compter les cas recherchés. Les deux résultats peuvent parfois coïncider, mais ce n’est pas une règle générale.',
+            'Reformulez chaque question avec le mot « parmi ». Parmi qui cherchons-nous les cas favorables ? '
+            'Si chaque personne a la même chance d’être choisie, divisez le nombre de cas favorables '
+            'dans ce groupe par son effectif. En échangeant les conditions, vérifiez de nouveau le dénominateur.',
             rule, hold=2,
         )
 
@@ -203,11 +205,10 @@ class ProbabilitesConditionnellesInverseesFR(TeachingScene):
         question = self.formula(r'P(V\mid P)=\ ?\qquad P(P\mid V)=\ ?', 44)
         self.new_page('À vous : quel groupe faut-il garder ?', data, question)
         self.explain(
-            'Dans un club de vingt membres, huit jouent du piano, cinq du violon, '
-            'et trois des deux instruments. On choisit un membre au hasard, '
-            'avec la même chance pour chacun. Calculez la probabilité de jouer '
-            'du violon sachant piano, puis la probabilité inverse. Prenez le '
-            'temps de choisir chaque dénominateur.',
+            'Sur les vingt membres du club, huit jouent du piano, cinq jouent du violon '
+            'et trois jouent des deux instruments. Tous ont la même chance d’être choisis. '
+            'Si la personne choisie joue du piano, quelle est la probabilité qu’elle joue aussi du violon ? '
+            'Et si on sait qu’elle joue du violon, quelle est la probabilité qu’elle joue du piano ?',
             data, question, hold=2, pause_after=6,
         )
         result = panel(self.formula(r'P(V\mid P)=\frac38,\qquad P(P\mid V)=\frac35', 45), width=9)

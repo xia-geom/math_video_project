@@ -31,6 +31,23 @@ def test_preview_preserves_legacy_tracker_and_records_actual_scene_time(name):
         ('Une matrice.', 2, 7), ('La matrice A.', 7, 9)]
 
 
+def test_preview_accepts_the_inverse_function_body_and_separates_speech_boundaries():
+    scene = SimpleNamespace(_setup_voiceover=True, renderer=SimpleNamespace(time=2))
+
+    @contextmanager
+    def narrated(item):
+        yield item['body']
+
+    scene.narrated = narrated
+    body = "Retirons un.<break time='120ms'/>Puis<bookmark mark='divide'/>divisons par deux."
+    with runner.observe_preview(scene) as seen:
+        with scene.narrated({'body': body}) as prompt:
+            assert prompt == body
+            scene.renderer.time += 2
+    assert seen == [dict(kind='explanation', start=2, end=4,
+                         text='Retirons un. Puis divisons par deux.')]
+
+
 def test_preview_merges_formula_steps_and_repeated_card_text_without_counting_the_card_twice():
     clock = SimpleNamespace(time=1.4)
     scene = SimpleNamespace(renderer=clock,

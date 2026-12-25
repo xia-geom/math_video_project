@@ -77,9 +77,8 @@ class IssuesEquiprobablesFR(TeachingScene):
             model, variable,
         )
         self.explain(
-            "La liste des valeurs possibles est correcte. Mais cette liste ne "
-            "dit pas encore si ces valeurs ont la même probabilité. Revenons "
-            "aux résultats de chacun des deux lancers.",
+            "Ces trois nombres sont possibles. Ont-ils pour autant la même probabilité ? "
+            "Pour le savoir, notons dans l’ordre le résultat du premier lancer, puis celui du second.",
             attempt,
         )
 
@@ -110,9 +109,9 @@ class IssuesEquiprobablesFR(TeachingScene):
             run_time=0.8,
         )
         self.explain(
-            "Exactement un pile correspond aux deux cases centrales. On additionne "
-            "leurs probabilités : un quart plus un quart donne un demi. Nous avons "
-            "compté deux issues sur quatre, et non une valeur sur trois.",
+            "Dans les deux cases centrales, on obtient pile exactement une fois. "
+            "Ces deux issues sont incompatibles. Additionnons leurs probabilités. "
+            "Un quart plus un quart donne un demi.",
             result, hold=1.4,
         )
 
@@ -129,8 +128,8 @@ class IssuesEquiprobablesFR(TeachingScene):
         self.new_page("Regrouper change le poids des catégories", groups, caption, gap=0.45)
         self.explain(
             "Les trois catégories existent, mais elles ne regroupent pas le même "
-            "nombre d'issues élémentaires. La barre de un pile est deux fois plus "
-            "haute que les deux autres. Les trois probabilités totalisent un.",
+            "nombre d'issues élémentaires. Pour un seul résultat pile, la barre centrale "
+            "est deux fois plus haute que chacune des autres. Les trois probabilités totalisent un.",
             groups,
         )
         self.explain(
@@ -192,8 +191,8 @@ class IssuesEquiprobablesFR(TeachingScene):
         self.new_page("Si la pièce est biaisée, les poids changent", assumption, paths, result, gap=0.65)
         self.explain(
             "Les quatre mêmes suites restent possibles avec une pièce biaisée. "
-            "Supposons que pile ait une probabilité de zéro virgule six, avec "
-            "toujours deux lancers indépendants. Les cases ne valent plus toutes un quart.",
+            "La probabilité d’obtenir pile vaut maintenant zéro virgule six à chaque essai. "
+            "Les deux essais restent indépendants. Les quatre cases sont-elles encore équiprobables ?",
             assumption,
         )
         self.explain(

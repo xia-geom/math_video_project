@@ -100,7 +100,12 @@ class FonctionsTrigonometriquesInversesFR(TeachingScene):
         b = self.formula(r'\sin\frac\pi6=\sin\frac{5\pi}6=\frac12', 40)
         self.new_page('Un sinus, plusieurs angles', a, b)
         self.explain('Quel angle a pour sinus une moitié ? Nous utilisons désormais les radians.', a, hold=3)
-        self.explain('Pi sur six et cinq pi sur six donnent tous deux une moitié. Le sinus sur tous les réels n’est pas injectif : il n’a pas de fonction réciproque globale.', b, hold=4)
+        self.explain(
+            'Les angles pi sur six et cinq pi sur six ont le même sinus, un demi. '
+            'La fonction sinus n’est donc pas injective sur l’ensemble des réels. '
+            'Pour définir sa réciproque, il faut choisir un intervalle.',
+            b, hold=4,
+        )
 
         ax = Axes(x_range=[-3.2, 3.2, 1], y_range=[-1.5, 1.5, 1],
                   x_length=6.4, y_length=3, tips=False, axis_config={'color': BLACK})
@@ -117,7 +122,12 @@ class FonctionsTrigonometriquesInversesFR(TeachingScene):
                          self.formula(r'5\pi/6', 30).next_to(second, UP, buff=0.2),
                          ax.get_axis_labels(self.formula(r'\theta', 28), self.formula('y', 28)))
         self.new_page('Choisir une branche injective', diagram)
-        self.explain('La branche continue, tracée en trait épais, est la restriction du sinus de moins pi sur deux à pi sur deux. Elle est strictement croissante. La hauteur une moitié y correspond à un seul angle : pi sur six.', diagram, hold=6)
+        self.explain(
+            'Suivons le trait épais, de moins pi sur deux à pi sur deux. Sur cet intervalle, '
+            'le sinus est strictement croissant. La droite horizontale à la hauteur un demi '
+            'coupe cette branche en un seul point. Son abscisse est pi sur six.',
+            diagram, hold=6,
+        )
 
         play_chapter_outline(self, CHAPTERS, 1, 'Définissons les réciproques sur leurs domaines.', narration=narration)
         a = panel(self.formula(r'\arcsin:[-1,1]\longrightarrow[-\pi/2,\pi/2]', 38))

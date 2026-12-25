@@ -157,7 +157,7 @@ def main():
     output.mkdir(parents=True, exist_ok=False)
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     names = ['tools/expanded_teaching.py', 'tools/teaching_layout.py', 'tools/course_timing.py',
-             'tools/teaching_voiceover.py', 'tools/tts.py', 'tools/branding.py',
+             'tools/teaching_voiceover.py', 'tools/rejected_audio.py', 'tools/tts.py', 'tools/branding.py',
              'curriculum/programme_principal_fr.yaml', 'curriculum/duration_policy.yaml',
              'assets/branding/uqam_logo.png', 'tools/lesson_practice.py',
              'curriculum/practice_questions.yaml', *TEACHING_REQUIREMENTS]

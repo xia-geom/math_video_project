@@ -100,8 +100,8 @@ class InequationDenominateurSigneFR(TeachingScene):
         note = self.words("Un facteur négatif inverse le sens de l’inégalité.", 29)
         self.new_page("Deux valeurs à distinguer", domain, zero, sign, note, gap=0.42)
         self.explain(
-            "Avant tout calcul, trois est interdit : le dénominateur y est nul. "
-            "Moins deux joue un autre rôle : il annule le numérateur.",
+            "Pour x égal à trois, le dénominateur vaut zéro. La division est impossible. "
+            "Pour x égal à moins deux, seul le numérateur s’annule. La fraction vaut donc zéro.",
             domain, zero,
         )
         self.explain(

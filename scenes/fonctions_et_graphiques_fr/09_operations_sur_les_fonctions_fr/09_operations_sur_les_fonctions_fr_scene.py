@@ -181,8 +181,8 @@ script = [
             "<bookmark mark='equivalence'/>"
             "À ces abscisses, les deux hauteurs sont égales, donc leur différence est nulle. "
             "<bookmark mark='zeros'/>"
-            "Les deux intersections deviennent exactement les deux zéros de "
-            f"{tts.char('f')} moins {tts.char('g')}."
+            "Les abscisses de ces deux points d’intersection sont donc les zéros de "
+            f"{tts.char('f')} moins {tts.char('g')}. Ce sont zéro et deux."
         ),
     },
     {

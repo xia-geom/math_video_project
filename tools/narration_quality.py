@@ -1,4 +1,4 @@
-"""Offline, hash-bound screening of final narration clips for long silences and tones.
+"""Offline screening of verified narration clips for silences, tones and edge activity.
 
 This module never synthesizes, edits, trims or publishes audio. A clean screen
 does not establish correct pronunciation, natural delivery or release approval.
@@ -35,6 +35,14 @@ TONE_MIN_HZ = 187.5
 TONE_MIN_DBFS = -47.5
 TONE_MIN_POWER_SHARE = 0.965
 
+# Speech rendered with padding can contain a separate syllable or a short
+# sound near an edge. These tests identify listening targets, not edits.
+EDGE_MS = 5
+EDGE_MIN_DBFS = -50
+TAIL_MS = 150
+FIRST_BURST_MS = 450
+FIRST_PAUSE_MS = 550
+
 
 class AuditError(ValueError):
     """Missing or inconsistent evidence prevents a completed quality screen."""
@@ -46,6 +54,7 @@ class AuditConfig:
     min_silence: float = 2.0
     boundary_tolerance: float = 0.25
     jobs: int = 4
+    speech_edges: bool = False
 
     def __post_init__(self):
         def finite(value):
@@ -59,6 +68,8 @@ class AuditConfig:
             raise AuditError('boundary_tolerance must be nonnegative and smaller than min_silence')
         if type(self.jobs) is not int or not 1 <= self.jobs <= 32:
             raise AuditError('jobs must be between 1 and 32')
+        if type(self.speech_edges) is not bool:
+            raise AuditError('speech_edges must be a boolean')
 
 
 @dataclass(frozen=True)
@@ -269,8 +280,47 @@ def _sustained_tones(pcm: bytes, duration: float, config: AuditConfig) -> list[d
     return tones
 
 
+def _speech_edges(pcm: bytes, duration: float) -> list[dict]:
+    """Find an isolated start or a late sound in padded spoken clips.
+
+    Use the decoded sample clock, not an MP3 container's padding. An active
+    window must have an active neighbour to ignore isolated transients.
+    """
+    if not pcm or len(pcm) % 2:
+        raise AuditError('Missing or incomplete decoded PCM samples')
+    samples = np.frombuffer(pcm, dtype='<i2')
+    width = TONE_RATE * EDGE_MS // 1000
+    count = samples.size // width
+    if count < 2:
+        return []
+    frames = samples[:count * width].reshape(-1, width) / 32768.0
+    active = np.mean(frames * frames, axis=1) > 10 ** (EDGE_MIN_DBFS / 10)
+    hits = np.flatnonzero(active[:-1] & active[1:])
+    if not hits.size:
+        return []
+    events = []
+    end = min(duration, samples.size / TONE_RATE)
+
+    def add(kind, begin, stop):
+        if stop > begin:
+            events.append({'edge': kind, 'start_seconds': begin, 'end_seconds': stop,
+                           'duration_seconds': stop - begin, 'boundary': True, 'requires_review': True})
+
+    # The gap excludes the two active windows at the end of the first burst.
+    for left, right in zip(hits, hits[1:]):
+        burst_end = (int(left) + 2) * EDGE_MS
+        if burst_end > FIRST_BURST_MS:
+            break
+        if int(right) * EDGE_MS - burst_end >= FIRST_PAUSE_MS:
+            add('isolated_start', 0.0, min(end, burst_end / 1000))
+            break
+    if (count - int(hits[-1]) - 2) * EDGE_MS < TAIL_MS:
+        add('active_tail', max(0.0, end - TAIL_MS / 1000), end)
+    return events
+
+
 def detect_silences(path: Path, config: AuditConfig) -> dict:
-    """Decode once, retaining separate silence intervals and sustained tones."""
+    """Decode once and keep silences, sustained tones and speech edges separate."""
     ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
     if not ffmpeg or not ffprobe:
         raise AuditError('Offline analysis requires ffmpeg and ffprobe on PATH')
@@ -293,7 +343,8 @@ def detect_silences(path: Path, config: AuditConfig) -> dict:
         raise AuditError(f'Audio decoding/analysis failed for {path}: {exc}') from exc
     return {'duration_seconds': duration,
             'intervals': parse_silencedetect(run.stderr.decode(errors='replace'), duration, config),
-            'tones': _sustained_tones(run.stdout, duration, config)}
+            'tones': _sustained_tones(run.stdout, duration, config),
+            'speech_edges': _speech_edges(run.stdout, duration) if config.speech_edges else []}
 
 
 def _identity(data: dict, status: dict | None, pair: AuditPair, entries: list[dict]) -> dict:
@@ -362,9 +413,59 @@ def _status_binding(data: dict, provenance: Path, status: dict | None,
     return evidence
 
 
+def _fragment_clock(row, duration, register):
+    """Verify constituent recordings and the PCM clock before mapping internal edges."""
+    parts = row.get('clips', [])
+    request = row.get('returned_request_evidence') or {}
+    if not isinstance(parts, list) or not isinstance(request, dict):
+        raise AuditError('Malformed voiceover clip evidence')
+    if not parts:
+        if request.get('kind') == 'teaching_aggregate_return':
+            raise AuditError('Missing constituent clips for anchored speech')
+        return []
+    rate = row.get('sample_rate')
+    if type(rate) is not int or rate <= 0:
+        raise AuditError('Missing or invalid clip sample rate')
+    result, cursor = [], 0
+    for index, part in enumerate(parts):
+        if (not isinstance(part, dict) or type(part.get('start_sample')) is not int
+                or part['start_sample'] != cursor or type(part.get('samples')) is not int
+                or part['samples'] <= 0):
+            raise AuditError(f'Invalid or discontinuous clip clock at fragment {index}')
+        cursor += part['samples']
+        silence = part.get('authored_silence', False)
+        if type(silence) is not bool or (silence and part.get('audio') is not None):
+            raise AuditError(f'Conflicting authored silence at fragment {index}')
+        if silence:
+            continue
+        result.append({'fragment_index': index, 'audio_sha256': register(part.get('audio')),
+                       'fragment_offset_seconds': part['start_sample'] / rate,
+                       'duration_seconds': part['samples'] / rate})
+    if not result or abs(cursor / rate - duration) > TIMING_TOLERANCE_SECONDS:
+        raise AuditError('Constituent clips disagree with voiceover duration')
+    return result
+
+
+def _internal_edges(occurrence, fragments):
+    """Keep the flag clock relative to the actual recording in the listening queue."""
+    for part in occurrence.get('fragments', []):
+        clip = fragments[part['audio_sha256']]
+        duration = part['duration_seconds']
+        if abs(clip['duration_seconds'] - duration) > TIMING_TOLERANCE_SECONDS:
+            raise AuditError('Probed fragment duration disagrees with the recorded sample count')
+        for edge in clip['speech_edges']:
+            # The assembled passage is already checked at its two outer edges.
+            if edge['edge'] == 'isolated_start' and part['fragment_index'] == 0:
+                continue
+            if edge['edge'] == 'active_tail' and part['fragment_index'] == occurrence['clip_count'] - 1:
+                continue
+            yield ({**part, **edge, 'assembled_audio_sha256': occurrence['audio_sha256']},
+                   [edge['edge'], 'fragment_edge'])
+
+
 def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
                 entries: list[dict] | None = None, detector=None) -> dict:
-    """Validate all evidence before decoding each distinct final audio once."""
+    """Validate all evidence before decoding each selected recording once."""
     config = config or AuditConfig()
     if not pairs:
         raise AuditError('No video/provenance pairs were selected')
@@ -372,7 +473,7 @@ def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
         from tools.course_catalog import load_catalog
         entries = load_catalog(check_inventory=False)[1]
     detector = detector or detect_silences
-    hashes, videos, audio, video_signatures = {}, {}, {}, {}
+    hashes, videos, audio, fragments, video_signatures = {}, {}, {}, {}, {}
 
     def verified(path, expected):
         path = Path(path).resolve()
@@ -397,6 +498,17 @@ def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
         if not isinstance(voiceovers, list) or not voiceovers:
             raise AuditError(f'No final voiceover evidence: {provenance}')
         occurrences = []
+
+        def register_fragment(source):
+            if not isinstance(source, dict) or not isinstance(source.get('path'), str):
+                raise AuditError(f'Invalid fragment audio reference: {provenance}')
+            digest = _expected_hash(source.get('sha256'), 'fragment audio')
+            path = verified(provenance.parent / source['path'], digest)
+            record = fragments.setdefault(digest, {'sha256': digest, 'paths': [], 'sha256_verified': True})
+            if str(path) not in record['paths']:
+                record['paths'].append(str(path))
+            return digest
+
         for index, row in enumerate(voiceovers):
             final = row.get('final_audio')
             if not isinstance(final, dict) or not isinstance(final.get('path'), str):
@@ -416,6 +528,9 @@ def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
                           'tracker_duration_seconds': duration, 'input_text': spoken,
                           'plain_text': ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', spoken)).split()),
                           'authored_pauses': parse_breaks(spoken, config.min_silence)}
+            if config.speech_edges:
+                occurrence['fragments'] = _fragment_clock(row, duration, register_fragment)
+                occurrence['clip_count'] = len(row.get('clips', []))
             occurrences.append(occurrence)
             clip = audio.setdefault(audio_hash, {'sha256': audio_hash, 'paths': [], 'sha256_verified': True})
             if str(audio_path) not in clip['paths']:
@@ -443,16 +558,26 @@ def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
         return digest, detector(Path(clip['paths'][0]), config)
 
     with ThreadPoolExecutor(max_workers=config.jobs) as pool:
-        for digest, result in pool.map(analyze, audio.items()):
-            audio[digest].update(result)
+        for digest, result in pool.map(analyze, (fragments | audio).items()):
+            if config.speech_edges and not isinstance(result.get('speech_edges'), list):
+                raise AuditError('Requested speech edge analysis is missing')
+            if digest in audio:
+                audio[digest].update(result)
+            if digest in fragments:
+                fragments[digest].update(duration_seconds=result['duration_seconds'],
+                                          speech_edges=result['speech_edges'])
     flags, affected = [], set()
     for video in videos.values():
         del video['_signature']
-        for occurrence in video['voiceovers']:
+        for recorded in video['voiceovers']:
+            occurrence = {k: v for k, v in recorded.items() if k not in ('fragments', 'clip_count')}
             clip = audio[occurrence['audio_sha256']]
             if abs(clip['duration_seconds'] - occurrence['tracker_duration_seconds']) > TIMING_TOLERANCE_SECONDS:
                 raise AuditError(f'Probed audio duration disagrees with tracker: {clip["paths"][0]}')
             events = [(tone, ['sustained_tone']) for tone in clip.get('tones', [])]
+            if config.speech_edges:
+                events.extend((edge, [edge['edge']]) for edge in clip['speech_edges'])
+                events.extend(_internal_edges(recorded, fragments))
             for interval in clip['intervals']:
                 pauses = occurrence['authored_pauses']
                 tags = ['boundary_silence' if interval['boundary'] else 'internal_silence']
@@ -466,21 +591,29 @@ def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
             for interval, tags in events:
                 if interval['requires_review']:
                     affected.add(occurrence['lesson_id'])
+                source = fragments[interval['audio_sha256']] if 'fragment_index' in interval else clip
+                start = occurrence['scene_start_seconds'] + interval.get('fragment_offset_seconds', 0)
                 flags.append({**occurrence, **interval, 'flags': tags,
-                              'clip_duration_seconds': clip['duration_seconds'],
-                              'video_start_seconds': occurrence['scene_start_seconds'] + interval['start_seconds'],
-                              'video_end_seconds': occurrence['scene_start_seconds'] + interval['end_seconds'],
+                              'clip_duration_seconds': source['duration_seconds'],
+                              'video_start_seconds': start + interval['start_seconds'],
+                              'video_end_seconds': start + interval['end_seconds'],
                               'video_path': video['video_path'], 'video_sha256': video['video_sha256'],
-                              'audio_paths': clip['paths'], 'provenance_paths': video['provenance_paths']})
-    flags.sort(key=lambda row: (row['number'], row['video_path'], row['voiceover_index'], row['start_seconds']))
+                              'audio_paths': source['paths'], 'provenance_paths': video['provenance_paths']})
+    flags.sort(key=lambda row: (row['number'], row['video_path'], row['voiceover_index'], row['video_start_seconds']))
     review = [row for row in flags if row['requires_review']]
     internal = [row for row in review if not row['boundary']]
     return {'schema_version': 1, 'status': 'review_required' if review else 'no_flags_detected',
             'listening': 'not_performed', 'pronunciation': 'not_assessed', 'release_ready': False,
             'parameters': asdict(config),
             'method': {'binding': 'Actual video SHA-256 matches artifact_binding.video_sha256; every final audio reference is hash-verified.',
-                       'selection': 'voiceovers[].final_audio only; decode once per unique verified audio SHA-256.',
+                       'selection': ('Final recordings and internal fragment edges at recorded sample offsets.'
+                                     if config.speech_edges else 'voiceovers[].final_audio only.'),
                        'filter': f'silencedetect=noise={config.noise_db:g}dB:d={config.min_silence:g}',
+                       'speech_edge_screen': {'enabled': config.speech_edges,
+                                              'frame_ms': EDGE_MS, 'min_consecutive_frames': 2,
+                                              'rms_above_dbfs': EDGE_MIN_DBFS, 'tail_ms': TAIL_MS,
+                                              'first_burst_ends_by_ms': FIRST_BURST_MS,
+                                              'min_following_pause_ms': FIRST_PAUSE_MS},
                        'tone_screen': {'mono_sample_rate_hz': TONE_RATE,
                                        'non_overlapping_hann_window_samples': TONE_FRAME,
                                        'min_consecutive_frames_same_peak_bin': TONE_MIN_FRAMES,
@@ -489,10 +622,11 @@ def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
                                        'peak_and_adjacent_bins_power_share_above': TONE_MIN_POWER_SHARE},
                        'boundary': 'Leading/trailing intervals are classified separately and still require review; neither boundary position nor a silent whole clip is an exemption.',
                        'authored_pauses': 'Explicit long or unquantified breaks are evidence, never automatic exemptions. No temporal alignment or listening is claimed.',
-                       'video_timestamps': 'Approximate: recorded scene audio start + clip-relative interval; encoded stream offsets are not independently measured.',
+                       'video_timestamps': 'Approximate: scene audio start + fragment offset if present + clip-relative interval. Encoded stream offsets are not independently measured.',
                        'timing_tolerance_seconds': TIMING_TOLERANCE_SECONDS,
                        'timing_validation': 'end-start and tracker duration, then probed clip and tracker duration, must agree within the codec/rounding tolerance.'},
             'limitations': ['Signal screening does not validate pronunciation or natural delivery.',
+                            'Edge flags may be ordinary speech or a deliberate pause. Listen before deciding.',
                             'The tone screen can miss short, changing or speech-like sounds and flag intentional tones. Times cover complete qualifying frames only.',
                             'Intentional scene waits outside final narration audio are not scanned.',
                             'No audio is modified; no automatic trim or release approval.'],
@@ -501,6 +635,10 @@ def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
                         'unique_final_audio_clips': len(audio), 'verified_audio_paths': sum(len(a['paths']) for a in audio.values()),
                         'clips_with_internal_silence': sum(any(i['requires_review'] and not i['boundary'] for i in a['intervals']) for a in audio.values()),
                         'unique_tone_intervals': sum(len(a.get('tones', [])) for a in audio.values()),
+                        'unique_speech_edge_intervals': sum(len(a.get('speech_edges', [])) for a in audio.values()),
+                        'unique_constituent_clips': len(fragments),
+                        'fragment_edge_occurrence_intervals': sum('fragment_index' in r for r in review),
+                        'speech_edge_occurrence_intervals': sum('edge' in r for r in review),
                         'tone_occurrence_intervals': sum('sustained_tone' in r['flags'] for r in review),
                         'unique_internal_intervals': sum(i['requires_review'] and not i['boundary']
                                                          for a in audio.values()
@@ -510,14 +648,15 @@ def audit_pairs(pairs: list[AuditPair], *, config: AuditConfig | None = None,
                         'boundary_occurrence_intervals': sum(r['boundary'] for r in flags),
                         'affected_lessons': sorted(affected), 'affected_lesson_count': len(affected)},
             'videos': sorted(videos.values(), key=lambda v: (v['number'], v['video_path'])),
-            'audio': list(audio.values()), 'flags': flags}
+            'audio': list(audio.values()), 'fragment_audio': list(fragments.values()), 'flags': flags}
 
 
 CSV_FIELDS = ['lesson_id', 'number', 'video_start_seconds', 'video_end_seconds',
               'voiceover_index', 'start_seconds', 'end_seconds', 'duration_seconds',
               'clip_duration_seconds', 'requires_review', 'boundary', 'flags', 'peak_hz',
               'input_text', 'plain_text', 'authored_pauses', 'video_sha256', 'audio_sha256',
-              'video_path', 'audio_paths', 'provenance_paths']
+              'video_path', 'audio_paths', 'provenance_paths', 'fragment_index',
+              'fragment_offset_seconds', 'assembled_audio_sha256']
 
 
 def write_report(report: dict, output: Path) -> None:

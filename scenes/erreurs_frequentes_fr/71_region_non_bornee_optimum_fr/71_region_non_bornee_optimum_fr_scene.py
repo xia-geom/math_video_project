@@ -83,8 +83,9 @@ class RegionNonBorneeOptimumFR(TeachingScene):
         self.explain(
             'Nous travaillons avec deux variables réelles, positives ou nulles, '
             'dont la somme vaut au moins deux. La région réalisable se prolonge '
-            'sans limite. Faut-il en déduire qu’aucun problème d’optimisation '
-            'ne peut y avoir de solution ?', constraints, domain, guess)
+            'sans limite. Est-ce suffisant pour conclure qu’aucune fonction '
+            'objectif ne peut atteindre un maximum ou un minimum sur cette région ?',
+            constraints, domain, guess)
         self.explain(
             'Gardons exactement les mêmes contraintes, mais changeons la '
             'fonction objectif et le sens de l’optimisation. Nous allons '
@@ -165,9 +166,9 @@ class RegionNonBorneeOptimumFR(TeachingScene):
         body = VGroup(diagram, notes).arrange(RIGHT, buff=0.65)
         self.new_page('Un minimum malgré la région non bornée', body)
         self.explain(
-            f'Minimisons d’abord x plus {tts.char("y")}. Les droites de niveau ont pour '
-            f'équation x plus {tts.char("y")} égale une constante. Faisons descendre '
-            'cette constante : la droite en pointillés se rapproche de l’origine.',
+            f'Cherchons le minimum de x plus {tts.char("y")}. Sur chaque droite de niveau, '
+            'cette somme est constante. Rapprochons la droite en pointillés de l’origine. '
+            'Jusqu’où peut-on diminuer la somme en gardant un point de la région ?',
             diagram, objective)
         self.play(level.animate.put_start_and_end_on(axes.c2p(0, 2), axes.c2p(2, 0)),
                   run_time=1.8)

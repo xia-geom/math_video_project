@@ -157,9 +157,10 @@ class TempsDoublementExistenceFR(TeachingScene):
             assumptions, reduction,
         )
         self.explain(
-            "Le logarithme de b est alors positif, tout comme celui de deux. "
-            "Le quotient donne bien un temps futur. Dans ce modèle continu, "
-            "il est unique et ne dépend pas de la valeur initiale positive.",
+            "Pour obtenir le temps de doublement, divisons le logarithme de deux "
+            "par celui de b. Les deux logarithmes sont strictement positifs. "
+            "Le temps obtenu est donc positif. Il est unique et ne dépend pas "
+            "de la valeur initiale positive.",
             result,
         )
 

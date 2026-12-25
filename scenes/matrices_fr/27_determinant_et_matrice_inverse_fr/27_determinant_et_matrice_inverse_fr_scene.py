@@ -149,10 +149,10 @@ SCRIPT = [
             "et la deuxième colonne est l'image du second. "
             "<bookmark mark='apply_a'/>Appliquons la transformation. "
             "Le carré devient un parallélogramme. "
-            "<bookmark mark='measure_area'/>Sa base vaut un et sa hauteur vaut deux : "
-            "son aire vaut donc deux. "
-            "<bookmark mark='name_det'/>La transformation multiplie les aires par deux. "
-            f"On écrit déterminant de {tts.char('A')} égal à deux."
+            "<bookmark mark='measure_area'/>Pour calculer son aire, multiplions la base, "
+            "qui mesure une unité, par la hauteur, qui en mesure deux. On obtient deux unités carrées. "
+            "<bookmark mark='name_det'/>La transformation double les aires et conserve l’orientation. "
+            f"Le déterminant de {tts.char('A')} vaut donc plus deux."
         ),
     },
     {

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import inspect
 import math
+import re
 from contextlib import contextmanager
 from unittest.mock import patch
 
@@ -10,7 +11,8 @@ from tools.tts import strip_ssml
 
 
 def _window(text, start, end, kind='explanation'):
-    words = ' '.join(strip_ssml(text).split())
+    spaced = re.sub(r'<(?:break|bookmark)\b[^>]*>', ' ', text)
+    words = ' '.join(strip_ssml(spaced).split())
     if not words or not (0 <= start <= end and math.isfinite(end)):
         raise ValueError('Invalid silent preview passage.')
     return dict(text=words, start=start, end=end, kind=kind)
@@ -40,7 +42,10 @@ def observe_preview(scene):
     def observed(*args, **kwargs):
         values = signature.bind(*args, **kwargs).arguments
         item = values.get('ssml') or next(iter(values.values()))
-        text = item['ssml'] if isinstance(item, dict) else item
+        text = item
+        if isinstance(item, dict):
+            # Some lessons apply the shared SSML envelope inside narrated().
+            text = item['ssml'] if 'ssml' in item else item['body']
         start = float(scene.renderer.time)
         with original(*args, **kwargs) as tracker:
             yield tracker

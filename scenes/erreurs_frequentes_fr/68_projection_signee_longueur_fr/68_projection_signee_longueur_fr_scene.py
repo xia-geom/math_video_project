@@ -217,8 +217,9 @@ class ProjectionSigneeLongueurFR(TeachingScene):
                       same, length, gap=0.48)
         self.explain(
             'Orientons maintenant la même droite vers la gauche. Le vecteur '
-            'unitaire devient moins un, zéro. La composante signée devient '
-            'plus trois : le projeté suit désormais le sens de référence.',
+            'unitaire a pour composantes moins un et zéro. La composante signée '
+            'vaut maintenant trois. Elle est positive car le projeté pointe vers la gauche, '
+            'dans le sens choisi.',
             reverse, component)
         self.explain(
             'Le vecteur projeté ne change pourtant pas : trois fois moins un, '
@@ -280,10 +281,11 @@ class ProjectionSigneeLongueurFR(TeachingScene):
             'Vérifions les deux conditions. Le projeté est un multiple de v : '
             'il est donc parallèle à la droite de projection.', parallel)
         self.explain(
-            'Le reste vaut quatre cinquièmes, moins deux cinquièmes. '
-            'Son produit avec un, deux vaut quatre cinquièmes moins quatre '
-            'cinquièmes, donc zéro. Ce contrôle confirme que nous avons '
-            'bien construit la projection orthogonale.', residual, check)
+            'Le vecteur restant a pour première composante quatre cinquièmes '
+            'et pour seconde composante moins deux cinquièmes. Son produit scalaire '
+            'avec v vaut quatre cinquièmes moins quatre cinquièmes, donc zéro. '
+            'Le reste est perpendiculaire à la direction choisie. Nous avons bien '
+            'la projection orthogonale.', residual, check)
 
     def _closing(self):
         play_lesson_closing(

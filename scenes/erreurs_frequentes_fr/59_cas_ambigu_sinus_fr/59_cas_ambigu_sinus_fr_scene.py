@@ -126,9 +126,10 @@ class CasAmbiguSinusFR(TeachingScene):
         caption = self.formula(r"AC=b=10,\qquad CB=a=7,\qquad h=5", 36)
         self.new_page("Deux positions pour le même côté", diagram, caption, gap=0.3)
         self.explain(
-            "Fixons A, le côté A C de longueur dix et la demi-droite sur laquelle "
-            "B doit se trouver. Le point B doit aussi être à distance sept de C. "
-            "Il appartient donc à ce cercle. La hauteur jusqu'à la droite vaut cinq.",
+            "Plaçons le segment A C de longueur dix. Cherchons le sommet B sur la "
+            "demi-droite qui forme un angle de trente degrés avec ce segment. "
+            "La hauteur issue de C vaut cinq. Comme B doit être à sept unités de C, "
+            "traçons le cercle de centre C et de rayon sept.",
             base, known_side, angle, centers, labels, altitude, caption,
         )
         self.play(Create(circle), run_time=1.3)
@@ -173,8 +174,8 @@ class CasAmbiguSinusFR(TeachingScene):
             fixed, none,
         )
         self.explain(
-            f"Si {tts.char('a')} vaut exactement cinq, le cercle est tangent à la demi-droite. "
-            "L'angle B vaut quatre-vingt-dix degrés et C vaut soixante degrés. "
+            f"Quand le côté {tts.char('a')} mesure exactement cinq, le cercle est tangent à la demi-droite. "
+            "L'angle B vaut quatre-vingt-dix degrés et l'angle C vaut soixante degrés. "
             "Cette fois, nous obtenons un seul triangle.",
             tangent, note,
         )

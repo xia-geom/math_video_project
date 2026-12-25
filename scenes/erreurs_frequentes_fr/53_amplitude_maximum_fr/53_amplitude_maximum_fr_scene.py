@@ -69,8 +69,8 @@ class AmplitudeMaximumFR(TeachingScene):
         question = self.words('À partir de quelle hauteur mesure-t-on ?', 30)
         self.new_page('Amplitude ou maximum ?', function, guesses, question, gap=0.65)
         self.explain(
-            'Dans cette formule, nous voyons moins quatre devant le cosinus, puis '
-            'plus deux. L’amplitude est-elle moins quatre ? Le maximum est-il '
+            'On multiplie le cosinus de trois x par moins quatre, puis on ajoute '
+            'deux au résultat. L’amplitude est-elle moins quatre ? Le maximum est-il '
             'quatre ? Ces réponses confondent le coefficient, la distance '
             'd’oscillation et la hauteur maximale.', function, guesses)
         self.explain(

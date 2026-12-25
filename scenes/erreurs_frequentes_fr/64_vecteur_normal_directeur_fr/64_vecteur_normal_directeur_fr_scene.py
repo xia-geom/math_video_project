@@ -212,10 +212,11 @@ class VecteurNormalDirecteurFR(TeachingScene):
         self.new_page("Choisir puis vérifier les vecteurs", line, normal, direction,
                       check, multiples, gap=0.32)
         self.explain(
-            "Les coefficients A et B donnent un normal. Pour obtenir un "
-            "directeur, échangeons les deux composantes et changeons le signe "
-            "de l'une : moins B, A. Le produit scalaire vaut moins A B "
-            "plus B A, donc zéro. Dans notre exemple, cela donne trois, deux.",
+            "Les coefficients A et B sont les composantes d’un vecteur normal. "
+            "Pour construire un vecteur directeur, prenons l’opposé de B comme première "
+            "composante et A comme seconde. Dans notre exemple, on obtient trois pour la "
+            "première composante et deux pour la seconde. Les deux produits dans le calcul "
+            "du produit scalaire sont opposés. Leur somme est donc nulle.",
             line, normal, direction, check,
         )
         self.explain(

@@ -146,6 +146,13 @@ def test_archived_exclusions_are_exact_digests_of_catalogued_lessons():
     for prefix, identity in [('5e95238c0cb7', 'variables_et_polynomes'),
                              ('6b5cb6bdfa15', 'operations_sur_les_vecteurs'),
                              ('a4dc5c5320a6', 'elimination_variables'),
-                             ('b89c6c7dc03b', 'regle_cramer')]:
+                             ('b89c6c7dc03b', 'regle_cramer'),
+                             ('8b6ba0cee833', 'arrondi_optimum_entier'),
+                             ('602f720507ba', 'domaine_condensation_logarithmes'),
+                             ('0fe964eea92e', 'vecteur_normal_directeur'),
+                             ('44dbcb1fda17', 'determinant_et_matrice_inverse'),
+                             ('5853f0fd174b', 'extrema_demi_periode'),
+                             ('3aff9ee0e624', 'regle_cramer'),
+                             ('6309df2ba118', 'refroidissement_ecart_equilibre')]:
         assert [name for digest, name in REJECTED_AUDIO.items()
                 if digest.startswith(prefix)] == [identity]

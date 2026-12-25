@@ -15,6 +15,7 @@ from tools.narration_quality import (
     AuditConfig,
     AuditError,
     AuditPair,
+    _speech_edges,
     _sustained_tones,
     audit_pairs,
     detect_silences,
@@ -286,6 +287,149 @@ def test_cli_review_exit_code_errors_and_immutable_output(tmp_path, monkeypatch,
     assert cli.main(argv) == 1
     assert json.loads((tmp_path / 'error-audit/report.json').read_text())['status'] == 'error'
     capsys.readouterr()
+
+
+def test_speech_edges_distinguish_a_short_end_sound_and_an_isolated_start():
+    # Two 5 ms frames at the end are enough to request a listen. An isolated
+    # impulse, an ordinary padded ending or low background noise are not.
+    quiet = np.zeros(12000, dtype='<i2')
+    burst = np.full(2400, 9000, dtype='<i2')
+    normal = np.concatenate([np.tile(burst, 4), quiet])
+    assert _speech_edges(normal.tobytes(), 1.8) == []
+    for tiny in (np.full(60, 4000, dtype='<i2'), np.full(120, 15, dtype='<i2')):
+        assert _speech_edges(normal.tobytes() + tiny.tobytes(), 1.81) == []
+    both = np.concatenate([burst, quiet, burst, quiet, burst[:120]])
+    events = _speech_edges(both.tobytes(), 2.47)
+    assert [r['edge'] for r in events] == ['isolated_start', 'active_tail']
+    assert all(r['requires_review'] and r['boundary'] for r in events)
+    assert events[0]['end_seconds'] == pytest.approx(0.2)
+    assert events[1]['end_seconds'] == pytest.approx(2.41)  # decoded audio, excluding container padding
+    assert events[1]['duration_seconds'] == pytest.approx(0.15)
+    assert _speech_edges(burst.tobytes() + quiet.tobytes(), 1.2) == []
+    assert _speech_edges(quiet.tobytes(), 1) == []
+    with pytest.raises(AuditError):
+        _speech_edges(b'\0', 1)
+    with pytest.raises(AuditError):
+        AuditConfig(speech_edges=1)
+
+
+def test_requested_edge_scan_requires_real_results(tmp_path):
+    pair = fixture_pair(tmp_path)
+    with pytest.raises(AuditError, match='edge analysis'):
+        audit_pairs([pair], entries=ENTRIES, config=AuditConfig(speech_edges=True),
+                    detector=lambda *_: {'duration_seconds': 10, 'intervals': []})
+
+
+def _anchored(pair):
+    data = json.loads(pair.provenance.read_text())
+    part = pair.provenance.parent / 'fragment.wav'
+    part.write_bytes(b'constituent audio')
+    ref = {'path': part.name, 'sha256': sha256(part)}
+    row, = data['voiceovers']
+    row.update(sample_rate=48000, returned_request_evidence={'kind': 'teaching_aggregate_return'},
+               clips=[{'start_sample': 0, 'samples': 216000, 'audio': ref},
+                      {'start_sample': 216000, 'samples': 48000, 'authored_silence': True},
+                      {'start_sample': 264000, 'samples': 216000, 'audio': ref}])
+    pair.provenance.write_text(json.dumps(data))
+    return data
+
+
+def test_internal_edges_keep_the_original_clip_and_its_position_in_the_movie(tmp_path):
+    from tools.listening_review import records
+
+    pair = fixture_pair(tmp_path)
+    data = _anchored(pair)
+    calls = []
+
+    def detect(path, config):
+        calls.append(path.name)
+        if path.name == 'clip.wav':
+            return {'duration_seconds': 10.0, 'intervals': [], 'speech_edges': []}
+        return {'duration_seconds': 4.5, 'intervals': [], 'speech_edges': [
+            {'edge': edge, 'start_seconds': begin, 'end_seconds': end,
+             'duration_seconds': end - begin, 'boundary': True, 'requires_review': True}
+            for edge, begin, end in [('isolated_start', 0, .2), ('active_tail', 4.35, 4.5)]]}
+
+    report = audit_pairs([pair], entries=ENTRIES, config=AuditConfig(speech_edges=True), detector=detect)
+    assert sorted(calls) == ['clip.wav', 'fragment.wav']
+    assert report['summary']['unique_final_audio_clips'] == 1
+    assert report['summary']['unique_constituent_clips'] == 1
+    assert report['summary']['fragment_edge_occurrence_intervals'] == 2
+    assert report['status'] == 'review_required'
+    first, second = report['flags']
+    assert (first['fragment_index'], second['fragment_index']) == (0, 2)
+    assert first['video_start_seconds'] == pytest.approx(9.35)
+    assert first['video_end_seconds'] == pytest.approx(9.5)
+    assert second['fragment_offset_seconds'] == pytest.approx(5.5)
+    assert second['video_start_seconds'] == pytest.approx(10.5)
+    assert second['video_end_seconds'] == pytest.approx(10.7)
+    assert second['audio_sha256'] == sha256(pair.provenance.parent / 'fragment.wav')
+    assert first['assembled_audio_sha256'] == data['voiceovers'][0]['final_audio']['sha256']
+    assert second['flags'] == ['isolated_start', 'fragment_edge']
+    write_report(report, tmp_path / 'audit')
+    # The listening queue validates source and video clocks independently.
+    records(report, sha256(tmp_path / 'audit/report.json'), ['first_lesson'])
+    calls.clear()
+    assert not audit_pairs([pair], entries=ENTRIES, detector=detect)['flags']
+    assert calls == ['clip.wav']
+
+
+@pytest.mark.parametrize('damage', ['hash', 'clock', 'duration', 'silence', 'missing', 'rate', 'sample_count'])
+def test_fragment_audit_checks_all_the_evidence_before_decoding(tmp_path, damage):
+    pair = fixture_pair(tmp_path)
+    data = _anchored(pair)
+    row, = data['voiceovers']
+    parts = row['clips']
+    if damage == 'hash':
+        (pair.provenance.parent / 'fragment.wav').write_bytes(b'changed')
+    elif damage == 'clock':
+        parts[2]['start_sample'] -= 1
+    elif damage == 'duration':
+        parts[-1]['samples'] += 48000
+    elif damage == 'silence':
+        parts[0]['authored_silence'] = True
+    elif damage == 'missing':
+        del row['clips']
+    elif damage == 'rate':
+        row['sample_rate'] = False
+    elif damage == 'sample_count':
+        parts[0]['samples'] = -1
+    pair.provenance.write_text(json.dumps(data))
+    with pytest.raises(AuditError):
+        audit_pairs([pair], entries=ENTRIES, config=AuditConfig(speech_edges=True),
+                    detector=lambda *_: pytest.fail('decoded unverified audio'))
+
+
+def test_edges_reject_a_recording_with_the_wrong_fragment_duration(tmp_path):
+    pair = fixture_pair(tmp_path)
+    _anchored(pair)
+    with pytest.raises(AuditError, match='fragment duration'):
+        audit_pairs([pair], entries=ENTRIES, config=AuditConfig(speech_edges=True),
+                    detector=lambda *_: {'duration_seconds': 10, 'intervals': [], 'speech_edges': []})
+
+
+@pytest.mark.skipif(not shutil.which('ffmpeg') or not shutil.which('ffprobe'), reason='ffmpeg/ffprobe unavailable')
+def test_short_end_sound_has_its_own_review_flag_and_video_clock(tmp_path):
+    # A 60 ms final sound cannot be identified by the 320 ms sustained-tone test.
+    raw = np.concatenate([_sine(125, 118), np.zeros(6000), _sine(1000, 1)[:720]])
+    assert len(raw) == 120000
+    buffer = io.BytesIO()
+    with wave.open(buffer, 'wb') as wav:
+        wav.setparams((1, 2, 12000, 0, 'NONE', 'not compressed'))
+        wav.writeframes(raw.astype('<i2').tobytes())
+    pairs = [fixture_pair(tmp_path, n, audio=buffer.getvalue()) for n in (1, 2)]
+    report = audit_pairs(pairs, entries=ENTRIES, config=AuditConfig(speech_edges=True))
+    assert report['summary']['unique_speech_edge_intervals'] == 1
+    assert report['summary']['unique_tone_intervals'] == 0
+    assert report['summary']['speech_edge_occurrence_intervals'] == 2
+    assert report['summary']['internal_occurrence_intervals'] == 0
+    assert report['status'] == 'review_required' and not report['release_ready']
+    assert all(f['flags'] == ['active_tail'] and f['boundary'] for f in report['flags'])
+    assert report['flags'][0]['video_start_seconds'] == pytest.approx(14.85)
+    assert report['flags'][0]['video_end_seconds'] == pytest.approx(15)
+    write_report(report, tmp_path / 'edges')
+    assert 'active_tail' in (tmp_path / 'edges/review.csv').read_text()
+    assert not audit_pairs(pairs, entries=ENTRIES)['flags']
 
 
 @pytest.mark.skipif(not shutil.which('ffmpeg') or not shutil.which('ffprobe'), reason='ffmpeg/ffprobe unavailable')

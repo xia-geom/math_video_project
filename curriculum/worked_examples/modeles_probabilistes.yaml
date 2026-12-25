@@ -7,16 +7,16 @@ examples:
   intro_seconds: 6
   steps:
   - math: 'P(PP)=P(PF)=P(FP)=P(FF)=\frac14'
-    narration: 'Chaque résultat de la première pièce se combine avec deux résultats de la seconde. Le modèle équilibré et indépendant attribue une probabilité d’un quart à chacune des quatre paires. C’est cette hypothèse qui autorise ensuite le comptage.'
+    narration: 'Pour chaque résultat de la première pièce, la seconde peut montrer pile ou face. Les pièces sont équilibrées et les résultats indépendants. Pour chaque paire, on multiplie un demi par un demi. On obtient un quart. Les quatre issues ont donc le même poids.'
     reading_seconds: 10
-  - math: 'P(\text{exactement un pile})=P(PF)+P(FP)=\frac12'
-    narration: 'Exactement un pile correspond à deux issues distinctes : pile-face et face-pile. Les événements sont disjoints ; leurs probabilités s’additionnent. On obtient une moitié. Il faut bien distinguer exactement un pile d’au moins un pile.'
+  - math: 'P(\text{pile exactement une fois})=P(PF)+P(FP)=\frac12'
+    narration: 'Pour obtenir pile exactement une fois, la première pièce peut montrer pile et la seconde face, ou bien la première peut montrer face et la seconde pile. Ces deux issues sont disjointes. Un quart plus un quart donne un demi. Que changerait la consigne « au moins une fois » ?'
     reading_seconds: 10
-  - math: 'P(\text{au moins un pile})=1-P(FF)=\frac34'
-    narration: 'L’événement contraire est plus facile à décrire : aucun pile, donc face sur les deux pièces. Sa probabilité vaut un quart. Soustraire cette valeur à un donne trois quarts et évite d’oublier le cas de deux piles.'
+  - math: 'P(\text{pile au moins une fois})=1-P(FF)=\frac34'
+    narration: 'Obtenir pile au moins une fois inclut aussi le cas où les deux pièces montrent pile. Une seule issue est exclue, celle où les deux pièces montrent face. Elle a une probabilité d’un quart. Un moins un quart donne trois quarts.'
     reading_seconds: 10
   - math: 'P(N=0)=\frac14,\quad P(N=1)=\frac12,\quad P(N=2)=\frac14'
-    narration: 'Si l’on observe seulement le nombre de piles, les trois valeurs possibles ne sont plus équiprobables. La valeur un regroupe deux issues élémentaires, tandis que zéro et deux n’en regroupent qu’une chacune. Le regroupement change les poids.'
+    narration: 'Appelons N le nombre de pièces qui montrent pile. Une seule issue donne zéro, deux issues donnent un et une seule issue donne deux. Ainsi les trois valeurs possibles de N ne sont pas équiprobables.'
     reading_seconds: 11
   - math: 'P(N=2)=\frac14\ne\frac13'
     narration: 'Trois valeurs possibles ne signifient donc pas automatiquement une probabilité d’un tiers pour chacune. Il faut revenir au modèle de l’expérience. Ce contre-exemple montre pourquoi l’univers observé et les probabilités attribuées doivent être précisés ensemble.'

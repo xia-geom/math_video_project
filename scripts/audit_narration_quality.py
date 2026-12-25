@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Screen hash-bound narration audio offline for long silences and sustained tones.
+"""Screen narration for long silences, sustained tones and optional speech edge issues.
 
 Modes: --videos-root + --provenance-root [--video-glob '*.mp4'];
 --manifest pairs.json; or --provenance provenance.json [--video video.mp4].
@@ -42,7 +42,10 @@ def main(argv=None) -> int:
                         help='Minimum silence in seconds (default 2). The tone screen runs independently.')
     parser.add_argument('--boundary-tolerance', type=float, default=0.25)
     parser.add_argument('--jobs', type=int, default=4)
-    parser.add_argument('--fail-on-review', action='store_true', help='Exit 2 when silence or tone intervals need review, including at clip boundaries.')
+    parser.add_argument('--speech-edges', action='store_true',
+                        help='Review isolated starts and the last 150 ms of padded speech, including '
+                             'internal joins when provenance records the constituent clips.')
+    parser.add_argument('--fail-on-review', action='store_true', help='Exit 2 when an audio interval needs review.')
     args = parser.parse_args(argv)
     if bool(args.videos_root) != bool(args.provenance_root):
         parser.error('--videos-root and --provenance-root must be supplied together')
@@ -51,7 +54,8 @@ def main(argv=None) -> int:
     try:
         if args.output.exists():
             raise AuditError(f'Output already exists; choose a new directory: {args.output}')
-        config = AuditConfig(args.noise_db, args.min_silence, args.boundary_tolerance, args.jobs)
+        config = AuditConfig(args.noise_db, args.min_silence, args.boundary_tolerance, args.jobs,
+                             speech_edges=args.speech_edges)
         if args.videos_root:
             pairs = discover_pairs(args.videos_root, args.provenance_root, args.video_glob)
         elif args.manifest:

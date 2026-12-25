@@ -253,11 +253,10 @@ class RefroidissementEcartEquilibreFR(TeachingScene):
             positive, above,
         )
         self.explain(
-            "Atteindre exactement vingt degrés exigerait un écart nul, "
-            "ce que l'exponentielle ne produit pas. Passer sous vingt demanderait "
-            "un écart négatif, également impossible. Le modèle s'approche de "
-            "l'équilibre autant que l'on veut, sans l'atteindre à un instant fini. "
-            "Une mesure arrondie à vingt degrés ne contredit pas cette distinction mathématique.",
+            "Un thermomètre peut pourtant afficher vingt degrés si la mesure est arrondie. "
+            "Dans le modèle, atteindre exactement vingt degrés exigerait un écart nul. "
+            "Passer sous vingt degrés exigerait un écart négatif. Ces deux cas sont impossibles "
+            "à un instant fini, même quand la température est très proche de l’équilibre.",
             unreachable, below, hold=1.6,
         )
 

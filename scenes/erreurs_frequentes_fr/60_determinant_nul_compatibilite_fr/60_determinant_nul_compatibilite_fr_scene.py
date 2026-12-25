@@ -161,7 +161,8 @@ class DeterminantNulCompatibiliteFR(TeachingScene):
         self.new_page("Décrire l'infinité de solutions", remaining, parameter, solution, gap=0.45)
         self.explain(
             "Choisissons librement la valeur de x et appelons-la t. "
-            f"La première équation détermine alors {tts.char('y')} : un moins deux t, divisé par trois. "
+            f"Pour trouver {tts.char('y')}, soustrayons deux fois t à un, "
+            "puis divisons le résultat par trois. "
             "Chaque réel t donne une solution différente.",
             remaining, parameter,
         )
@@ -176,8 +177,8 @@ class DeterminantNulCompatibiliteFR(TeachingScene):
         all_real = self.formula(r"\text{Ces deux égalités sont vraies pour tout }t\in\mathbb R.", 36)
         self.new_page("Contrôler dans les deux équations", first_check, second_check, all_real, gap=0.65)
         self.explain(
-            f"Vérifions en remplaçant x par t et {tts.char('y')} par un moins deux t, "
-            "divisé par trois. Dans la première équation, le membre de gauche "
+            f"Remplaçons x par t et {tts.char('y')} par la fraction de numérateur "
+            "un moins deux t et de dénominateur trois. Dans la première équation, le membre de gauche "
             "vaut un. Dans la seconde, il vaut deux. Les deux égalités "
             "sont vraies pour toute valeur réelle de t.",
             first_check, second_check, all_real,

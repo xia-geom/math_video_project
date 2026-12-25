@@ -35,7 +35,7 @@ from tools.course_review import (  # noqa: E402
     signature,
 )
 
-SHARED = ('tools/teaching_layout.py', 'tools/teaching_voiceover.py', 'tools/tts.py',
+SHARED = ('tools/teaching_layout.py', 'tools/teaching_voiceover.py', 'tools/rejected_audio.py', 'tools/tts.py',
           'tools/branding.py', 'assets/branding/uqam_logo.png', 'pyproject.toml',
           'tools/course_timing.py', 'curriculum/duration_policy.yaml', *TEACHING_REQUIREMENTS)
 

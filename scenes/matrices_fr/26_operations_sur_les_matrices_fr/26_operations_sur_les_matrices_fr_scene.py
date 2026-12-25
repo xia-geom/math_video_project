@@ -127,8 +127,10 @@ SCRIPT = [
     {
         "ssml": tts.ssml(
             f"Appliquons maintenant {tts.char('A')}, puis {tts.char('B')}. "
-            f"<bookmark mark='first_action'/>Après {tts.char('A')}, le point arrive en trois, deux. "
-            f"<bookmark mark='second_action'/>{tts.char('B')} double ensuite la hauteur et donne trois, quatre. "
+            f"<bookmark mark='first_action'/>La matrice {tts.char('A')} ajoute l’ordonnée à l’abscisse. "
+            "Les nouvelles coordonnées sont trois et deux. "
+            f"<bookmark mark='second_action'/>La matrice {tts.char('B')} double ensuite l’ordonnée "
+            "et conserve l’abscisse. On obtient trois et quatre. "
             f"<bookmark mark='composition_name'/>La transformation complète s'écrit {tts.char('B')} {tts.char('A')}, "
             "car la matrice de droite agit en premier."
         ),

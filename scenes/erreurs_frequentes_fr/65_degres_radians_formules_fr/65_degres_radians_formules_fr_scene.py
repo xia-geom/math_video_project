@@ -93,8 +93,8 @@ class DegresRadiansFormulesFR(TeachingScene):
             'Sur un cercle de rayon six centimètres, un point tourne de '
             'soixante degrés. Un élève utilise la formule longueur égale rayon '
             'fois angle et trouve trois cent soixante centimètres. Le calcul '
-            'arithmétique est correct. Mais peut-on y remplacer l’angle par '
-            'le nombre soixante ?', data, attempted, hold=2,
+            'arithmétique est correct. Dans quelle unité faut-il exprimer '
+            'l’angle pour appliquer cette formule ?', data, attempted, hold=2,
         )
         self.explain(
             'Le tour complet mesure seulement douze pi centimètres, soit '

@@ -92,7 +92,8 @@ class ExtremaDemiPeriodeFR(TeachingScene):
             assumption, maximum, minimum,
         )
         self.explain(
-            "Les deux instants sont séparés de six virgule deux heures. "
+            "De trois heures à neuf virgule deux heures, il s’écoule six virgule deux heures. "
+            "Les deux dixièmes d’heure représentent douze minutes. "
             "Mais un sommet et un creux sont deux états opposés. "
             "Cette différence de temps représente-t-elle vraiment un cycle complet ?",
             question,

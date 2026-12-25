@@ -173,11 +173,10 @@ class ReciproqueInverseNumeriqueFR(TeachingScene):
             inverse, reciprocal, hold=2,
         )
         self.explain(
-            'En cinq tiers, h demanderait une division par zéro. '
-            'Mais la réciproque peut parfaitement recevoir cinq '
-            'tiers comme entrée : elle renvoie vingt neuvièmes. '
-            'L’existence d’une valeur dans l’un des domaines '
-            'ne décide pas de son existence dans l’autre.',
+            'Pour x égal à cinq tiers, la fonction f vaut zéro. La fonction h '
+            'est donc indéfinie en ce point, car on ne peut pas diviser par zéro. '
+            'La fonction réciproque de f accepte pourtant cette même entrée '
+            'et renvoie vingt sur neuf. Les deux domaines sont différents.',
             zero, allowed, hold=2,
         )
 
@@ -190,8 +189,9 @@ class ReciproqueInverseNumeriqueFR(TeachingScene):
                       inverse_check, reciprocal_label, reciprocal_check, gap=0.55)
         self.explain(
             'Le contrôle de la réciproque est une composition. '
-            'Appliquer f puis sa réciproque redonne x; appliquer '
-            f'la réciproque puis f redonne {tts.char("y")}. Ici les deux '
+            'En partant de x, on applique f puis sa réciproque pour retrouver x. '
+            f'En partant de {tts.char("y")}, on applique la réciproque puis f '
+            f'pour retrouver {tts.char("y")}. Ici les deux '
             'identités sont valables pour tous les réels.',
             inverse_label, inverse_check, hold=2,
         )
