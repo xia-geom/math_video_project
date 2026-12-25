@@ -286,10 +286,10 @@ class PeriodeLongueurOndeFR(TeachingScene):
 
     def _self_check(self):
         model = self.formula(r"y(x,t)=3\sin\left(\frac{2\pi}{5}x-4\pi t\right)", 47)
-        units = self.words("x et y en mètres ; t en secondes.", 29)
+        units = self.words("Cahier A.5, question A · x et y en mètres, t en secondes.", 29)
         first = self.words("Longueur d'onde, période, vitesse et sens ?", 29)
         second = self.words("Amplitude et fréquence ?", 29)
-        self.new_page("À vous : le modèle du cahier", model, units, first, second, gap=0.45)
+        self.new_page("À vous : caractériser l’onde", model, units, first, second, gap=0.45)
         self.explain(
             "À vous, avec la question A de la section A point cinq du cahier, dans l’annexe A. "
             "Repérez séparément le coefficient de x et celui du temps. "

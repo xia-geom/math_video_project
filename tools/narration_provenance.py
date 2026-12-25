@@ -25,7 +25,7 @@ def digest(path):
 
 def narration_tooling_hashes(root):
     return {name: digest(Path(root) / name) for name in (
-        'tools/narration_provenance.py', 'scripts/render_narrated_review.py')}
+        'tools/narration_provenance.py', 'scripts/render_narrated_review.py', 'tools/course_captions.py')}
 
 
 def validate_narration_tooling(recorded, root):

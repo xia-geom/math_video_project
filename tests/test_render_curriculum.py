@@ -229,6 +229,9 @@ def master(tmp_path, monkeypatch):
     source.parent.mkdir(parents=True)
     source.write_text("import shared\n")
     (tmp_path / "shared.py").write_text("version = 1\n")
+    for name in ("tools/course_captions.py", "scripts/render.sh"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("test renderer")
     entry.source_video.parent.mkdir(parents=True)
     entry.source_video.write_bytes(b"older")
     entry.source_subtitle.write_text(CAPTION, encoding="utf-8")
@@ -247,6 +250,7 @@ def test_resume_uses_fresh_masters_bound_to_lesson_voice_and_captions(master, mo
     def render(command, *, cwd, env):
         assert env["RENDER_SKIP_DRIVE_COPY"] == "1"
         assert env["RENDER_PYTHON"] == sys.executable
+        assert env["RENDER_COURSE_CAPTIONS"] == "1"
         calls.append(command)
         staged = master.source_video.with_suffix(".new")
         staged.write_bytes(b"current")
@@ -263,7 +267,8 @@ def test_resume_uses_fresh_masters_bound_to_lesson_voice_and_captions(master, mo
         monkeypatch.setenv(name, value)
         assert "stale" in module.validate_delivery(master, "qh")[0]
         monkeypatch.delenv(name)
-    for path in (master.source_video, master.source_subtitle, module.PROJECT_ROOT / "shared.py"):
+    for path in (master.source_video, master.source_subtitle, module.PROJECT_ROOT / "shared.py",
+                 module.PROJECT_ROOT / "tools/course_captions.py", module.PROJECT_ROOT / "scripts/render.sh"):
         previous = path.read_bytes()
         path.write_bytes(previous + b"\n")
         assert "stale" in module.validate_delivery(master, "qh")[0]

@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.teaching_revision.labels import check_label_changes  # noqa: E402
 from tools import tts  # noqa: E402
+from tools.course_captions import caption_groups  # noqa: E402
 from tools.course_catalog import load_catalog  # noqa: E402
 from tools.course_review import input_hashes, signature  # noqa: E402
 
@@ -47,6 +48,8 @@ def passage(text, caption):
     spoken = ' '.join(f['text'] for f in fragments if f['text'])
     if not spoken:
         raise ValueError('Empty prepared passage.')
+    for fragment, (_, cues) in zip(fragments, caption_groups(text, caption), strict=True):
+        fragment['caption_cues'] = cues
     return {'ssml': text, 'sha256': hashlib.sha256(text.encode()).hexdigest(),
             'caption': caption, 'prepared': spoken, 'fragments': fragments, 'waits': []}
 

@@ -81,13 +81,13 @@ class TrigonometrieTriangleFR(TeachingScene):
                          self.formula('5', 32).next_to(hypotenuse.get_center(), UP + LEFT, buff=0.18),
                          self.formula(r'\theta', 30).move_to([-1.12, -0.8, 0]))
         self.new_page('Un triangle rectangle, un angle choisi', diagram)
-        self.explain('Voici un triangle rectangle dont les côtés mesurent trois, quatre et cinq. L’angle theta est celui situé à gauche, pas l’angle droit.', diagram, hold=5)
+        self.explain('Voici un triangle rectangle dont les côtés mesurent trois, quatre et cinq. Appelons thêta l’angle aigu situé à gauche.', diagram, hold=5)
 
         a = self.words('Hypoténuse : côté opposé à l’angle droit.')
         b = self.words('Opposé et adjacent : par rapport à l’angle choisi.')
         self.new_page('Nommer les côtés sans ambiguïté', a, b)
         self.explain('L’hypoténuse est le côté de longueur cinq. C’est toujours le côté opposé à l’angle droit.', a, hold=4)
-        self.explain('Pour notre angle theta, le côté opposé mesure trois. Le côté adjacent, autre que l’hypoténuse, mesure quatre. Si l’on change d’angle aigu, les rôles opposé et adjacent s’échangent.', b, hold=5)
+        self.explain('Pour l’angle thêta, le côté opposé mesure trois. Le côté adjacent, autre que l’hypoténuse, mesure quatre. Si l’on change d’angle aigu, les rôles opposé et adjacent s’échangent.', b, hold=5)
 
         play_chapter_outline(self, CHAPTERS, 1, 'Construisons les trois rapports trigonométriques.', narration=narration)
         a = self.formula(r'\sin\theta=\frac{\text{opposé}}{\text{hypoténuse}}=\frac35', 40)

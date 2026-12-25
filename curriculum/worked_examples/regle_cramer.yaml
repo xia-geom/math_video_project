@@ -7,7 +7,7 @@ examples:
   intro_seconds: 6
   steps:
   - math: 'D=\begin{vmatrix}3&-2\\1&1\end{vmatrix}=3-(-2)=5'
-    narration: 'Le déterminant vaut trois fois un, moins le produit moins deux fois un. Soustraire un produit négatif revient ici à ajouter deux. Comme cinq n’est pas nul, la solution existe et elle est unique.'
+    narration: 'Le produit sur la diagonale principale vaut trois. Sur l’autre diagonale, on multiplie moins deux par un et on obtient moins deux. En soustrayant ce second produit, on ajoute donc deux à trois. Le déterminant vaut cinq. Il est non nul, donc le système admet une solution unique.'
     reading_seconds: 10
   - math: 'D_x=\begin{vmatrix}7&-2\\4&1\end{vmatrix}=7+8=15'
     narration: 'Pour x, nous remplaçons la première colonne par les seconds membres sept et quatre. La colonne de <say-as interpret-as="characters">y</say-as>, moins deux et un, reste inchangée. Le calcul donne quinze. Vérifiez la position des nombres avant de calculer.'

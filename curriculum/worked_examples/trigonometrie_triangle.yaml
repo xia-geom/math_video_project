@@ -30,7 +30,7 @@ examples:
     narration: 'La tangente relie le côté opposé au côté adjacent. Elle convient donc directement ici. Utiliser le sinus serait possible plus tard, mais ferait intervenir une hypoténuse encore inconnue et compliquerait inutilement la première étape.'
     reading_seconds: 10
   - math: 'h=6\tan30^\circ=\frac6{\sqrt3}=2\sqrt3'
-    narration: 'La tangente de trente degrés vaut un sur racine de trois. Le côté opposé mesure donc deux racines de trois. Nous gardons cette forme exacte pour éviter que des arrondis successifs dégradent les vérifications suivantes.'
+    narration: 'La tangente de trente degrés est l’inverse de la racine carrée de trois. On divise donc six par la racine carrée de trois. En multipliant le numérateur et le dénominateur par cette même racine, on obtient deux racines de trois. Gardons cette valeur exacte pour la suite.'
     reading_seconds: 10
   - math: '\cos30^\circ=\frac6c\quad\Longrightarrow\quad c=4\sqrt3'
     narration: 'Le cosinus permet maintenant de trouver l’hypoténuse c. Attention à la position de l’inconnue au dénominateur : on ne multiplie pas simplement six par le cosinus. On obtient quatre racines de trois.'

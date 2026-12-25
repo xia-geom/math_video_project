@@ -162,8 +162,36 @@ def test_worked_examples_and_practice_use_the_same_pronunciation_contract():
     assert speech
     for text in speech:
         _check_authored_speech(text)
+        assert not re.search(r'\b(?:arcsin|arccos|arctan)\b', text, re.IGNORECASE), text
     for natural in ('Il n’y a pas toujours', 'y compris au milieu'):
         assert any(natural in text for text in speech)
         assert any(natural in tts.prepare_math_speech(text) for text in speech)
     assert any('l’abscisse vaut trois et l’ordonnée vaut deux' in text for text in speech)
     assert not any(re.search(r'\b(quatre-un|deux-trois|trois-deux)\b', text) for text in speech)
+
+
+def test_inverse_trig_exercise_uses_complete_names_but_keeps_display_notation():
+    questions = yaml.safe_load((ROOT / 'curriculum/practice_questions.yaml').read_text(encoding='utf-8'))
+    exercise = questions['questions']['fonctions_trigonometriques_inverses']
+    step = exercise['steps'][0]
+    assert r'\arccos' in step['math']
+    for line in (exercise['prompt'], step['narration']):
+        assert 'arccosinus' in tts.prepare_math_speech(line)
+
+
+@pytest.mark.parametrize(('number', 'section', 'spoken'), [
+    (55, 1, 'un'), (57, 5, 'cinq'), (72, 7, 'sept'),
+])
+def test_appendix_exercise_has_matching_visible_and_spoken_references(number, section, spoken):
+    scene = ROOT / resolve(str(number), load_catalog()[1])['scene_file']
+    assert f'Cahier A.{section}, question A' in scene.read_text(encoding='utf-8')
+    prompt, = (s for s in _lesson_speech(number) if f'A point {spoken}' in s)
+    assert 'annexe A' in prompt and 'cahier' in prompt
+    if number == 55:
+        assert 'uniformément dans le sens antihoraire à dix-huit tours' in prompt
+
+
+def test_right_triangle_uses_the_same_angle_name_throughout():
+    lines = _lesson_speech(32)
+    assert not any(re.search(r'\btheta\b', line, re.I) for line in lines)
+    assert sum('thêta' in line for line in lines) >= 3

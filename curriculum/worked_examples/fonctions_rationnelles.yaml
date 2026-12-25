@@ -27,7 +27,7 @@ examples:
   intro_seconds: 6
   steps:
   - math: '2x+3=2(x-1)+5'
-    narration: 'Nous voulons retrouver le dénominateur dans le numérateur. Deux fois la différence x moins un donne deux x moins deux. Il faut ajouter cinq pour retrouver deux x plus trois. Ce reste est essentiel : il ne faut pas le perdre.'
+    narration: 'Multiplions par deux le dénominateur tout entier, soit x moins un. En distribuant, on obtient deux x moins deux. Pour retrouver le numérateur, deux x plus trois, il faut donc ajouter cinq. Ce cinq est le reste.'
     reading_seconds: 10
   - math: 'f(x)=2+\frac5{x-1}'
     narration: 'On divise les deux termes du numérateur par x moins un. La partie constante vaut deux ; l’autre partie est un quotient. Cette égalité est valable seulement pour x différent de un, comme l’expression d’origine.'

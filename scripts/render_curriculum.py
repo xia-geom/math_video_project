@@ -216,7 +216,9 @@ def render_signature(entry: Entry, quality: str, narrated: bool) -> str:
         "quality": quality,
         "inputs": sources,
         "renderer": renderer_runtime_versions(),
-        "narration": [requested_context(), audio_runtime()] if narrated else None,
+        "narration": [requested_context(), audio_runtime(),
+                      sha256(PROJECT_ROOT / "tools/course_captions.py"),
+                      sha256(PROJECT_ROOT / "scripts/render.sh")] if narrated else None,
     })
 
 
@@ -311,6 +313,7 @@ def render_entries(
         env = os.environ.copy()
         env["RENDER_SKIP_DRIVE_COPY"] = "1"
         env["RENDER_PYTHON"] = sys.executable
+        env["RENDER_COURSE_CAPTIONS"] = "1" if narrated else "0"
         if disable_voiceover:
             env["MANIM_DISABLE_VOICEOVER"] = "1"
         command = [

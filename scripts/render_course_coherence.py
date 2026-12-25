@@ -22,6 +22,7 @@ from weakref import WeakKeyDictionary
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.teaching_revision.labels import check_label_changes  # noqa: E402
+from scripts.teaching_revision.preview import observe_preview, preview_passages  # noqa: E402
 from tools.course_catalog import load_catalog  # noqa: E402
 from tools.course_review import input_hashes, renderer_runtime_versions, sha256  # noqa: E402
 
@@ -165,7 +166,8 @@ def render_one(entry, output):
             sys.modules[spec.name] = module
             spec.loader.exec_module(module)
             scene = getattr(module, entry['scene_class'])()
-            scene.render()
+            with observe_preview(scene) as windows:
+                scene.render()
             generated = Path(scene.renderer.file_writer.movie_file_path)
         movie = destination / (entry['lesson_id'] + '_silent.mp4')
         shutil.copy2(generated, movie)
@@ -179,7 +181,12 @@ def render_one(entry, output):
         cards = json.loads((destination / 'cards.json').read_text())
         kinds = [card['kind'] for card in cards]
         validate_cards(cards, scene, checkpoints)
+        passages = preview_passages(scene, cards, windows)
+        index = destination / 'passages.json'
+        write_json(index, {'mode': 'silent_preview', 'speech_timing_verified': False,
+                           'lesson_id': entry['lesson_id'], 'passages': passages})
         status.update(render='passed', video_path=str(movie.relative_to(ROOT)),
+                      preview_passages_sha256=sha256(index),
                       video_sha256=sha256(movie), duration=float(probe['format']['duration']),
                       chapter_count=kinds.count('chapter'),
                       clipped_state_candidates=sum(any(x['outside_frame'] for x in p['labels'])

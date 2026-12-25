@@ -185,13 +185,13 @@ questions:
     title: 'À essayer : toutes les solutions'
     premise: '\cos\theta=-\frac12,\qquad\theta\in\mathbb R'
     prompt: >-
-      Résolvez cette équation pour tous les angles réels, en radians. Distinguez la valeur renvoyée par arccos, les solutions sur un tour, puis toutes les solutions obtenues par périodicité.
+      Résolvez cette équation pour tous les angles réels, en radians. Distinguez la valeur renvoyée par l’arccosinus, les solutions sur un tour, puis toutes les solutions obtenues par périodicité.
     question_seconds: 18
     reflection_seconds: 12
     steps:
       - math: '\arccos\!\left(-\frac12\right)=\frac{2\pi}{3}'
         narration: >-
-          Arccos renvoie une valeur dans l’intervalle de zéro à pi. La valeur principale est deux pi sur trois. C’est une solution de l’équation, mais ce n’est pas encore la liste de toutes les solutions.
+          L’arccosinus renvoie une valeur dans l’intervalle de zéro à pi. La valeur principale est deux pi sur trois. C’est une solution de l’équation, mais ce n’est pas encore la liste de toutes les solutions.
         reading_seconds: 12
       - math: '\theta\in\left\{\frac{2\pi}{3},\frac{4\pi}{3}\right\}\quad\text{sur }[0,2\pi['
         narration: >-

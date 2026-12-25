@@ -426,11 +426,6 @@ class MatricesLireEtAppliquerFR(BaseScene):
         first_ten = MathTex("10", font_size=35, color=ACCENT).move_to(first_question)
         second_ten = MathTex("10", font_size=35, color=ACCENT).move_to(second_question)
 
-        caption = (
-            "Chaque ligne calcule une sortie. La première ligne utilise toutes les "
-            "composantes d'entrée et donne dix pommes. La deuxième ligne recommence "
-            "avec ses propres coefficients et donne dix bananes."
-        )
         spoken = (
             "Chaque ligne calcule une sortie. "
             "<bookmark mark='row1'/>La première ligne fait deux fois quatre, plus une fois "
@@ -438,6 +433,7 @@ class MatricesLireEtAppliquerFR(BaseScene):
             "<bookmark mark='row2'/>La deuxième ligne fait une fois quatre, plus trois fois "
             "deux : on obtient dix bananes."
         )
+        caption = tts.strip_ssml(spoken)
         with self.narrated(spoken, caption) as tracker:
             tracker.wait_until_bookmark("row1")
             self.play(Create(row_1_box), Create(input_box), Write(calc_1), run_time=0.75)

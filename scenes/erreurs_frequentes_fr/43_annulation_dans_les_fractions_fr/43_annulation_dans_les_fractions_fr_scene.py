@@ -673,7 +673,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
              f"Non. Cinq est un terme de chaque somme. On ne peut pas le supprimer. Le dénominateur exige {tts.char('y')} différent de moins cinq."),
             (r"\frac{5(x+1)}{5(x-2)}\quad(x\ne2)", r"\frac{x+1}{x-2}\quad(x\ne2)",
              "OUI : 5 multiplie chaque parenthèse.", self.SUCCESS,
-             "Dans la fraction dont le numérateur est cinq fois la somme x plus un, et le dénominateur cinq fois la différence x moins deux, peut-on simplifier le cinq ?",
+             "Au numérateur, on multiplie x plus un par cinq. Au dénominateur, on multiplie x moins deux par cinq. Pour x différent de deux, peut-on simplifier par cinq ?",
              "Oui. Cinq est un facteur complet. On obtient la fraction dont le numérateur est x plus un et le dénominateur x moins deux, et x reste différent de deux."),
         )
         self.play(Write(section), run_time=0.5)

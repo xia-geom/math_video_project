@@ -38,9 +38,11 @@ def main():
                                           'tests/test_pronunciation_adapter.py',
                                           'tests/test_course_pronunciation.py',
                                           'tests/test_review_course_speech.py',
+                                          'tests/test_course_captions.py',
                                           'tests/test_course_timing.py',
                                           'tests/test_capsule_rollout.py',
                                           'tests/test_course_coherence_samples.py',
+                                          'tests/test_course_coherence_runner.py',
                                           'tests/test_hd_review.py',
                                           'tests/test_teaching_numbers.py',
                                           'tests/test_teaching_transitions.py',
@@ -93,7 +95,8 @@ def main():
         dest.mkdir(parents=True, exist_ok=True)
         env = os.environ.copy()
         env['MANIM_DISABLE_VOICEOVER'] = '0' if args.narration else '1'
-        code = call([sys.executable, '-m', 'manim', '-ql', '--disable_caching',
+        renderer = 'tools.course_captions' if args.narration else 'manim'
+        code = call([sys.executable, '-m', renderer, '-ql', '--disable_caching',
                      '--media_dir', dest / 'media', '-o', stem, entry['scene_file'], entry['scene_class']],
                     dest / 'render.log', env=env, timeout=300)
         data = {'scene': entry['scene_class'], 'mode': mode, 'returncode': code}

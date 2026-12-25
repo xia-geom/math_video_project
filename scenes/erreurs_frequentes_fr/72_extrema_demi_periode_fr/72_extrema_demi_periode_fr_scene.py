@@ -225,7 +225,7 @@ class ExtremaDemiPeriodeFR(TeachingScene):
         )
 
     def _self_check(self):
-        assumption = self.words("Modèle sinusoïdal non constant ; t en heures.", 29)
+        assumption = self.words("Cahier A.7, question A · Sinusoïde non constante, t en heures.", 29)
         times = self.formula(r"\text{Maxima consécutifs à }t=2,\ 10,\ 18", 41)
         heights = self.formula(r"h_{\max}=15\ \mathrm{m},\qquad h_{\min}=3\ \mathrm{m}", 41)
         question = self.words("Trouver T, la médiane, l'amplitude et un modèle.", 29)

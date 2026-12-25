@@ -49,6 +49,9 @@ class PublicWorkflowPolicyTests(unittest.TestCase):
         self.assertIn('$RUNNER_TEMP/', speech['run'])
         self.assertNotIn('review_artifacts/teaching', speech['run'])
         self.assertIn('scripts/review_course_speech.py', trigger['paths'])
+        for path in ('tools/course_captions.py', 'scripts/render_narrated_review.py',
+                     'tests/test_course_captions.py'):
+            self.assertIn(path, trigger['paths'])
 
     def test_uqam_export_regressions_run_without_legacy_render_or_credentials(self):
         workflow = read_workflow('uqam-revision.yml')

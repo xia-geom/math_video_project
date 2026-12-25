@@ -62,10 +62,14 @@ mkdir -p "$DIST_DIR"
 rm -f "$MP4_SRC" "$SRT_SRC"
 
 echo "── Rendering $SCENE_CLASS ($QUALITY) ──"
+RENDER_MODULE=manim
+if [[ "${RENDER_COURSE_CAPTIONS:-0}" == "1" ]]; then
+    RENDER_MODULE=tools.course_captions
+fi
 if [[ "$QUALITY" == "qh" ]]; then
-    "$PYTHON" -m manim "$FLAG" "$SCENE_FILE" "$SCENE_CLASS" -r 1920,1080
+    "$PYTHON" -m "$RENDER_MODULE" "$FLAG" "$SCENE_FILE" "$SCENE_CLASS" -r 1920,1080
 else
-    "$PYTHON" -m manim "$FLAG" "$SCENE_FILE" "$SCENE_CLASS"
+    "$PYTHON" -m "$RENDER_MODULE" "$FLAG" "$SCENE_FILE" "$SCENE_CLASS"
 fi
 
 if [[ -f "$MP4_SRC" ]]; then

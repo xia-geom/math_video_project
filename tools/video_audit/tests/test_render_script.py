@@ -94,6 +94,15 @@ def test_render_script_uses_global_delivery_name_and_preserves_preview_isolation
     assert "CompositionFonctionsFR" in args and SCENE_FILE in args
 
 
+def test_course_caption_renderer_preserves_manim_arguments(render_project, monkeypatch):
+    monkeypatch.setenv("RENDER_COURSE_CAPTIONS", "1")
+    result = invoke(render_project, "qh")
+    assert result.returncode == 0, result.stderr
+    assert (render_project / "manim_args.txt").read_text().splitlines() == [
+        "-m", "tools.course_captions", "-qh", SCENE_FILE, "CompositionFonctionsFR", "-r", "1920,1080",
+    ]
+
+
 def test_missing_fresh_render_cannot_pass_by_reusing_an_old_master(render_project):
     root = render_project
     old_master = root / "dist" / ARTIFACT / f"{ARTIFACT}.mp4"

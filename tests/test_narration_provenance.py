@@ -168,6 +168,7 @@ def test_observer_does_not_claim_unused_pacing_or_success_after_exception(tmp_pa
     (True, None, 'valid'), (False, None, 'valid'),
     (True, 'tools/narration_provenance.py', 'valid'),
     (True, 'scripts/render_narrated_review.py', 'valid'),
+    (True, 'tools/course_captions.py', 'valid'),
     (True, None, 'wrong_name'), (True, None, 'malformed'),
 ])
 def test_real_runner_requires_provenance_before_deleting_media(
@@ -179,7 +180,7 @@ def test_real_runner_requires_provenance_before_deleting_media(
     monkeypatch.setattr('tools.narration_provenance.audio_runtime', lambda: {'fixture-sdk': '1'})
     monkeypatch.setattr(runner, 'renderer_runtime_versions', lambda: {'fixture-renderer': '1'})
     names = {*runner.SHARED, 'lesson.py', 'tools/narration_provenance.py',
-             'scripts/render_narrated_review.py'}
+             'scripts/render_narrated_review.py', 'tools/course_captions.py'}
     for name in names:
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -307,7 +308,7 @@ def test_audio_reuse_rejects_changed_evidence_or_explicit_context(tmp_path, monk
 
 
 @pytest.mark.parametrize('changed_tooling', [
-    'tools/narration_provenance.py', 'scripts/render_narrated_review.py'])
+    'tools/narration_provenance.py', 'scripts/render_narrated_review.py', 'tools/course_captions.py'])
 def test_current_artifact_import_gates_audio_but_preserves_legacy_silent(
         tmp_path, monkeypatch, changed_tooling):
     from scripts import course_review as review
@@ -318,7 +319,7 @@ def test_current_artifact_import_gates_audio_but_preserves_legacy_silent(
     source = tmp_path / 'lesson.py'
     source.write_text('fixture source')
     inputs = {'lesson.py': digest(source)}
-    for name in ('tools/narration_provenance.py', 'scripts/render_narrated_review.py'):
+    for name in ('tools/narration_provenance.py', 'scripts/render_narrated_review.py', 'tools/course_captions.py'):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('original tooling')

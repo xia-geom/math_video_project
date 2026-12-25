@@ -233,7 +233,6 @@ class FrequenceVitesseAngulaireFR(TeachingScene):
             'donc la valeur absolue de la vitesse angulaire.', unchanged, general)
 
     def _closing(self):
-        # Références conservées dans le catalogue et le README : Manuel A.1 · Cahier A.1 A–B.
         play_lesson_closing(
             self, LESSON_TITLE,
             (
@@ -242,14 +241,15 @@ class FrequenceVitesseAngulaireFR(TeachingScene):
                 'Un tour complet permet de vérifier la période.',
             ),
             r"18\ \mathrm{tours/min}\qquad\circlearrowleft",
-            'Une roue tourne dans le sens antihoraire.\nQuelle est sa vitesse angulaire en rad/s ?',
+            'Cahier A.1, question A · Rotation uniforme antihoraire.\nQuelle est la vitesse angulaire en rad/s ?',
             recap_spoken=(
                 'En résumé, la fréquence indique le nombre de cycles par seconde. La vitesse angulaire mesure '
                 'la variation de l’angle en radians par seconde. Un tour correspond à deux pi radians et dure '
                 'une période.'
             ),
             practice_spoken=(
-                'Une roue tourne dans le sens antihoraire à dix-huit tours par minute. Quelle est sa '
+                'Reprenons la question A de la section A point un, dans l’annexe A du cahier. '
+                'Une roue tourne uniformément dans le sens antihoraire à dix-huit tours par minute. Quelle est sa '
                 'vitesse angulaire, en radians par seconde ?'
             ),
             solution=PracticeSolution(
