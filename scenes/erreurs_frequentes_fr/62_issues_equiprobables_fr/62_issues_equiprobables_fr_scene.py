@@ -265,15 +265,15 @@ class IssuesEquiprobablesFR(TeachingScene):
                 'Sinon, additionner les probabilités favorables.',
             ),
             r"S=D_1+D_2,\qquad P(S>10)=\ ?",
-            'Deux dés équilibrés et indépendants. Et si on exclut 10 ?',
+            'On lance deux dés équilibrés à six faces, indépendamment.\nQuels couples donnent une somme au moins égale à 11 ?',
             recap_spoken=(
                 'En résumé, une même catégorie peut regrouper plusieurs issues. Pour utiliser le rapport des '
                 'nombres de cas, vérifiez que les issues sont équiprobables. Sinon, additionnez les '
                 'probabilités des issues favorables.'
             ),
             practice_spoken=(
-                'Reprenons deux dés équilibrés et indépendants. On demande maintenant une somme '
-                'strictement supérieure à dix. Quels couples restent favorables ?'
+                'On lance indépendamment deux dés équilibrés à six faces. Quels couples donnent une '
+                'somme strictement supérieure à dix ? Quelle est la probabilité de cet événement ?'
             ),
             solution=PracticeSolution(
                 formula=r"(5,6),\ (6,5),\ (6,6)\quad\Longrightarrow\quad P(S>10)=\frac3{36}=\frac1{12}",

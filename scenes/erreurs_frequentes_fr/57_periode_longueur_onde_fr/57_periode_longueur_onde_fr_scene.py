@@ -334,7 +334,7 @@ class PeriodeLongueurOndeFR(TeachingScene):
                 'La vitesse relie longueur d’onde et période.',
             ),
             r"y(x,t)=3\sin\left(\frac{2\pi}{5}x+4\pi t\right)",
-            'Le signe du terme en temps change. Dans quel sens va l’onde ?',
+            'La position est en mètres et le temps en secondes.\nDans quel sens et à quelle vitesse se propage l’onde ?',
             recap_spoken=(
                 'En résumé, à un instant fixé, la distance entre deux crêtes consécutives donne la longueur '
                 'd’onde. En un point fixé, le temps entre leurs passages donne la période. Divisez la '
@@ -346,7 +346,7 @@ class PeriodeLongueurOndeFR(TeachingScene):
             ),
             solution=PracticeSolution(
                 formula=r"\frac{2\pi}{5}x+4\pi t=C\quad\Longrightarrow\quad x=x_0-10t",
-                insight='Même période et même longueur d’onde, mais sens opposé.',
+                insight='La crête se déplace vers les x décroissants à 10 m/s.',
                 spoken=(
                     'Pour suivre une crête, gardons la phase constante. Quand le temps augmente d’une seconde, '
                     'la position diminue de dix mètres. La célérité reste de dix mètres par seconde. C’est le '

@@ -54,15 +54,17 @@ doit aussi expliquer la source de l’erreur.
 | 05 | La racine est au dénominateur. | Exclure la borne −2, où le dénominateur s’annulerait. |
 | 11 | On restreint le carré à la branche des entrées négatives ou nulles. | La réciproque renvoie −3 pour la sortie 9. |
 | 17 | La dernière branche de l’arbre perd deux feuilles. | Additionner 4, 4 et 2 pour obtenir 10 couples. |
+| 19 | Le mot ANANAS remplace MAMAN. | Diviser 720 par les six permutations des A puis par les deux permutations des N. Il reste 60 mots. |
 | 22 | On soustrait le second vecteur, puis on le multiplie par −2. | Vérifier séparément (7, −7) et (10, −8). |
 | 23 | Le milieu est connu, le point d’arrivée est inconnu. | Doubler chaque moyenne et soustraire la coordonnée de départ pour retrouver (2, 2). |
 | 26 | On compare les produits du cahier 11.3 A sans calculer toutes leurs entrées. | Les coefficients en haut à gauche valent respectivement 8 et 2. |
 | 31 | Les deux angles sont séparés d’un tour complet. | Sur le graphe, les abscisses diffèrent et les deux ordonnées valent 1. |
-| 37 | La borne inférieure devient 2. | Compter les deux bornes et retrouver quatre carrés de somme 54. |
+| 37 | Après la somme de 2 à 5 du guide, prendre les indices de 0 à 3. | Le carré de 0 compte comme terme. Les quatre carrés ont pour somme 14. |
 | 45 | Le quotient peut maintenant être nul. | Inclure −2, sans réintroduire 3 qui annule le dénominateur. |
 | 52 | L’atelier doit fabriquer au moins une unité du second produit. | La borne passe de 10 à 9 et le couple (4, 1) l’atteint. |
 | 57 | Le signe du terme temporel change dans la phase. | La propagation s’inverse. La célérité reste de 10 m/s. |
 | 62 | « Au moins 10 » devient « plus de 10 ». | Trois couples sur 36 conviennent, donc la probabilité vaut 1/12. |
+| 65 | Après le sinus de π/6 du cahier, demander le cosinus de π/4 radians. | Saisir 45 en mode degrés. Le résultat est √2/2 et non une valeur voisine de 1. |
 | 68 | Le vecteur directeur est remplacé par son opposé. | La composante signée change de signe et le projeté reste inchangé. |
 | 72 | On observe le temps 8 entre le minimum et le maximum suivant. | La courbe remonte et passe par sa médiane de hauteur 9. |
 
@@ -90,7 +92,8 @@ restent à effectuer.
 ## Travailler hors ligne
 
 Le [parcours de cette édition](revision-2026-12-25.md) ouvre le PDF sur la
-question choisie, y compris quand elle continue sur la page suivante. Les
+question choisie. Les parties A, B et C restent avec le titre et les
+données, sur la même page dans les deux versions du cahier. Les
 ateliers du guide permettent de retrouver l’aire d’un disque par découpage,
 de changer l’indice d’une somme et de relier le produit par le nombre
 imaginaire i à la matrice d’un quart de tour. Les sections du chapitre 17

@@ -43,15 +43,16 @@
 % Identifiants imprimés, dont 17 pour les complexes et A pour le mouvement.
 \newcommand{\navtarget}[1]{\raisebox{1.4em}[0pt][0pt]{\hypertarget{#1}{}}}
 \newcommand{\questionnav}[1]{\navtarget{enonce.#1}%
- \ifcorrige\hyperlink{reponse.#1}{\textcolor{teal}{\underline{Réponse}}}\enspace\fi}
+ \ifcorrige\hyperlink{reponse.#1}{\textcolor{teal}{\underline{Réponse}}}\enspace
+ \else\vphantom{\underline{Réponse}}\fi}
 \newcommand{\answernav}[1]{\leavevmode\navtarget{reponse.#1}%
  \hyperlink{enonce.#1}{\textcolor{teal}{\small\sffamily\bfseries\underline{Énoncé}}}\nobreak\enspace}
 \newenvironment{exerciseblock}[1]{%
  \refstepcounter{exercise}
- \begin{tcolorbox}[title={\questionnav{\theexercise}Exercice \theexercise\enspace--\enspace #1},colback=mistblue,coltitle=navy,
+ \begin{tcolorbox}[unbreakable,title={\questionnav{\theexercise}Exercice \theexercise\enspace--\enspace #1},colback=mistblue,coltitle=navy,
  borderline west={2.2pt}{0pt}{teal},borderline north={0.3pt}{0pt}{teal!25},borderline south={0.3pt}{0pt}{teal!25}]%
  \begin{enumerate}[label=\textbf{\Alph*.}]}{\end{enumerate}\end{tcolorbox}}
-\newenvironment{synthesisbox}{\begin{tcolorbox}[title={\questionnav{\thechapter.S}Problèmes de synthèse du chapitre},colback=mistgold,coltitle=gold!70!black,borderline west={2.4pt}{0pt}{gold}]\begin{enumerate}[label=\textbf{S\arabic*.}]}{\end{enumerate}\end{tcolorbox}}
+\newenvironment{synthesisbox}{\begin{tcolorbox}[unbreakable,title={\questionnav{\thechapter.S}Problèmes de synthèse du chapitre},colback=mistgold,coltitle=gold!70!black,borderline west={2.4pt}{0pt}{gold}]\begin{enumerate}[label=\textbf{S\arabic*.}]}{\end{enumerate}\end{tcolorbox}}
 \newtcolorbox{designbox}[1][]{title={Comment travailler ces exercices},colback=mistteal,coltitle=teal,borderline west={2.2pt}{0pt}{teal},#1}
 \newtcolorbox{answerbox}[1][]{title={Réponses brèves},colback=white,coltitle=slate,borderline west={1.6pt}{0pt}{slate},#1}
 \newcommand{\BookChapterName}{Chapitre}
@@ -61,6 +62,7 @@
 \titleformat{\chapter}[display]{\sffamily\bfseries\color{navy}}{\raggedleft\color{teal}\large \BookChapterName{} \thechapter}{0.4ex}{\huge\raggedright\hyphenpenalty=10000}[\vspace{0.6ex}{\color{gold}\titlerule}]
 \titlespacing*{\chapter}{0pt}{-8pt}{22pt}
 \titleformat{\section}{\Large\sffamily\bfseries\color{navy}\raggedright\hyphenpenalty=10000}{\color{teal}\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.9ex}{1ex}
 \usepackage{fancyhdr}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[LE]{\sffamily\small\color{slate}\thepage\quad\parbox[t]{0.90\textwidth}{\raggedright\nouppercase{\leftmark}}}
@@ -69,8 +71,8 @@
 \renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\leaders\hrule height \headrulewidth\hfill}}
 \setlength{\headheight}{34pt}
 \usepackage[hidelinks,bookmarksopen=true,pdfstartview=FitH]{hyperref}
-% Garder la section et le début de l'encadré sur la même page.
-\AddToHook{cmd/section/before}{\Needspace{10\baselineskip}}
+% Garder les questions avec leur titre et leur lien de retour.
+\AddToHook{cmd/section/before}{\Needspace{13\baselineskip}}
 \usepackage{bookmark}
 \hypersetup{pdflang={fr-CA},pdfdisplaydoctitle=true,pdfauthor={Xia Xiao},
  pdfsubject={Exercices complémentaires alignés sur le manuel MAT0339}}

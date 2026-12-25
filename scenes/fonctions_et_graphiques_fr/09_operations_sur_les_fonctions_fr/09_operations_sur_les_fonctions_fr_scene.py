@@ -563,17 +563,21 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             )
             return dot_result
 
-        def show_zero_displacement(x, x_tex, result_color):
+        def show_zero_displacement(x, x_tex, result_color, sign):
             fx = f(x)
             point = self._dot(axes, x, fx, result_color, radius=0.075)
+            zero = self._dot(axes, x, g(x), C_G, radius=0.075)
             x_label = self._x_label(axes, x, x_tex)
-            zero_label = MathTex(r"g(-1)=0", font_size=36, color=result_color)
-            zero_label.next_to(point, RIGHT, buff=0.3)
+            # The zero is on the axis. The point that stays put is higher, on f.
+            zero_label = VGroup(
+                MathTex(r"g(-1)=0", font_size=35),
+                MathTex(rf"f(-1){sign}0=f(-1)", font_size=35),
+            ).arrange(DOWN, buff=0.2).move_to(axes.c2p(1.65, 3.45))
             halo = Circle(radius=0.15, color=result_color, stroke_width=3).move_to(point)
 
-            self.play(FadeIn(x_label), FadeIn(point), Create(halo), FadeIn(zero_label), run_time=0.55)
+            self.play(FadeIn(x_label), FadeIn(zero), FadeIn(point), Create(halo), FadeIn(zero_label), run_time=0.55)
             self.wait(0.55)
-            self.play(FadeOut(x_label), FadeOut(halo), FadeOut(zero_label), run_time=0.35)
+            self.play(FadeOut(x_label), FadeOut(zero), FadeOut(halo), FadeOut(zero_label), run_time=0.35)
             return point
 
         with self.narrated(script[1]):
@@ -593,7 +597,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
 
             self.wait_until_bookmark("add_zero")
             self.play(Transform(scanner, self._scanner(axes, -1.0)), run_time=0.55)
-            sum_zero = show_zero_displacement(-1.0, r"x=-1", C_SUM)
+            sum_zero = show_zero_displacement(-1.0, r"x=-1", C_SUM, "+")
             sum_points.add(sum_zero)
 
             self.wait_until_bookmark("add_right")
@@ -734,7 +738,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
 
             self.wait_until_bookmark("sub_zero")
             self.play(Transform(scanner_sub, self._scanner(axes, -1.0)), run_time=0.55)
-            diff_zero = show_zero_displacement(-1.0, r"x=-1", C_DIFF)
+            diff_zero = show_zero_displacement(-1.0, r"x=-1", C_DIFF, "-")
             diff_points.add(diff_zero)
 
             self.wait_until_bookmark("sub_right")

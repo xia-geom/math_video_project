@@ -1175,7 +1175,7 @@ class DeterminantEtMatriceInverseFR(BaseScene):
             self.wait(0.8)
 
             self.wait_until_bookmark("second_product")
-            self.play(ReplacementTransform(first_boxes, second_boxes), run_time=0.55)
+            self.play(ReplaceLabel(first_boxes, second_boxes), run_time=0.55)
             self.play(Write(minus_sign), Write(second_product), run_time=0.65)
             self.wait(0.9)
 

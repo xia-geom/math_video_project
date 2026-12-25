@@ -404,15 +404,15 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
             self.wait(1.5)
 
         rule = MathTex("C(m)=8", font_size=45).next_to(interval, DOWN, buff=0.45)
-        rule_box = SurroundingRectangle(rule, color=ACCENT, stroke_width=2.8, buff=0.18)
+        result = MathTex(r"C(2{,}4)=8\,\$", font_size=48, color=ACCENT).move_to(rule)
+        # Le cadre s'efface pendant l'apparition du prix, plus large que la règle.
+        rule_box = SurroundingRectangle(VGroup(rule, result), color=ACCENT, stroke_width=2.8, buff=0.18)
 
         with self.narration(
             f"Cet intervalle sélectionne une seule règle. {tts.char('C')} de {tts.char('m')} vaut huit.",
         ):
             self.play(Write(rule), Create(rule_box), run_time=1.3)
             self.wait(1.5)
-
-        result = MathTex(r"C(2{,}4)=8\,\$", font_size=48, color=ACCENT).move_to(rule)
 
         with self.narration(
             "Il ne reste rien à essayer dans les deux autres formules. Le résultat est huit dollars.",
@@ -446,16 +446,22 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
 
         axes = Axes(
             x_range=[0, 5.5, 1],
-            y_range=[0, 14, 2],
+            y_range=[0, 14, 1],
             x_length=9.0,
-            y_length=4.4,
+            y_length=4.0,
             axis_config={"color": BLACK, "stroke_width": 2.2, "include_ticks": True},
             tips=False,
-        ).shift(DOWN * 0.78)
+        ).shift(DOWN * 0.52)
         labels = axes.get_axis_labels(
-            MathTex("m", font_size=30),
-            MathTex("C(m)", font_size=30),
+            MathTex(r"m\ (\mathrm{kg})", font_size=29),
+            MathTex(r"C(m)\ (\$)", font_size=29),
         )
+        for boundary in (0, 1, 3, 5):
+            labels.add(MathTex(str(boundary), font_size=27).next_to(
+                axes.c2p(boundary, 0), DOWN, buff=0.17))
+        for price in (5, 8, 12):
+            labels.add(MathTex(str(price), font_size=27).next_to(
+                axes.c2p(0, price), LEFT, buff=0.23))
 
         segment_1 = Line(axes.c2p(0, 5), axes.c2p(1, 5), color=ACCENT, stroke_width=4)
         segment_2 = Line(axes.c2p(1, 8), axes.c2p(3, 8), color=ACCENT, stroke_width=4)
@@ -496,17 +502,24 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
             self.wait(1.5)
 
         graph = VGroup(segment_1, segment_2, segment_3, points_1, points_2, points_3)
-        conclusion = Text("Trois morceaux, mais un seul graphe.", font_size=29, color=ACCENT)
-        conclusion.to_edge(DOWN, buff=0.28)
+        # Keep the endpoints fixed on the axes. Each guide stops at the included price.
+        guides = VGroup(*(
+            DashedLine(axes.c2p(mass, 0), axes.c2p(mass, price), buff=0.12,
+                       dash_length=0.08, color=BLACK, stroke_width=1.7)
+            for mass, price in ((1, 5), (3, 8), (5, 12))
+        ))
+        conclusion = Text("Le point plein inclut la borne. Le cercle vide l’exclut.", font_size=29, color=ACCENT)
+        conclusion.to_edge(DOWN, buff=0.37)
 
         with self.narration(
-            "Les trois segments réunis forment le graphe d'une seule fonction.",
+            "Les trois segments forment le graphe d'une seule fonction. Un point plein inclut la borne. "
+            "Un cercle vide indique qu’elle est exclue.",
         ):
             self.play(FadeOut(active_rule), Write(conclusion), run_time=1.1)
-            self.play(Indicate(graph, color=ACCENT, scale_factor=1.015), run_time=1.8)
+            self.play(Create(guides), run_time=1.8)
             self.wait(1.7)
 
-        self.play(FadeOut(VGroup(subtitle, axes, labels, graph, conclusion)), run_time=1.0)
+        self.play(FadeOut(VGroup(subtitle, axes, labels, graph, guides, conclusion)), run_time=1.0)
 
     # ------------------------------------------------------------------
     # Act 5 — Explain one boundary without adding continuity terminology

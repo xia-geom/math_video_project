@@ -137,6 +137,13 @@ def assigned_math(tree, name):
 
 
 class MathematicalHypothesisTests(unittest.TestCase):
+    def test_excluded_input_is_checked_before_evaluating_the_fraction(self):
+        tree = lesson_tree("domaine_et_image_d_une_fonction")
+        displayed = [node.value for node in ast.walk(tree)
+                     if isinstance(node, ast.Constant) and isinstance(node.value, str)]
+        self.assertTrue(any("x=2" in line and "x-2=0" in line for line in displayed))
+        self.assertFalse(any(r"\frac{1}{0}" in line or "g(2)=" in line for line in displayed))
+
     def test_root_example_plot_stays_in_the_vertical_viewport(self):
         tree = lesson_tree("racines_et_hauteur_zero")
         assignments = {target.id: node for node in ast.walk(tree)
@@ -1534,6 +1541,97 @@ class LayoutGeometryTests(unittest.TestCase):
                             for axis_label in ns["axis_labels"]:
                                 self.assert_boxes_clear(label, axis_label)
                     self.assert_boxes_clear(ns["height_label"], ns["point_label"])
+
+    def test_excluded_graph_boundaries_and_venn_labels_show_the_same_intersection(self):
+        tree = lesson_tree("lire_les_proprietes_d_un_graphe")
+        ns = self.geometry_namespace(tree)
+        methods = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+        selected = [n for n in methods["_section_restrictions"].body
+                    if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) in
+                    {"axes", "y0_line", "x3_line", "criteria", "lbl_y0", "lbl_x3"}]
+        self.execute_geometry([*selected, methods["_make_venn"], *ast.parse("venn = _make_venn(None)").body], ns)
+        underlay, horizontal = ns["y0_line"]
+        self.assertEqual(underlay.get_color(), self.manim.WHITE)
+        self.assertGreater(underlay.get_stroke_width(), ns["axes"].x_axis.get_stroke_width())
+        for index, value, line in [(0, 3, ns["x3_line"]), (1, 0, horizontal)]:
+            self.assertIsInstance(line, self.manim.DashedLine)
+            for end in (line.get_start(), line.get_end()):
+                self.assertAlmostEqual(ns["axes"].p2c(end)[index], value)
+        left, right, first, second, both = ns["venn"]
+        for label, disk, other, condition, predicate in (
+            (first, left, right, ns["lbl_y0"], "y>0"),
+            (second, right, left, ns["lbl_x3"], "x<3"),
+        ):
+            self.assertEqual(label.get_tex_string(), predicate)
+            self.assertEqual(condition.get_tex_string(), predicate)
+            for corner in (self.manim.UL, self.manim.UR, self.manim.DL, self.manim.DR):
+                for inside in (label, both):
+                    self.assertLess(math.dist(inside.get_corner(corner), disk.get_center()), disk.radius)
+                self.assertGreater(math.dist(label.get_corner(corner), other.get_center()), other.radius)
+            self.assert_boxes_clear(both, label)
+
+    def test_piecewise_price_fits_while_the_highlight_fades(self):
+        tree = lesson_tree("fonction_definie_par_morceaux")
+        ns = self.geometry_namespace(tree)
+        method = next(n for n in ast.walk(tree)
+                      if isinstance(n, ast.FunctionDef) and n.name == "acte_3_choisir_une_regle")
+        selected = [n for n in method.body if isinstance(n, ast.Assign)
+                    and ast.unparse(n.targets[0]) in {"interval", "rule", "result", "rule_box"}]
+        self.execute_geometry(selected, ns)
+        box = ns["rule_box"]
+        for key in ("rule", "result"):
+            label = ns[key]
+            self.assertGreater(label.get_left()[0] - box.get_left()[0], 0.1)
+            self.assertGreater(box.get_right()[0] - label.get_right()[0], 0.1)
+            self.assertGreater(label.get_bottom()[1] - box.get_bottom()[1], 0.1)
+            self.assertGreater(box.get_top()[1] - label.get_top()[1], 0.1)
+        self.assert_boxes_clear(box, ns["interval"])
+
+    def test_piecewise_prices_mark_the_included_endpoint_and_leave_space_for_labels(self):
+        tree = lesson_tree("fonction_definie_par_morceaux")
+        ns = self.geometry_namespace(tree)
+        method = next(n for n in ast.walk(tree)
+                      if isinstance(n, ast.FunctionDef) and n.name == "acte_4_construire_le_graphe")
+        selected = [n for n in method.body
+                    if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) in
+                    {"axes", "labels", "guides", "conclusion", "segment_1", "segment_2", "segment_3"}
+                    or isinstance(n, ast.For) and ast.unparse(n.target) in {"boundary", "price"}
+                    or isinstance(n, ast.Expr) and ast.unparse(n).startswith("conclusion.to_edge")]
+        self.execute_geometry(selected, ns)
+        axes, labels = ns["axes"], ns["labels"]
+        self.assertEqual([label.get_tex_string() for label in labels[2:]], ["0", "1", "3", "5", "5", "8", "12"])
+        for i, label in enumerate(labels):
+            for other in (*labels[i + 1:], ns["conclusion"]):
+                self.assert_boxes_clear(label, other)
+        for i, (mass, price) in enumerate(((1, 5), (3, 8), (5, 12)), start=1):
+            guide = ns["guides"][i - 1]
+            top = ns[f"segment_{i}"].get_end()
+            self.assertTrue(self.manim.np.allclose(top, axes.c2p(mass, price)))
+            self.assertAlmostEqual(guide.get_start()[0], top[0])
+            self.assertAlmostEqual(guide.get_end()[0], top[0])
+            self.assertGreater(top[1] - guide.get_end()[1], 0.08)
+            self.assertLess(top[1] - guide.get_end()[1], 0.18)
+
+    def test_zero_displacement_separates_the_zero_of_g_from_the_unchanged_value_of_f(self):
+        tree = lesson_tree("operations_sur_les_fonctions")
+        ns = self.geometry_namespace(tree)
+        methods = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+        setup = [methods[name] for name in ("make_axes", "_dot", "_x_label", "f", "g")]
+        selected = [n for n in methods["construct"].body if isinstance(n, ast.Assign)
+                    and ast.unparse(n.targets[0]) in {"C_G", "C_F", "axes", "graph_g", "graph_f", "x_plot"}]
+        self.execute_geometry([*setup, *selected], ns)
+        ns.update(self=SimpleNamespace(_dot=ns["_dot"], _x_label=ns["_x_label"]),
+                  x=-1, x_tex="x=-1", result_color=self.manim.BLACK)
+        for sign in ("+", "-"):
+            ns["sign"] = sign
+            self.execute_geometry([n for n in methods["show_zero_displacement"].body
+                                   if isinstance(n, ast.Assign)], ns)
+            for name, height in (("zero", 0), ("point", 1.5), ("halo", 1.5)):
+                self.assertTrue(self.manim.np.allclose(ns[name].get_center(), ns["axes"].c2p(-1, height)))
+            self.assertEqual(ns["zero_label"][1].get_tex_string(), f"f(-1){sign}0=f(-1)")
+            for stroke in (ns["graph_g"], ns["graph_f"], ns["axes"].y_axis):
+                self.assert_stroke_clear(ns["zero_label"], stroke)
+            self.assert_boxes_clear(ns["zero_label"], ns["halo"])
 
     def test_piecewise_threshold_guide_stops_before_the_numeral_row(self):
         tree = lesson_tree("fonction_definie_par_morceaux")

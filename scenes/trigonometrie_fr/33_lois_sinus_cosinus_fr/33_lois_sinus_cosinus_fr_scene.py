@@ -178,7 +178,8 @@ class LoisSinusCosinusFR(TeachingScene):
         a = self.words('Deux côtés et leur angle compris sont connus.')
         b = self.words('Commencer par la loi des cosinus.')
         self.guided_examples('lois_sinus_cosinus', diagrams={
-            1: self.cosine_distance_diagram(),
+            # The final step sets C to 90°. Retire the acute sketch at that change.
+            1: WorkedDiagram(self.cosine_distance_diagram(), last_step=4),
             2: WorkedDiagram(self.ambiguous_triangles(), first_step=2),
         })
         self.new_page('À vous : choisir la loi utile', a, b)

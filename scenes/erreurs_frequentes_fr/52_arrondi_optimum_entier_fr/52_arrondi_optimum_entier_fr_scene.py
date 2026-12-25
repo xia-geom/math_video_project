@@ -123,7 +123,7 @@ class ArrondiOptimumEntierFR(TeachingScene):
                     x_length=3.75, y_length=3.75,
                     axis_config={'color': BLACK, 'include_tip': False,
                                  'include_numbers': True, 'font_size': 22,
-                                 'decimal_number_config': {'color': BLACK},
+                                 'decimal_number_config': {'color': BLACK, 'num_decimal_places': 0},
                                  'numbers_to_exclude': [0]})
         # NumberLine's child glyph defaults can otherwise remain white.
         axes.set_color(BLACK)

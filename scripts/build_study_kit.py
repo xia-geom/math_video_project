@@ -23,6 +23,7 @@ BOOK = ROOT / 'books/mat0339'
 sys.path.insert(0, str(ROOT))
 
 from books.mat0339.scripts import build, video_map  # noqa: E402
+from books.mat0339.scripts.verify_pdfs import destinations, item_pages  # noqa: E402
 from scripts.hd_review import hd_cues, hd_movie  # noqa: E402
 from tools.course_catalog import load_catalog  # noqa: E402
 from tools.course_review import input_hashes, sha256  # noqa: E402
@@ -73,35 +74,6 @@ def reference_links(ref, index, pages, *, exercises=False):
     for chapter in ref['chapters']:
         links.append([f'Ch. {chapter}', pages[chapter_key(chapter)]])
     return links
-
-
-def item_pages(index, student):
-    """Map individual questions, including C parts flowing onto the next page.
-
-    The workbook has a single list in the front matter. Discard front-matter
-    destinations by page instead of assuming a fixed item count.
-    """
-    blocks = []
-    rows = list(index.values())
-    for i, row in enumerate(rows):
-        blocks.append((row.get('display', row['id']), row['questions']))
-        if i + 1 == len(rows) or row['chapter'] != rows[i + 1]['chapter']:
-            blocks.append((f"{row['chapter']}.S", row['synthesis']))
-    start = student['enonce.' + blocks[0][0]]
-    items = sorted((int(key[5:]), page) for key, page in student.items()
-                   if key.startswith('Item.') and page >= start)
-    if len(items) != sum(count for _, count in blocks):
-        raise ValueError("Nombre de questions du PDF incohérent.")
-    result = {}
-    pos = 0
-    for num, count in blocks:
-        if items[pos][1] != student['enonce.' + num]:
-            raise ValueError(f"Début de l'exercice {num} décalé.")
-        for j in range(count):
-            label = f'S{j + 1}' if num.endswith('.S') else chr(65 + j)
-            result[num, label] = items[pos][1]
-            pos += 1
-    return result
 
 
 def activities(mapping, entries, indexes, manual, student):
@@ -215,8 +187,6 @@ def preview_data(roots, entry, target, hd_roots=()):
 
 
 def write_kit(target, preview_roots, hd_roots=()):
-    from books.mat0339.scripts.verify_pdfs import destinations
-
     if hd_roots and not preview_roots:
         raise ValueError('La comparaison HD exige les aperçus de référence.')
     subprocess.run([sys.executable, str(BOOK / 'scripts/verify_pdfs.py')], check=True)

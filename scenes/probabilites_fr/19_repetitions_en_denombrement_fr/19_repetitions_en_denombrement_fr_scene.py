@@ -360,7 +360,7 @@ class RepetitionsDenombrementFR(VoiceoverScene if VoiceoverScene is not None els
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Choix réutilisables : n possibilités à chaque position.', 'Objets identiques : retirer les permutations en double.', 'Décrire le résultat avant de choisir une formule.'),
-            r'\text{MAMAN}',
+            r'\text{ANANAS}',
             'Combien d’arrangements distincts peut-on former\navec toutes les lettres de ce mot ?',
             recap_spoken=(
                 'En résumé, décrivez d’abord ce qui distingue deux résultats. Si chaque symbole est '
@@ -369,15 +369,15 @@ class RepetitionsDenombrementFR(VoiceoverScene if VoiceoverScene is not None els
             ),
             practice_spoken=(
                 'Combien d’arrangements distincts peut-on former avec toutes les lettres du mot '
-                'maman ? Repérez les répétitions avant de compter.'
+                'ananas ? Repérez les répétitions avant de compter.'
             ),
             solution=PracticeSolution(
-                formula=r'\frac{5!}{2!\,2!}=\frac{120}{4}=30',
-                insight='Il y a deux M et deux A. Le N apparaît une seule fois.',
+                formula=r'\frac{6!}{3!\,2!}=\frac{720}{12}=60',
+                insight='Il y a trois A, deux N et un seul S.',
                 spoken=(
-                    'Les deux M peuvent échanger leurs places, de même que les deux A. Chaque '
-                    'arrangement apparaît ainsi quatre fois parmi les cent vingt permutations de '
-                    'lettres étiquetées. Il reste trente arrangements.'
+                    'Les trois lettres A peuvent permuter de six façons, et les deux lettres N de '
+                    'deux façons. Chaque mot apparaît donc douze fois parmi les sept cent vingt '
+                    'permutations de lettres étiquetées. Il reste soixante arrangements.'
                 ),
             ),
             narration=self._chapter_narration,

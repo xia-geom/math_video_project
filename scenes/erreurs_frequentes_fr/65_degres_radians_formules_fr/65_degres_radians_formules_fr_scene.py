@@ -305,22 +305,23 @@ class DegresRadiansFormulesFR(TeachingScene):
                 'Convertir selon la formule ou le mode.',
                 'Contrôler la fraction du cercle et les unités.',
             ),
-            r"\sin(\pi/6)\approx 0{,}0091\quad\text{en mode DEG}",
-            'Quel réglage explique ce résultat ? Comment le corriger ?',
+            r"\text{DEG}\qquad\cos\!\left((\pi/4)^\circ\right)\approx 0{,}9999",
+            'Pourquoi la calculatrice affiche-t-elle ce résultat ?\nComment obtenir le cosinus de π/4 radians ?',
             recap_spoken=(
                 'En résumé, repérez l’unité de l’angle. Avant de calculer, adaptez la mesure à la formule ou '
                 'au mode de la calculatrice. Vérifiez la fraction de tour obtenue et l’unité du résultat.'
             ),
             practice_spoken=(
-                'Une calculatrice en mode degrés donne environ zéro virgule zéro zéro neuf un. Comment '
-                'obtenir le sinus de pi sur six radians ?'
+                'En mode degrés, on saisit le cosinus de pi sur quatre. La calculatrice affiche '
+                'presque un. Pourquoi ? Comment obtenir le cosinus de pi sur quatre radians ?'
             ),
             solution=PracticeSolution(
-                formula=r"\frac{\pi}{6}\ \mathrm{rad}=30^\circ,\qquad \sin(30^\circ)=\frac12",
-                insight='Saisissez π/6 en mode radians ou 30 en mode degrés.',
+                formula=r"\frac{\pi}{4}\ \mathrm{rad}=45^\circ,\qquad \cos(45^\circ)=\frac{\sqrt2}{2}",
+                insight='Saisissez π/4 en mode radians ou 45 en mode degrés.',
                 spoken=(
-                    'En mode degrés, la calculatrice interprète la valeur numérique de pi sur six comme une '
-                    'fraction de degré. Passez en radians ou entrez trente degrés. Vous obtenez un demi.'
+                    'La calculatrice a pris un angle inférieur à un degré. Passez en radians et gardez '
+                    'pi sur quatre, ou entrez quarante-cinq en mode degrés. Le cosinus vaut alors '
+                    'la racine carrée de deux divisée par deux.'
                 ),
             ),
             narration=None if self.silent else self.chapter_narration,

@@ -431,8 +431,9 @@ class DisplayedMathematicsTests(unittest.TestCase):
     def test_sigma_focus_targets_match_their_spoken_roles(self):
         import manim
 
-        namespace = dict(vars(manim))
+        namespace = dict(vars(manim), ACCENT=manim.BLACK)
         build = scene_method('notation_sigma', '_sigma_parts', namespace)
+        focus = scene_method('notation_sigma', '_sigma_focus', namespace)
         with tempfile.TemporaryDirectory(prefix='course-review-c-') as temp:
             with scene_text_defaults('notation_sigma'), manim.tempconfig(
                     {'media_dir': temp, 'tex_dir': str(Path(temp) / 'Tex')}):
@@ -442,6 +443,16 @@ class DisplayedMathematicsTests(unittest.TestCase):
         self.assertLess(lower.get_top()[1], operator.get_bottom()[1])
         self.assertGreater(upper.get_bottom()[1], operator.get_top()[1])
         self.assertGreater(rule.get_left()[0], operator.get_right()[0])
+        for target in parts:
+            box = focus(target)
+            for other in parts:
+                if other is target:
+                    continue
+                gap = max(other.get_left()[0] - box.get_right()[0],
+                          box.get_left()[0] - other.get_right()[0],
+                          other.get_bottom()[1] - box.get_top()[1],
+                          box.get_bottom()[1] - other.get_top()[1])
+                self.assertGreater(gap, 0.08, (target.tex_string, other.tex_string))
 
     @unittest.skipUnless(importlib.util.find_spec('manim'), 'Manim required for actual reveal style')
     def test_sigma_value_reveals_preserve_translucent_box_and_opaque_digits(self):

@@ -14,6 +14,16 @@ def manual(n):
 
 
 class MathematicsDecember(unittest.TestCase):
+    def test_calculator_entry_does_not_redefine_sine(self):
+        exercise = (SOURCES / "workbook/chapters/ch14.tex").read_text()
+        self.assertNotIn(r"\sin(\pi/6)\approx0{,}0091", exercise)
+        self.assertIn("deux façons de corriger", exercise)
+        self.assertIn(r"\sin((\pi/6)^\circ)\approx0{,}0091", ANSWERS)
+        self.assertAlmostEqual(math.sin(math.radians(math.pi/6)), .0091, places=4)
+        self.assertIn(r"\sin(\pi/6)=\sin(30^\circ)=1/2", ANSWERS)
+        self.assertAlmostEqual(math.sin(math.radians(30)), math.sin(math.pi/6))
+        self.assertAlmostEqual(math.sin(math.pi/6), .5)
+
     def test_piecewise_graph_and_interpolation(self):
         points = [(-3, -2), (-1, 2), (1, 1), (2, 3), (4, -3)]
         zeros = []

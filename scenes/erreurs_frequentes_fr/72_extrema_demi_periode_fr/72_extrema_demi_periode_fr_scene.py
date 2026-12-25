@@ -271,14 +271,14 @@ class ExtremaDemiPeriodeFR(TeachingScene):
                 'Vérifier le modèle aux instants donnés.',
             ),
             r"h(2)=h(10)=15,\qquad h(6)=3",
-            'Deux maxima consécutifs encadrent un minimum. Et à t = 8 ?',
+            'Sinusoïde de maxima consécutifs en 2 et 10, de minimum en 6.\nÀ t = 8, quelle est la hauteur ? Monte-t-elle ou descend-elle ?',
             recap_spoken=(
                 'En résumé, repérez les extrêmes de la sinusoïde non constante. Du maximum au minimum '
                 'suivant, il s’écoule une demi-période. Entre deux maxima consécutifs, il s’écoule une '
                 'période entière. Vérifiez le modèle aux instants donnés.'
             ),
             practice_spoken=(
-                'Les maxima de quinze aux temps deux et dix encadrent le minimum de trois au temps six. '
+                'Les maxima consécutifs de quinze aux temps deux et dix encadrent le minimum de trois au temps six. '
                 'Pour la sinusoïde construite, quelle valeur obtient-on au temps huit ? La courbe '
                 'monte-t-elle ou descend-elle ?'
             ),

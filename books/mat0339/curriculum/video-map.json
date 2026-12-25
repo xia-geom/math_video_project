@@ -1612,7 +1612,7 @@
       "practice": {
         "section": "14.7",
         "item": "C",
-        "hint": "Vérifiez le mode de la calculatrice. À quelle fraction d’un tour correspond l’angle donné en radians ?"
+        "hint": "Distinguez le nombre saisi de son unité. Quel nombre faut-il entrer si on conserve le mode degrés ?"
       }
     },
     "domaine_condensation_logarithmes": {

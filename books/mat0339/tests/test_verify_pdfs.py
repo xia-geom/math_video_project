@@ -63,6 +63,17 @@ class BookLayout(unittest.TestCase):
         with self.assertRaises(ValueError):
             pdf.check_layout('manual', [self.pages[0], 'A.1. Titre    2'], self.dest, self.ids)
 
+    def test_last_question_must_stay_with_its_heading_in_both_kinds_of_block(self):
+        index = {'old': dict(id='old', chapter='A', questions=3, synthesis=2, display='A.1')}
+        dest = {**self.dest, 'Item.4': 1, 'Item.5': 2, 'Item.6': 2, 'Item.7': 2,
+                'enonce.A.S': 3, 'Item.8': 3, 'Item.9': 3}
+        pages = pdf.grouped_questions(index, dest)
+        self.assertEqual(pages['A.1', 'C'], 2)
+        self.assertEqual(pages['A.S', 'S2'], 3)
+        for anchor in ('Item.7', 'Item.9'):
+            with self.subTest(anchor=anchor), self.assertRaisesRegex(ValueError, 'isolée'):
+                pdf.grouped_questions(index, {**dest, anchor: dest[anchor] + 1})
+
     def test_orphaned_exercise_and_synthesis(self):
         for label in ('A. Chercher.', 'S1. Démontrer.'):
             pages = [self.pages[0], self.pages[1].replace(label, ''), label]

@@ -26,7 +26,6 @@ from manim import (
     SurroundingRectangle,
     Tex,
     Text,
-    Transform,
     VGroup,
     Write,
     config,
@@ -54,7 +53,7 @@ from tools.teaching_chapters import (
     play_lesson_closing,
     play_lesson_opening,
 )
-from tools.teaching_transitions import ChangeLabel
+from tools.teaching_transitions import ChangeLabel, ReplaceLabel
 
 CHAPTERS = ('Lire la notation', 'Faire varier l’indice et additionner', 'Éviter l’indice constant', 'Comparer somme et produit')
 
@@ -237,10 +236,14 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
     def _sigma_parts() -> VGroup:
         """Keep the four teaching targets explicit despite TeX script ordering."""
         operator = MathTex(r"\sum", font_size=72)
-        lower = MathTex("i=0", font_size=40).next_to(operator, DOWN, buff=0.1)
-        upper = MathTex("4", font_size=40).next_to(operator, UP, buff=0.1)
-        rule = MathTex("(2i+1)", font_size=72).next_to(operator, RIGHT, buff=0.1)
+        lower = MathTex("i=0", font_size=40).next_to(operator, DOWN, buff=0.24)
+        upper = MathTex("4", font_size=40).next_to(operator, UP, buff=0.24)
+        rule = MathTex("(2i+1)", font_size=72).next_to(operator, RIGHT, buff=0.24)
         return VGroup(operator, lower, upper, rule)
+
+    @staticmethod
+    def _sigma_focus(part: Mobject) -> SurroundingRectangle:
+        return SurroundingRectangle(part, color=ACCENT, stroke_width=3, buff=0.1)
 
     @staticmethod
     def _value_cell(value: int) -> VGroup:
@@ -311,7 +314,7 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
 
         play_lesson_closing(
             self, 'Notation sigma', ('L’indice parcourt toutes les valeurs indiquées.', 'On calcule un terme pour chaque valeur.', 'Sigma additionne ; le grand pi multiplie.'),
-            r'\sum_{i=2}^{5}i^2',
+            r'\sum_{i=0}^{3}i^2',
             'Combien y a-t-il de termes ?\nDéveloppez la somme et calculez sa valeur.',
             recap_spoken=(
                 'En résumé, dans ces exemples, l’indice parcourt les valeurs entières entre les deux bornes '
@@ -319,16 +322,15 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
                 'Le grand pi demande de les multiplier.'
             ),
             practice_spoken=(
-                'L’indice va de deux à cinq et on additionne les carrés. Combien y a-t-il de termes '
-                '? Développez la somme et calculez sa valeur.'
+                'Cette fois, l’indice va de zéro à trois. Combien de termes y a-t-il dans cette '
+                'somme de carrés ? Développez-la et calculez sa valeur.'
             ),
             solution=PracticeSolution(
-                formula=r'2^2+3^2+4^2+5^2=4+9+16+25=54',
-                insight='Les deux bornes comptent. Il y a 5 − 2 + 1 = 4 termes.',
+                formula=r'0^2+1^2+2^2+3^2=0+1+4+9=14',
+                insight='Le terme nul compte aussi. Il y a 3 − 0 + 1 = 4 termes.',
                 spoken=(
-                    'On compte les deux bornes, donc quatre termes. Les carrés de deux, trois, '
-                    'quatre et cinq donnent quatre, neuf, seize et vingt-cinq. Leur somme vaut '
-                    'cinquante-quatre.'
+                    'Les indices sont zéro, un, deux et trois. Cela donne quatre termes, même '
+                    'si le premier vaut zéro. Zéro plus un plus quatre plus neuf donnent quatorze.'
                 ),
             ),
             narration=self.narration,
@@ -413,7 +415,7 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
 
         description = Text(descriptions[0], font_size=35, color=ACCENT)
         description.next_to(sigma, DOWN, buff=0.92)
-        focus = SurroundingRectangle(sigma[0], color=ACCENT, stroke_width=3, buff=0.12)
+        focus = self._sigma_focus(sigma[0])
 
         with self.narration(SCRIPT["decode_intro"]):
             self.play(Write(decode_title), run_time=1.0)
@@ -425,14 +427,16 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
             self.wait(0.8)
 
         for part, text, key in zip(sigma[1:], descriptions[1:], narration_keys[1:]):
-            next_focus = SurroundingRectangle(part, color=ACCENT, stroke_width=3, buff=0.12)
+            next_focus = self._sigma_focus(part)
             next_description = Text(text, font_size=35, color=ACCENT).move_to(description)
             with self.narration(SCRIPT[key]):
-                self.play(Transform(focus, next_focus), run_time=0.35)
-                description = self._replace_without_morph(
-                    description, next_description, run_time=0.50
+                self.play(
+                    ChangeLabel(focus, next_focus),
+                    ReplaceLabel(description, next_description),
+                    run_time=0.6,
                 )
-                self.wait(0.8)
+                description = next_description
+                self.wait(1.05)
 
         instruction = Text(
             "faire varier i  →  calculer 2i + 1  →  additionner",
@@ -492,7 +496,7 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
                 )
                 next_rule = MathTex(rf"2\cdot {i}+1={value}", font_size=44).move_to(rule)
                 self.play(
-                    Transform(active, next_active),
+                    ChangeLabel(active, next_active),
                     ChangeLabel(rule, next_rule),
                     FadeIn(value_cells[i]),
                     run_time=0.95,

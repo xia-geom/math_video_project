@@ -305,7 +305,7 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
                 'Un tour complet répète les valeurs : période 2π.',
             ),
             r'\theta_1=\frac{\pi}{2},\qquad\theta_2=\frac{5\pi}{2}',
-            'Quels points du graphe correspondent à ces angles ?\nComparez leurs hauteurs.',
+            'Quels points du graphe du sinus obtient-on ?\nComparez leurs hauteurs.',
             recap_spoken='En résumé, sur le cercle unité, le sinus est la hauteur. '
             'Le graphe associe chaque angle à cette hauteur. '
             'Un tour complet répète les valeurs : la période est deux pi.',

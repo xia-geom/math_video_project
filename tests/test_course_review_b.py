@@ -778,6 +778,32 @@ class NarrationContractTests(unittest.TestCase):
             self.assertGreater(values[top].get_bottom()[1] - values[bottom].get_top()[1],
                                .05, (top, bottom))
 
+    @unittest.skipUnless(importlib.util.find_spec('manim'), 'Manim required for scaled matrix geometry')
+    def test_scalar_matrix_boxes_fit_both_the_question_and_signed_answer(self):
+        import manim
+
+        lesson = 'operations_sur_les_matrices'
+        statements = construct_statements(lesson)
+        start = next(i for i, s in enumerate(statements) if assignment_name(s) == 'scalar')
+        end = next(i for i in range(start, len(statements)) if assignment_name(statements[i]) == 'values')
+        scene = build_geometry(
+            lesson, statements[start:end + 1], ('make_matrix', 'answer_in_cell', 'answer_highlight'),
+        )
+        brackets = scene['result_matrix'].get_brackets()
+        helper = scene['self']
+        self.assertEqual(scene['values'], ['6', '-3', '0', '12'])
+        with tempfile.TemporaryDirectory() as tmp, manim.tempconfig({'media_dir': tmp}):
+            for cell, source, number in zip(scene['entries_r'], scene['entries_a'], scene['values'], strict=True):
+                answer = helper.answer_in_cell(cell, number)
+                box = helper.answer_highlight(cell, answer)
+                self.assertAlmostEqual(answer.font_size, source.font_size)
+                self.assertGreater(box.get_left()[0] - brackets[0].get_right()[0], 0.04)
+                self.assertGreater(brackets[1].get_left()[0] - box.get_right()[0], 0.04)
+                for item in (cell, answer):
+                    for direction in (manim.UP, manim.DOWN, manim.LEFT, manim.RIGHT):
+                        gap = box.get_edge_center(direction) - item.get_edge_center(direction)
+                        self.assertGreater(gap @ direction, 0.09)
+
     @unittest.skipUnless(importlib.util.find_spec('manim'), 'Manim required for actual label bounding boxes')
     def test_matrix_vector_endpoint_labels_have_disjoint_bounding_boxes(self):
         import manim

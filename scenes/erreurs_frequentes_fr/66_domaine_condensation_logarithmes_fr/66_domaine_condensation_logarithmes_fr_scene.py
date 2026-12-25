@@ -136,7 +136,7 @@ class DomaineCondensationLogarithmesFR(TeachingScene):
         line = NumberLine(
             x_range=[-4, 4, 1], length=9.2, color=BLACK,
             include_numbers=True, numbers_to_include=[-3, -1, 0, 1, 3],
-            font_size=25, decimal_number_config={'color': BLACK},
+            font_size=25, decimal_number_config={'color': BLACK, 'num_decimal_places': 0},
         )
         admitted = VGroup(
             Arrow(line.n2p(1), line.n2p(4), buff=0, color=BLACK,

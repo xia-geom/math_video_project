@@ -291,7 +291,7 @@ class TiragesSansRemiseFR(TeachingScene):
                 'Additionner les chemins favorables disjoints.',
             ),
             r"3R,\quad 2B,\qquad P(R_1\cap R_2)=\ ?",
-            'Deux rouges sans remise. Que changerait la remise ?',
+            'Le sac contient trois boules rouges et deux bleues.\nDeux rouges de suite, avec ou sans remise. Comparez.',
             recap_spoken=(
                 'En résumé, sans remise, actualisez le contenu du sac après chaque tirage. Multipliez les '
                 'probabilités le long de chaque chemin en tenant compte des tirages précédents. Additionnez '
@@ -303,7 +303,7 @@ class TiragesSansRemiseFR(TeachingScene):
             ),
             solution=PracticeSolution(
                 formula=r"\frac35\cdot\frac24=\frac3{10}\quad<\quad\frac35\cdot\frac35=\frac9{25}",
-                insight='Sans remise, on perd à la fois une rouge et une boule au total.',
+                insight='Après une rouge sans remise, il reste deux rouges sur quatre boules.',
                 spoken=(
                     'Après une première rouge sans remise, il reste deux rouges parmi quatre boules. La '
                     'probabilité des deux rouges vaut trois dixièmes. Avec remise, on retrouve trois rouges '

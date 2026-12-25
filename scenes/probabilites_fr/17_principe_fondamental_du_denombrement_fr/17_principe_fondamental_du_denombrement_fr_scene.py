@@ -358,19 +358,20 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Définir d’abord un résultat complet.', 'Multiplier les nombres de choix réguliers.', 'Additionner des cas disjoints.'),
-            r'3\ \text{lettres},\qquad 4\ \text{chiffres au départ}',
-            'Deux chiffres sont interdits pour la dernière lettre.\nCombien de couples restent possibles ?',
+            r'A,B : 0,1,2,3 \qquad C : 0,1',
+            'On choisit une lettre puis un chiffre autorisé.\nCombien de couples peut-on former ?',
             recap_spoken=(
                 'En résumé, décrivez un résultat complet. Si chaque choix offre le même nombre de suites '
                 'possibles, multipliez les nombres de choix. Si vous séparez les résultats en cas disjoints, '
                 'additionnez leurs effectifs.'
             ),
             practice_spoken=(
-                'On choisit une lettre parmi trois, puis un chiffre parmi quatre. Pour la dernière '
-                'lettre seulement, deux chiffres sont interdits. Combien de couples reste-t-il ?'
+                'On choisit une lettre, puis un chiffre. Après chacune des deux premières lettres, '
+                'les chiffres de zéro à trois sont permis. Après la dernière, seuls zéro et un '
+                'sont permis. Combien de couples peut-on former ?'
             ),
             solution=PracticeSolution(
-                formula=r'4+4+(4-2)=10',
+                formula=r'4+4+2=10',
                 insight='Les trois branches ne portent plus le même nombre de feuilles.',
                 spoken=(
                     'Les deux premières lettres gardent quatre possibilités chacune. Il en reste '

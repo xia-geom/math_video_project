@@ -117,6 +117,44 @@ def check_layout(target: str, pages: list[str], dest: dict[str, int], ids: list[
         check_blocks(ANSWER, 'reponse.')
 
 
+def item_pages(index, dest):
+    """Associer chaque question à sa page physique à partir des ancres du PDF.
+
+    Écarter la liste du préambule par sa position, sans supposer sa longueur.
+    """
+    blocks = []
+    rows = list(index.values())
+    for i, row in enumerate(rows):
+        blocks.append((row.get('display', row['id']), row['questions']))
+        if i + 1 == len(rows) or row['chapter'] != rows[i + 1]['chapter']:
+            blocks.append((f"{row['chapter']}.S", row['synthesis']))
+    start = dest['enonce.' + blocks[0][0]]
+    items = sorted((int(key[5:]), page) for key, page in dest.items()
+                   if key.startswith('Item.') and page >= start)
+    if len(items) != sum(count for _, count in blocks):
+        raise ValueError("Nombre de questions du PDF incohérent.")
+    result = {}
+    pos = 0
+    for num, count in blocks:
+        if items[pos][1] != dest['enonce.' + num]:
+            raise ValueError(f"Début de l'exercice {num} décalé.")
+        for j in range(count):
+            label = f'S{j + 1}' if num.endswith('.S') else chr(65 + j)
+            result[num, label] = items[pos][1]
+            pos += 1
+    return result
+
+
+def grouped_questions(index, dest):
+    """Chaque énoncé reste avec ses questions, son titre et son lien."""
+    questions = item_pages(index, dest)
+    for (code, label), page in questions.items():
+        start = dest['enonce.' + code]
+        if page != start:
+            raise ValueError(f'Question {code} {label} isolée en page {page}, énoncé en page {start}.')
+    return questions
+
+
 def check_report(report, edition, hashes, targets, dist, digest):
     """Refuser une compilation partielle, périmée ou dont les sorties ont changé."""
     if report['edition'] != edition or report['source_hashes'] != hashes:
@@ -141,6 +179,7 @@ def main() -> None:
     report = json.loads((ROOT / 'build/build-report.json').read_text(encoding='utf-8'))
     outputs = check_report(report, EDITION, source_hashes(), TARGETS, ROOT / 'dist', digest)
     indexes = section_indexes()
+    workbooks = {}
     for item in outputs:
         target = item['target']
         rows = indexes[TARGETS[target][0]].values()
@@ -151,9 +190,16 @@ def main() -> None:
         pages = pdf_pages(path)
         if len(pages) != item['pages']:
             raise ValueError(f'{path}: nombre de pages différent du rapport')
-        check_layout(target, pages, destinations(path), ids)
+        dest = destinations(path)
+        check_layout(target, pages, dest, ids)
+        if target in ('student', 'answers'):
+            workbooks[target] = grouped_questions(indexes['workbook'], dest)
         print(f'{path.name} — {len(pages)} pages, {len(ids)} sections, SHA-256 concordants')
+    if workbooks['student'] != workbooks['answers']:
+        moved = [key for key, page in workbooks['student'].items() if workbooks['answers'][key] != page]
+        raise ValueError(f'Pagination différente dans les deux cahiers pour {moved}')
     print('152 énoncés par cahier et 152 réponses dans le corrigé uniquement.')
+    print(f"{len(workbooks['student'])} questions groupées aux mêmes pages dans les deux cahiers.")
 
 
 if __name__ == '__main__':

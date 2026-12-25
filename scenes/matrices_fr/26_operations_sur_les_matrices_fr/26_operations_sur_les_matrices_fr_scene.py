@@ -250,13 +250,24 @@ class OperationsMatricesFR(BaseScene):
         return capsule_heading(text, font_size=36, y=3.12)
 
     def make_matrix(self, entries: list[list[object]], *, font_size: int = 42) -> Matrix:
+        # Leave space for a sign and two-digit answers in the hidden cells.
+        hidden = any(value == "?" for row in entries for value in row)
         return Matrix(
             entries,
             h_buff=1.0,
             v_buff=0.76,
-            bracket_h_buff=0.16,
+            bracket_h_buff=0.40 if hidden else 0.16,
             bracket_v_buff=0.14,
             element_to_mobject_config={"font_size": font_size},
+        )
+
+    def answer_in_cell(self, cell: MathTex, value: str) -> MathTex:
+        # The whole calculation has already been fitted to the screen.
+        return MathTex(value, font_size=cell.font_size, color=RESULT).move_to(cell)
+
+    def answer_highlight(self, cell: MathTex, answer: MathTex) -> SurroundingRectangle:
+        return SurroundingRectangle(
+            VGroup(cell, answer), color=RESULT, buff=0.10, stroke_width=3,
         )
 
     def labeled_matrix(self, symbol: str, entries: list[list[object]]) -> VGroup:
@@ -525,13 +536,13 @@ class OperationsMatricesFR(BaseScene):
                     SurroundingRectangle(entries_b[index], color=SECONDARY, buff=0.1, stroke_width=3),
                 )
                 calc = MathTex(calculation, font_size=38, color=RESULT).to_edge(DOWN, buff=0.55)
-                new_entry = MathTex(value, font_size=42, color=RESULT).move_to(entries_r[index])
+                new_entry = self.answer_in_cell(entries_r[index], value)
 
                 if current_boxes is None:
                     self.play(Create(boxes), Write(calc), run_time=0.75)
                 else:
                     self.play(
-                        ReplacementTransform(current_boxes, boxes),
+                        ReplaceLabel(current_boxes, boxes),
                         ReplaceLabel(current_calc, calc),
                         run_time=0.68,
                     )
@@ -583,17 +594,17 @@ class OperationsMatricesFR(BaseScene):
                 elif index == 1:
                     self.sync("scalar_rest", 0.55)
 
+                new_entry = self.answer_in_cell(entries_r[index], value)
                 boxes = VGroup(
                     SurroundingRectangle(entries_a[index], color=ACCENT, buff=0.1, stroke_width=3),
-                    SurroundingRectangle(entries_r[index], color=RESULT, buff=0.1, stroke_width=3),
+                    self.answer_highlight(entries_r[index], new_entry),
                 )
                 calc = MathTex(calculation, font_size=38, color=RESULT).to_edge(DOWN, buff=0.55)
-                new_entry = MathTex(value, font_size=42, color=RESULT).move_to(entries_r[index])
                 if current_boxes is None:
                     self.play(Create(boxes), Write(calc), run_time=0.75)
                 else:
                     self.play(
-                        ReplacementTransform(current_boxes, boxes),
+                        ReplaceLabel(current_boxes, boxes),
                         ReplaceLabel(current_calc, calc),
                         run_time=0.65,
                     )
@@ -669,7 +680,7 @@ class OperationsMatricesFR(BaseScene):
                 SurroundingRectangle(rows[0], color=ACCENT, buff=0.1, stroke_width=3),
                 SurroundingRectangle(p_entries, color=SECONDARY, buff=0.1, stroke_width=3),
             )
-            first_entry = MathTex("3", font_size=39, color=RESULT).move_to(result_entries[0])
+            first_entry = self.answer_in_cell(result_entries[0], "3")
             self.play(Create(row_one_boxes), Write(row_calcs[0]), run_time=0.8)
             self.play(ReplaceLabel(result_entries[0], first_entry), run_time=0.5)
             computed_entries.add(first_entry)
@@ -678,8 +689,8 @@ class OperationsMatricesFR(BaseScene):
                 SurroundingRectangle(rows[1], color=ACCENT, buff=0.1, stroke_width=3),
                 SurroundingRectangle(p_entries, color=SECONDARY, buff=0.1, stroke_width=3),
             )
-            second_entry = MathTex("2", font_size=39, color=RESULT).move_to(result_entries[1])
-            self.play(ReplacementTransform(row_one_boxes, row_two_boxes), Write(row_calcs[1]), run_time=0.8)
+            second_entry = self.answer_in_cell(result_entries[1], "2")
+            self.play(ReplaceLabel(row_one_boxes, row_two_boxes), Write(row_calcs[1]), run_time=0.8)
             self.play(ReplaceLabel(result_entries[1], second_entry), run_time=0.5)
             computed_entries.add(second_entry)
             self.sync("vector_done", 0.55)
@@ -821,8 +832,8 @@ class OperationsMatricesFR(BaseScene):
                 SurroundingRectangle(columns_r[0], color=RESULT, buff=0.11, stroke_width=3),
             )
             first_values = [
-                MathTex("1", font_size=39, color=RESULT).move_to(result_entries[0]),
-                MathTex("0", font_size=39, color=RESULT).move_to(result_entries[2]),
+                self.answer_in_cell(result_entries[0], "1"),
+                self.answer_in_cell(result_entries[2], "0"),
             ]
             self.play(Create(first_boxes), Write(col_one_calc), run_time=0.85)
             self.play(
@@ -838,11 +849,11 @@ class OperationsMatricesFR(BaseScene):
                 SurroundingRectangle(columns_r[1], color=RESULT, buff=0.11, stroke_width=3),
             )
             second_values = [
-                MathTex("1", font_size=39, color=RESULT).move_to(result_entries[1]),
-                MathTex("2", font_size=39, color=RESULT).move_to(result_entries[3]),
+                self.answer_in_cell(result_entries[1], "1"),
+                self.answer_in_cell(result_entries[3], "2"),
             ]
             self.play(
-                ReplacementTransform(first_boxes, second_boxes),
+                ReplaceLabel(first_boxes, second_boxes),
                 ReplaceLabel(col_one_calc, col_two_calc),
                 run_time=0.8,
             )
@@ -859,7 +870,7 @@ class OperationsMatricesFR(BaseScene):
                 SurroundingRectangle(columns_a[1], color=SECONDARY, buff=0.11, stroke_width=3),
             )
             self.play(
-                ReplacementTransform(second_boxes, row_column_boxes),
+                ReplaceLabel(second_boxes, row_column_boxes),
                 ReplaceLabel(col_two_calc, row_column_calc),
                 run_time=0.85,
             )

@@ -444,7 +444,7 @@ class MatricesLireEtAppliquerFR(BaseScene):
             self.play(ChangeLabel(first_question, first_ten), run_time=0.4)
             tracker.wait_until_bookmark("row2")
             self.play(
-                Transform(row_1_box, row_2_box),
+                ChangeLabel(row_1_box, row_2_box),
                 ChangeLabel(calc_1, calc_2),
                 run_time=0.75,
             )

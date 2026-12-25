@@ -11,6 +11,7 @@ from manim import (
     Create,
     DashedLine,
     Dot,
+    FadeOut,
     Line,
     Rectangle,
     RightAngle,
@@ -96,6 +97,7 @@ class ProjectionSigneeLongueurFR(TeachingScene):
         axes = Axes(
             x_range=[-4, 3, 1], y_range=[-1, 3, 1],
             x_length=5.46, y_length=3.12,
+            x_axis_config={'include_ticks': False},
             axis_config={'color': BLACK, 'include_tip': False, 'stroke_width': 1.5},
         )
         canvas = Rectangle(width=6.3, height=4.2, stroke_opacity=0, fill_opacity=0)
@@ -118,11 +120,11 @@ class ProjectionSigneeLongueurFR(TeachingScene):
 
         origin, tip, foot = axes.c2p(0, 0), axes.c2p(-3, 2), axes.c2p(-3, 0)
         u = Arrow(origin, tip, color=BLACK, buff=0, stroke_width=3)
-        v = Arrow(origin, axes.c2p(2, 0), color=BLACK, buff=0, stroke_width=4)
-        projection = Arrow(origin, foot, color=BLACK, buff=0, stroke_width=4)
+        v = Arrow(origin, axes.c2p(2, 0), color=BLACK, buff=0, stroke_width=4, tip_length=0.21)
+        projection = Arrow(origin, foot, color=BLACK, buff=0, stroke_width=4, tip_length=0.21)
         drop = DashedLine(tip, foot, color=BLACK, stroke_width=2)
         right_angle = RightAngle(Line(foot, origin), Line(foot, tip),
-                                 length=0.18, color=BLACK, stroke_width=2)
+                                 length=0.32, color=BLACK, stroke_width=2)
         probe = Dot(tip, color=BLACK, radius=0.075,
                     fill_color=WHITE, fill_opacity=1, stroke_width=2)
         origin_dot = Dot(origin, color=BLACK, radius=0.045)
@@ -142,7 +144,8 @@ class ProjectionSigneeLongueurFR(TeachingScene):
             'vers la droite de projection. Le point atteint a pour coordonnées '
             'moins trois, zéro.', probe)
         self.play(Create(drop), probe.animate.move_to(foot), run_time=1.8)
-        self.play(Create(projection), Create(right_angle), run_time=1.0)
+        self.play(FadeOut(probe), Create(projection), Create(right_angle), run_time=1.0)
+        diagram.remove(probe)
         self.explain(
             'Le vecteur projeté part de l’origine et va vers ce point. '
             'Il est dirigé vers la gauche, donc à l’opposé du vecteur v. '
@@ -290,16 +293,17 @@ class ProjectionSigneeLongueurFR(TeachingScene):
                 'Distinguer nombre signé et vecteur.',
                 'Une longueur prend la valeur absolue.',
             ),
-            r"\vec u=(3,4),\qquad \vec w=(-1,-2)",
-            'Inversez la direction. Le projeté change-t-il ?',
+            r"\vec u=(3,4),\qquad \vec v=(1,2),\qquad \vec w=-\vec v",
+            'On inverse le sens du vecteur directeur.\nLe vecteur projeté change-t-il ?',
             recap_spoken=(
                 'En résumé, commencez par rendre unitaire le vecteur qui donne la direction. La composante '
                 'signée est un nombre. Sa valeur absolue donne la longueur de la projection. Vérifiez que le '
                 'vecteur restant est perpendiculaire à la direction choisie.'
             ),
             practice_spoken=(
-                'Gardons le vecteur de composantes trois et quatre. Inversons le sens de la direction de '
-                'projection. Le vecteur projeté change-t-il ?'
+                'Projetons le vecteur de composantes trois et quatre sur la droite dirigée par le '
+                'vecteur de composantes un et deux. Si on remplace le vecteur directeur par son opposé, '
+                'le projeté orthogonal change-t-il ?'
             ),
             solution=PracticeSolution(
                 formula=r"\vec p=\frac{-11}{5}(-1,-2)=\left(\frac{11}{5},\frac{22}{5}\right)",

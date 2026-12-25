@@ -21,6 +21,7 @@ from manim import (
     Line,
     MathTex,
     NumberPlane,
+    RightAngle,
     Scene,
     Tex,
     Text,
@@ -369,8 +370,10 @@ class VecteursR2R3FR(VoiceoverScene):
         label_a = MathTex("A").scale(0.82).next_to(dot_a, DOWN + LEFT, buff=0.12)
         label_b = MathTex("B").scale(0.82).next_to(dot_b, UP + RIGHT, buff=0.12)
 
-        route_h = Arrow(a, corner, buff=0, color=BLACK, stroke_width=4)
-        route_v = Arrow(corner, b, buff=0, color=BLACK, stroke_width=4)
+        # These are lengths. Reserve arrowheads for the displacement in the next scene.
+        route_h = Line(a, corner, color=BLACK, stroke_width=4)
+        route_v = Line(corner, b, color=BLACK, stroke_width=4)
+        turn = RightAngle(Line(corner, a), route_v, length=0.24, color=BLACK, stroke_width=2)
         route_labels = VGroup(
             MathTex("4", color=BLACK).scale(0.78).next_to(route_h, DOWN, buff=0.12),
             MathTex("3", color=BLACK).scale(0.78).next_to(route_v, RIGHT, buff=0.12),
@@ -380,7 +383,7 @@ class VecteursR2R3FR(VoiceoverScene):
         route_caption = Text("longueur du trajet", font_size=23, color=BLACK)
         route_caption.next_to(route_total, DOWN, buff=0.12)
 
-        direct = Arrow(a, b, buff=0, color=ACCENT, stroke_width=6)
+        direct = Line(a, b, color=ACCENT, stroke_width=6)
         direct_question = MathTex(r"d(A,B)=?", color=ACCENT).scale(1.05)
         direct_question.move_to(RIGHT * 3.2 + UP * 0.55)
         direct_caption = Text("distance directe", font_size=23, color=ACCENT)
@@ -396,6 +399,7 @@ class VecteursR2R3FR(VoiceoverScene):
             label_b,
             route_h,
             route_v,
+            turn,
             route_labels,
             route_total,
             route_caption,
@@ -416,7 +420,7 @@ class VecteursR2R3FR(VoiceoverScene):
             )
             self.wait_until_bookmark("intro_route")
             self.play(Create(route_h), Create(route_v), run_time=0.95)
-            self.play(Write(route_labels), run_time=0.65)
+            self.play(Create(turn), Write(route_labels), run_time=0.65)
             self.play(Write(route_total), FadeIn(route_caption), run_time=0.7)
             self.wait(0.65)
             self.wait_until_bookmark("intro_direct")

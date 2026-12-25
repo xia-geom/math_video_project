@@ -120,7 +120,7 @@ SCRIPT = {
     ),
     "S1_upper": (
         f"On ajoute la contrainte {Y_SSML} supérieur à zéro. "
-        "On garde seulement la moitié supérieure du plan."
+        "On garde la moitié supérieure du plan, sans inclure l’axe horizontal."
     ),
     "S1_left": (
         f"Maintenant on ajoute {X_SSML} inférieur à trois. "
@@ -129,7 +129,7 @@ SCRIPT = {
     "S1_intersection": (
         "Dans l’intersection, les deux conditions doivent être vraies en même temps. "
         f"L’ordonnée {Y_SSML} est strictement positive {ET} l’abscisse {X_SSML} est strictement inférieure à trois. "
-        "C’est le sens du mot « et » en logique."
+        "Les deux droites frontières sont exclues."
     ),
     "S1_venn": (
         "Dans ce diagramme de Venn, chaque disque représente les points qui satisfont une contrainte. "
@@ -406,8 +406,10 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             y_length=4.5,
             tips=True,
             axis_config={"color": BLACK, "stroke_width": 2},
-        ).shift(DOWN * 0.3 + LEFT * 0.5)
-        ax_labels = axes.get_axis_labels(MathTex("x"), MathTex("y"))
+        ).shift(DOWN * 0.2 + LEFT * 2.9)
+        ax_labels = axes.get_axis_labels(MathTex("x", font_size=32), MathTex("y", font_size=32))
+        origin = MathTex("0", font_size=28).next_to(axes.c2p(0, 0), DOWN + LEFT, buff=0.14)
+        cutoff = MathTex("3", font_size=28).next_to(axes.c2p(3, 0), DOWN + RIGHT, buff=0.14)
 
         def ax_rect(x0, x1, y0, y1, color, opacity=0.35):
             corners = [
@@ -419,20 +421,23 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
         full_rect  = ax_rect(-1, 5, -1, 4, BLACK, opacity=0.06)
         upper_rect = ax_rect(-1, 5,  0, 4, BLACK, opacity=0.10)
         left_rect  = ax_rect(-1, 3, -1, 4, BLACK, opacity=0.10)
-        inter_rect = ax_rect(-1, 3,  0, 4, BLACK, opacity=0.18)
+        inter_rect = ax_rect(-1, 3, 0, 4, BLACK, opacity=0.29)
 
-        y0_line = DashedLine(
-            axes.c2p(-1, 0), axes.c2p(5, 0), color=BLACK, stroke_width=2.5
+        # A black dashed line on the solid x-axis would still read as a closed boundary.
+        y0_line = VGroup(
+            Line(axes.c2p(-1, 0), axes.c2p(4.69, 0), color=WHITE, stroke_width=4),
+            DashedLine(axes.c2p(-1, 0), axes.c2p(4.69, 0), color=BLACK,
+                       dash_length=0.13, stroke_width=2.5),
         )
         x3_line = DashedLine(
-            axes.c2p(3, -1), axes.c2p(3, 4), color=BLACK, stroke_width=2.5
+            axes.c2p(3, -1), axes.c2p(3, 4), color=BLACK, dash_length=0.13, stroke_width=2.5
         )
 
-        lbl_y0  = MathTex(r"y > 0", font_size=36, color=BLACK).to_edge(UP).shift(LEFT * 1.5)
-        lbl_x3  = MathTex(r"x < 3", font_size=36, color=BLACK).to_edge(UP).shift(RIGHT * 1.5)
-        lbl_and = Text(
-            "ET logique : y > 0  ET  x < 3", font_size=30, color=BLACK,
-        ).to_edge(UP)
+        criteria = RIGHT * 3.95 + UP * 1.8
+        lbl_y0 = MathTex(r"y>0", font_size=36).move_to(criteria + LEFT * 1.32)
+        lbl_x3 = MathTex(r"x<3", font_size=36).move_to(criteria + RIGHT * 1.32)
+        lbl_and = Text("ET", font_size=25).move_to(criteria)
+        excluded = Text("Frontières exclues", font_size=28).move_to(criteria + DOWN * 0.77)
 
         title_s1 = capsule_heading("Restrictions et intersection", font_size=36, y=3.15)
 
@@ -440,7 +445,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
         with self.narrated(SCRIPT["S1_full_plane"]):
             cap = self._show_caption("Le plan complet ℝ².")
             self.play_paced(
-                Create(axes), Write(ax_labels),
+                Create(axes), Write(ax_labels), FadeIn(origin),
                 FadeIn(full_rect), FadeIn(title_s1),
                 run_time=2.0,
             )
@@ -451,8 +456,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
         with self.narrated(SCRIPT["S1_upper"]):
             cap = self._show_caption("On ajoute y > 0 : moitié supérieure.")
             self.play_paced(
-                FadeIn(upper_rect), Create(y0_line),
-                ReplaceLabel(title_s1, lbl_y0),
+                FadeIn(upper_rect), FadeIn(y0_line), FadeIn(lbl_y0),
                 run_time=1.8,
             )
             self.wait_paced(1.5)
@@ -463,7 +467,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             cap = self._show_caption("On ajoute x < 3.")
             self.play_paced(
                 FadeIn(left_rect), Create(x3_line),
-                FadeIn(lbl_x3),
+                FadeIn(lbl_x3), FadeIn(cutoff),
                 run_time=1.8,
             )
             self.wait_paced(1.5)
@@ -475,20 +479,17 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
                 "L'intersection : les deux conditions à la fois — ET logique."
             )
             self.play_paced(
-                FadeOut(lbl_y0), FadeOut(lbl_x3),
+                FadeOut(upper_rect), FadeOut(left_rect),
                 FadeIn(inter_rect),
                 Write(lbl_and),
                 run_time=1.8,
             )
-            inter_box = SurroundingRectangle(
-                inter_rect, color=BLACK, buff=0.05, stroke_width=3
-            )
-            self.play_paced(Create(inter_box), run_time=1.0)
+            self.play_paced(FadeIn(excluded), run_time=1.0)
             self.wait_paced(2.0)
             self._hide_caption(cap)
 
         # Beat 5: Venn diagram
-        venn_group = self._make_venn().scale(0.7).to_corner(UR, buff=0.25)
+        venn_group = self._make_venn().move_to(RIGHT * 3.95 + DOWN * 0.9)
         with self.narrated(SCRIPT["S1_venn"]):
             cap = self._show_caption("Diagramme de Venn : zone commune = ET.")
             self.play_paced(FadeIn(venn_group), run_time=1.2)
@@ -496,16 +497,16 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             self._hide_caption(cap)
 
         s1_group = VGroup(
-            axes, ax_labels, full_rect, upper_rect, left_rect,
-            inter_rect, y0_line, x3_line, lbl_and, inter_box, venn_group,
+            axes, ax_labels, full_rect, title_s1, origin, cutoff, lbl_y0, lbl_x3,
+            inter_rect, y0_line, x3_line, lbl_and, excluded, venn_group,
         )
         self.play_paced(FadeOut(s1_group), run_time=1.2)
 
     def _make_venn(self) -> VGroup:
-        c1 = Circle(radius=1.0, color=BLACK,    fill_opacity=0.25, stroke_width=2).shift(LEFT * 0.5)
-        c2 = Circle(radius=1.0, color=BLACK, fill_opacity=0.25, stroke_width=2).shift(RIGHT * 0.5)
-        lbl1  = MathTex(r"y>0", font_size=26, color=BLACK).shift(LEFT * 1.3 + DOWN * 0.1)
-        lbl2  = MathTex(r"x<3", font_size=26, color=BLACK).shift(RIGHT * 1.3 + DOWN * 0.1)
+        c1 = Circle(radius=1.32, color=BLACK, fill_opacity=0.15, stroke_width=2).shift(LEFT * 0.84)
+        c2 = Circle(radius=1.32, color=BLACK, fill_opacity=0.15, stroke_width=2).shift(RIGHT * 0.84)
+        lbl1 = MathTex(r"y>0", font_size=28, color=BLACK).shift(LEFT * 1.32)
+        lbl2 = MathTex(r"x<3", font_size=28, color=BLACK).shift(RIGHT * 1.32)
         lbl_et = Text("ET", font_size=24, color=BLACK).move_to(ORIGIN)
         return VGroup(c1, c2, lbl1, lbl2, lbl_et)
 

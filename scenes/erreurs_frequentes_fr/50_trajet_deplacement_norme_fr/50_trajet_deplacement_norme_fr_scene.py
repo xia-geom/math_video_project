@@ -11,6 +11,7 @@ from manim import (
     DashedLine,
     Dot,
     FadeOut,
+    Line,
     MathTex,
     NumberLine,
     Rectangle,
@@ -108,8 +109,8 @@ class TrajetDeplacementNormeFR(TeachingScene):
         elbow = axes.c2p(3, 0)
         finish = axes.c2p(3, 4)
         dot = Dot(start, radius=0.085, color=BLACK)
-        first = Arrow(start, elbow, color=BLACK, buff=0, stroke_width=4)
-        second = Arrow(elbow, finish, color=BLACK, buff=0, stroke_width=4)
+        first = Line(start, elbow, color=BLACK, stroke_width=4)
+        second = Line(elbow, finish, color=BLACK, stroke_width=4)
         horizontal_label = self.formula('3', 31, BLACK).next_to(first, DOWN, buff=0.15)
         vertical_label = self.formula('4', 31, BLACK).next_to(second, RIGHT, buff=0.16)
         diagram.add(dot, first, second, horizontal_label, vertical_label)
@@ -126,11 +127,12 @@ class TrajetDeplacementNormeFR(TeachingScene):
         )
         diagonal = DashedLine(
             start, finish, color=BLACK, dash_length=0.18, stroke_width=4,
-        ).add_tip(tip_length=0.18)
-        right_angle = Square(side_length=0.16, stroke_color=BLACK, stroke_width=2)
-        right_angle.move_to(elbow + 0.08 * (-RIGHT + UP))
+        ).add_tip(tip_length=0.23, tip_width=0.19)
+        right_angle = Square(side_length=0.24, stroke_color=BLACK, stroke_width=2)
+        right_angle.move_to(elbow + 0.12 * (-RIGHT + UP))
         diagram.add(diagonal, right_angle)
-        self.play(Create(diagonal), Create(right_angle), run_time=1.2)
+        self.play(FadeOut(dot), Create(diagonal), Create(right_angle), run_time=1.2)
+        diagram.remove(dot)
         self.explain(
             'La flèche en pointillés va directement du départ à l’arrivée. Les composantes s’additionnent : trois, zéro, plus zéro, quatre, donne trois, quatre. Le triangle est rectangle, donc Pythagore donne une longueur de cinq mètres.',
             displacement, direct, hold=2,

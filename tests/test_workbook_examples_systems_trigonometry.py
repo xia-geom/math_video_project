@@ -4,17 +4,57 @@ import math
 from pathlib import Path
 
 import pytest
+import yaml
 
 from tools.course_catalog import load_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def displayed(lesson_id):
+def scene_tree(lesson_id):
     entry = next(entry for entry in load_catalog()[1] if entry['lesson_id'] == lesson_id)
-    tree = ast.parse((ROOT / entry['scene_file']).read_text(encoding='utf-8'))
+    return ast.parse((ROOT / entry['scene_file']).read_text(encoding='utf-8'))
+
+
+def displayed(lesson_id):
+    tree = scene_tree(lesson_id)
     return '\n'.join(node.value for node in ast.walk(tree)
                      if isinstance(node, ast.Constant) and isinstance(node.value, str))
+
+
+def test_angle_illustrations_retire_or_appear_with_the_correct_hypothesis():
+    lesson = 'lois_sinus_cosinus'
+    examples = yaml.safe_load((ROOT / 'curriculum/worked_examples' / f'{lesson}.yaml').read_text())['examples']
+    guided = next(node for node in ast.walk(scene_tree(lesson)) if isinstance(node, ast.Call)
+                  and getattr(node.func, 'attr', None) == 'guided_examples')
+    drawings = next(arg.value for arg in guided.keywords if arg.arg == 'diagrams')
+    diagrams = {ast.literal_eval(key): node for key, node in zip(drawings.keys, drawings.values)}
+    acute, ambiguous = diagrams[1], diagrams[2]
+    assert acute.args[0].func.attr == 'cosine_distance_diagram'
+    assert ambiguous.args[0].func.attr == 'ambiguous_triangles'
+    last = next(ast.literal_eval(k.value) for k in acute.keywords if k.arg == 'last_step')
+    first = next(ast.literal_eval(k.value) for k in ambiguous.keywords if k.arg == 'first_step')
+    assert r'\cos C' in examples[0]['steps'][last - 1]['math']
+    assert r'C=90^\circ' in examples[0]['steps'][last]['math']
+    assert all(symbol in examples[1]['steps'][first - 1]['math'] for symbol in ('B_1', 'B_2'))
+
+
+@pytest.mark.parametrize('lesson,method,legs', [
+    ('vecteurs_dans_r2_et_r3', '_show_intro', ('route_h', 'route_v')),
+    ('trajet_deplacement_norme', '_right_angle_trip', ('first', 'second')),
+])
+def test_right_angle_path_does_not_stack_arrowheads_at_the_destination(lesson, method, legs):
+    route = next(node for node in ast.walk(scene_tree(lesson))
+                 if isinstance(node, ast.FunctionDef) and node.name == method)
+    objects = {ast.unparse(n.targets[0]): n.value for n in route.body if isinstance(n, ast.Assign)}
+    for leg in legs:
+        assert objects[leg].func.id == 'Line'
+    if 'turn' in objects:
+        assert objects['turn'].func.id == 'RightAngle'
+        assert objects['direct'].func.id == 'Line'
+    else:
+        assert objects['diagonal'].func.attr == 'add_tip'
+        assert 'diagram.remove(dot)' in ast.unparse(route)
 
 
 def test_both_eliminations_give_the_workbook_solution():

@@ -89,6 +89,13 @@ def answer(lesson_id):
     return ast.literal_eval(formula)
 
 
+def prompt(lesson_id):
+    entry = next(e for e in LESSONS if e['lesson_id'] == lesson_id)
+    _, calls = lesson_calls(entry)
+    closing, = (c for c in calls if c.func.id == 'play_lesson_closing')
+    return ast.literal_eval(closing.args[3]), ast.literal_eval(closing.args[4])
+
+
 def test_signs_and_boundary_values():
     def polynomial(y):
         return 3*2**2*y - 5*2*y**2 + 7
@@ -151,12 +158,16 @@ def test_odd_and_even_multiplicity_on_the_same_graph():
 
 
 def test_restricted_choices_and_group_sizes():
+    choices, _ = prompt('principe_fondamental_du_denombrement')
+    assert 'A,B : 0,1,2,3' in choices and 'C : 0,1' in choices
     pairs = [(a, b) for a, b in product('ABC', range(4)) if a != 'C' or b < 2]
     assert answer('principe_fondamental_du_denombrement').endswith(f'={len(pairs)}')
     assert math.perm(13, 5) == math.factorial(5) * math.comb(13, 5) == 154440
     assert r'\frac{154\,440}{120}=1\,287' in answer('permutation_arrangement_combinaison')
-    words = set(permutations('MAMAN'))
-    assert len(words)*math.factorial(2)**2 == math.factorial(5)
+    word, _ = prompt('repetitions_en_denombrement')
+    assert word == r'\text{ANANAS}'
+    words = set(permutations('ANANAS'))
+    assert len(words)*math.factorial(3)*math.factorial(2) == math.factorial(6)
     assert answer('repetitions_en_denombrement').endswith(f'={len(words)}')
 
 
@@ -197,7 +208,9 @@ def test_quarter_turn_heights_area_side_and_inclusive_sum():
     assert r'3\pi\cdot3=9\pi\ \mathrm{cm}^2' in answer('aire_du_cercle')
     assert math.isqrt(13**2 - 12**2) == 5
     assert answer('pythagore_par_les_aires').endswith('x=5')
-    assert answer('notation_sigma').endswith(f'={sum(i*i for i in range(2, 6))}')
+    series, _ = prompt('notation_sigma')
+    assert series == r'\sum_{i=0}^{3}i^2'
+    assert answer('notation_sigma').endswith(f'={sum(i*i for i in range(4))}')
 
 
 def test_conditional_denominators_and_counting():
@@ -211,6 +224,11 @@ def test_conditional_denominators_and_counting():
         assert f'({x},{y})' in answer('issues_equiprobables')
     assert Fraction(len(favorable), len(pairs)) == Fraction(1, 12)
     assert r'=\frac1{12}' in answer('issues_equiprobables')
+    with_replacement = list(product(range(5), repeat=2))
+    without_replacement = list(permutations(range(5), 2))
+    for draws in (without_replacement, with_replacement):
+        ratio = Fraction(sum(a < 3 and b < 3 for a, b in draws), len(draws))
+        assert rf'\frac{ratio.numerator}{{{ratio.denominator}}}' in answer('tirages_sans_remise')
     strings = list(product([0, 1], repeat=8))
     count = sum(sum(s) >= 2 for s in strings)
     assert f'={count}' in answer('au_moins_un_complement')
@@ -238,7 +256,40 @@ def test_feasible_point_is_distinct_from_the_maximizer():
     assert 'treize' in feedback['spoken'] and 'quatorze' in feedback['spoken']
 
 
+def test_degree_setting_and_radian_argument_are_distinguished_in_writing():
+    formula, task = prompt('degres_radians_formules')
+    assert r'(\pi/4)^\circ' in formula and 'radians' in task
+    rounded = f'{math.cos(math.radians(math.pi/4)):.4f}'.replace('.', '{,}')
+    assert rounded in formula
+    assert math.cos(math.pi/4) == pytest.approx(math.sqrt(2)/2)
+    assert r'\cos(45^\circ)=\frac{\sqrt2}{2}' in answer('degres_radians_formules')
+
+
+def test_signed_component_reverses_but_the_projection_is_unchanged():
+    formula, task = prompt('projection_signee_longueur')
+    assert r'\vec w=-\vec v' in formula and 'sens' in task
+    for sign in (1, -1):
+        x, y = sign, 2 * sign
+        component = Fraction(3*x + 4*y, x*x + y*y)
+        assert component == Fraction(11*sign, 5)
+        assert (x*component, y*component) == (Fraction(11, 5), Fraction(22, 5))
+    assert r'\frac{-11}{5}(-1,-2)' in answer('projection_signee_longueur')
+
+
+def test_wave_velocity_agrees_with_the_phase_and_units():
+    _, task = prompt('periode_longueur_onde')
+    assert 'mètres' in task and 'secondes' in task
+    assert 'x=x_0-10t' in answer('periode_longueur_onde')
+    for t in (0, .1, 1.3):
+        crest = 1.25 - 10*t
+        assert 2*math.pi/5*crest + 4*math.pi*t == pytest.approx(math.pi/2)
+    assert 18/60 * math.tau == pytest.approx(3*math.pi/5)
+    assert r'\frac{3\pi}{5}' in answer('frequence_vitesse_angulaire')
+
+
 def test_ambiguous_angle_and_shifted_sinusoid():
+    _, task = prompt('extrema_demi_periode')
+    assert 'sinusoïde' in task.lower() and 'consécutifs' in task
     first = math.degrees(math.asin(10 * math.sin(math.radians(40)) / 7))
     for angle in [first, 180 - first]:
         assert 40 + angle < 180

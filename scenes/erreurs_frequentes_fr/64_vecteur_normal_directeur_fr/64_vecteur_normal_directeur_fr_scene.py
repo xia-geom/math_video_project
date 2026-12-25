@@ -107,7 +107,7 @@ class VecteurNormalDirecteurFR(TeachingScene):
         start = axes.c2p(3, 0)
         direction = Arrow(start, axes.c2p(6, 2), buff=0, color=BLACK, stroke_width=5)
         normal = DashedLine(start, axes.c2p(5, -3), color=BLACK,
-                            stroke_width=4, dash_length=0.12).add_tip(tip_length=0.18)
+                            stroke_width=4, dash_length=0.12).add_tip(tip_length=0.23, tip_width=0.20)
         corner = RightAngle(direction, normal, length=0.20, color=BLACK, stroke_width=2)
         point = Dot(start, radius=0.065, color=BLACK)
         point_label = self.formula("P", 28).next_to(point, UP + LEFT, buff=0.10)
@@ -120,10 +120,10 @@ class VecteurNormalDirecteurFR(TeachingScene):
         labels = VGroup(
             self.formula("x", 26).next_to(axes.x_axis, RIGHT, buff=0.12),
             self.formula("y", 26).next_to(axes.y_axis, UP, buff=0.12),
-            self.formula("3", 24).next_to(axes.c2p(3, 0), DOWN, buff=0.10),
-            self.formula("6", 24).next_to(axes.c2p(6, 0), DOWN, buff=0.10),
-            self.formula("2", 24).next_to(axes.c2p(0, 2), LEFT, buff=0.10),
-            self.formula("-3", 24).next_to(axes.c2p(0, -3), LEFT, buff=0.10),
+            self.formula("3", 24).next_to(axes.c2p(3, 0), DOWN, buff=0.24),
+            self.formula("6", 24).next_to(axes.c2p(6, 0), DOWN, buff=0.18),
+            self.formula("2", 24).next_to(axes.c2p(0, 2), LEFT, buff=0.18),
+            self.formula("-3", 24).next_to(axes.c2p(0, -3), LEFT, buff=0.18),
         )
         probe = Dot(start, radius=0.085, color=BLACK)
         graph = VGroup(axes, line, direction, normal, corner, point, point_label,
@@ -152,6 +152,8 @@ class VecteurNormalDirecteurFR(TeachingScene):
         probe.move_to(axes.c2p(3, 0)).set_fill(WHITE, opacity=1).set_stroke(BLACK, width=2, opacity=1)
         self.play(FadeIn(probe), run_time=0.25)
         self.play(probe.animate.move_to(axes.c2p(5, -3)), run_time=2, rate_func=linear)
+        self.play(FadeOut(probe), run_time=0.25)
+        graph.remove(probe)
         self.wait(0.8)
 
     def _substitution_check(self):
@@ -229,12 +231,13 @@ class VecteurNormalDirecteurFR(TeachingScene):
         axes = Axes(
             x_range=[0, 6, 1], y_range=[-2, 3, 1],
             x_length=6 * unit, y_length=5 * unit,
+            x_axis_config={"include_ticks": False},
             axis_config={"color": BLACK, "include_tip": False, "stroke_width": 1.5},
         )
         line = Line(axes.c2p(3, -2), axes.c2p(3, 3), color=BLACK, stroke_width=2)
         start = axes.c2p(3, 0)
-        normal = DashedLine(start, axes.c2p(5, 0), color=BLACK,
-                            stroke_width=4, dash_length=0.12).add_tip(tip_length=0.18)
+        # A dashed stroke would disappear against the horizontal axis.
+        normal = Arrow(start, axes.c2p(5, 0), buff=0, color=BLACK, stroke_width=5, tip_length=0.20)
         direction = Arrow(start, axes.c2p(3, 1), buff=0, color=BLACK, stroke_width=5)
         point = Dot(start, radius=0.065, color=BLACK)
         labels = VGroup(

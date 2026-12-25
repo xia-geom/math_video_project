@@ -816,7 +816,7 @@ class OperationsVecteursFR(BaseScene):
                     self.play(Create(highlight), Write(calc), run_time=0.8)
                 else:
                     self.play(
-                        ReplacementTransform(current_highlight, highlight),
+                        ReplaceLabel(current_highlight, highlight),
                         ReplaceLabel(current_calc, calc),
                         run_time=0.75,
                     )

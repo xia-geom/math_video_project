@@ -242,7 +242,7 @@ class FrequenceVitesseAngulaireFR(TeachingScene):
                 'Un tour complet permet de vérifier la période.',
             ),
             r"18\ \mathrm{tours/min}\qquad\circlearrowleft",
-            'Calculez la vitesse angulaire dans le sens antihoraire.',
+            'Une roue tourne dans le sens antihoraire.\nQuelle est sa vitesse angulaire en rad/s ?',
             recap_spoken=(
                 'En résumé, la fréquence indique le nombre de cycles par seconde. La vitesse angulaire mesure '
                 'la variation de l’angle en radians par seconde. Un tour correspond à deux pi radians et dure '

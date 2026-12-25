@@ -660,8 +660,8 @@ class FonctionsDomaineImageFR(BaseScene):
         # ==============================================================
         heading = self.make_heading("Une formule peut refuser une entrée")
         fraction = MathTex(r"g(x)=\frac{1}{x-2}", font_size=58).shift(UP * 1.25)
-        substitution = MathTex(r"g(2)=\frac{1}{2-2}=\frac{1}{0}", font_size=49)
-        impossible = Text("division impossible", font_size=33, color=WARN)
+        substitution = MathTex(r"x=2\quad\Longrightarrow\quad x-2=0", font_size=49)
+        impossible = Text("Le dénominateur est nul. Aucune image pour 2.", font_size=33, color=WARN)
         test_group = VGroup(substitution, impossible).arrange(DOWN, buff=0.32).shift(DOWN * 0.55)
 
         condition = MathTex(r"x\neq2", font_size=54).shift(UP * 0.25)
