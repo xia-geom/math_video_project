@@ -55,6 +55,21 @@ class MathematicsDecember(unittest.TestCase):
         self.assertGreater(gap(12.115), 200)
         self.assertIn(r"C_c(20)\approx2\,653{,}30", ANSWERS)
         self.assertIn(r"t\approx12{,}11", ANSWERS)
+        self.assertIn(r"E(n+1)-E(n)=50((1{,}05)^n-1)", ANSWERS)
+        for n in range(20):
+            self.assertAlmostEqual(gap(n+1) - gap(n), 50*(1.05**n - 1))
+
+    def test_exponential_models_in_synthesis(self):
+        t = 7*math.log(2500)/math.log(3)
+        self.assertIn(f"{t:.2f}".replace(".", "{,}"), ANSWERS)
+        self.assertAlmostEqual(400*3**(t/7), 10**6)
+        self.assertIn(r"Ab^{x_2}=y_1b^{x_2-x_1}=y_2", ANSWERS)
+        for x1, y1, x2, y2 in ((-2, 3, 2, 48), (3, 2, -1, 8), (0, 4, 2, 4)):
+            b = (y2/y1)**(1/(x2-x1))
+            a = y1/b**x1
+            for x, y in ((x1, y1), (x2, y2)):
+                self.assertAlmostEqual(a*b**x, y)
+                self.assertAlmostEqual(math.log(a) + x*math.log(b), math.log(y))
 
     def test_dice_and_stopping_time(self):
         outcomes = list(itertools.product(range(1, 7), repeat=2))

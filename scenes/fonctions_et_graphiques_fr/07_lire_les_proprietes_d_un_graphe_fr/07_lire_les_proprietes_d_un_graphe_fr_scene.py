@@ -63,12 +63,14 @@ from manim import (
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     assert_card_fits,
     capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ReplaceLabel
 
 try:
     from dotenv import load_dotenv
@@ -292,8 +294,8 @@ LESSON_OBJECTIVE = 'Lire restrictions, variations et symétries,\npuis comprendr
 CHAPTERS = ('Croiser des restrictions', 'Lire les propriétés', 'Étudier un polynôme', 'Transformer un graphe')
 CHAPTER_CUES = ('Dans cette capsule, nous allons combiner des restrictions, lire les propriétés d’une fonction, étudier un polynôme, puis transformer son graphe.', 'Observons les variations, symétries et répétitions.', 'Appliquons ces lectures à un polynôme.', 'Étudions enfin les transformations du graphe.')
 RECAP = ('Une intersection impose toutes les restrictions.', 'Lire variations, symétries et périodicité sur le graphe.', 'Relier une transformation aux entrées ou aux sorties.')
-PRACTICE_TEX = 'f(x)=x^2-2x-3'
-PRACTICE_TASK = 'Retrouvez les racines et le minimum\nde ce polynôme étudié.'
+PRACTICE_TEX = r'f(x)=(x-1)^2-4,\qquad g(x)=-f(x)'
+PRACTICE_TASK = 'Le minimum de f vaut −4 en 1.\nOù se situe le maximum de g ?'
 
 WORKBOOK_POINTS = ((-3, -2), (-1, 2), (1, 1), (2, 3), (4, -3))
 
@@ -450,7 +452,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             cap = self._show_caption("On ajoute y > 0 : moitié supérieure.")
             self.play_paced(
                 FadeIn(upper_rect), Create(y0_line),
-                ReplacementTransform(title_s1, lbl_y0),
+                ReplaceLabel(title_s1, lbl_y0),
                 run_time=1.8,
             )
             self.wait_paced(1.5)
@@ -513,13 +515,14 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
 
     def _section_properties(self):
         with self.narrated(SCRIPT["S2_intro"]):
-            intro_txt = Text(
-                "Propriétés des fonctions :\ncroissante, paire, impaire, périodique",
-                font_size=36, line_spacing=0.8,
+            intro_txt = VGroup(
+                capsule_heading("Lire les propriétés du graphe"),
+                Text("La fonction est-elle croissante ?\nEst-elle paire ou impaire ?\nEst-elle périodique ?",
+                     font_size=36, line_spacing=0.8),
             )
             self.play_paced(Write(intro_txt), run_time=1.8)
             self.wait_paced(1.5)
-            self.play_paced(FadeOut(intro_txt), run_time=0.8)
+        self.play_paced(FadeOut(intro_txt), run_time=0.8)
 
         self._prop_increasing()
         self._prop_even()
@@ -1128,8 +1131,8 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             self.play_paced(Write(title), run_time=0.9)
             self.play_paced(FadeIn(panels, shift=UP * 0.12), run_time=1.2)
             self.wait_paced(2.0)
-            self._hide_caption(cap)
-            self.play_paced(FadeOut(VGroup(title, panels)), run_time=0.8)
+        self._hide_caption(cap)
+        self.play_paced(FadeOut(VGroup(title, panels)), run_time=0.8)
 
         # Keep the full numeric axes above captions and left of the formula.
         axes = proportional_axes(
@@ -1182,7 +1185,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
         with self.narrated(SCRIPT["S4_vertical"]):
             cap = self._show_caption("f(x)+2 : même x, hauteur +2.")
             self._sync_bookmark("v_formula")
-            self.play_paced(ReplacementTransform(current_formula, formula_up), FadeIn(tag_out), run_time=0.7)
+            self.play_paced(ReplaceLabel(current_formula, formula_up), FadeIn(tag_out), run_time=0.7)
             current_formula = formula_up
             self._sync_bookmark("v_point")
             self.play_paced(FadeIn(pts[0]), FadeIn(pts[2]), run_time=0.5)
@@ -1229,7 +1232,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             self.play_paced(
                 FadeOut(pts), FadeOut(graph_up), FadeOut(tag_out),
                 graph_f.animate.set_stroke(color=BLACK, width=4, opacity=1),
-                ReplacementTransform(current_formula, formula_right),
+                ReplaceLabel(current_formula, formula_right),
                 FadeIn(tag_in),
                 run_time=0.9,
             )
@@ -1309,7 +1312,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             self.play_paced(
                 FadeOut(pts_h), FadeOut(graph_right), FadeOut(tag_in),
                 graph_f.animate.set_stroke(color=BLACK, width=4, opacity=1),
-                ReplacementTransform(current_formula, formula_compress),
+                ReplaceLabel(current_formula, formula_compress),
                 run_time=0.9,
             )
             current_formula = formula_compress
@@ -1330,7 +1333,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             self._sync_bookmark("stretch_formula")
             self.play_paced(
                 FadeOut(pts_compress), FadeOut(graph_compress),
-                ReplacementTransform(current_formula, formula_stretch),
+                ReplaceLabel(current_formula, formula_stretch),
                 graph_f.animate.set_stroke(color=BLACK, width=4, opacity=1),
                 run_time=0.7,
             )
@@ -1398,7 +1401,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             self.play_paced(
                 FadeOut(pts_stretch), FadeOut(graph_stretch),
                 graph_f.animate.set_stroke(color=BLACK, width=4, opacity=1),
-                ReplacementTransform(current_formula, formula_reflect_x),
+                ReplaceLabel(current_formula, formula_reflect_x),
                 run_time=0.8,
             )
             current_formula = formula_reflect_x
@@ -1423,7 +1426,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             self.play_paced(ReplacementTransform(moving, graph_reflect_x), FadeOut(x_axis_hl), run_time=0.35)
             self._sync_bookmark("reflect_y_formula")
             self.play_paced(
-                ReplacementTransform(current_formula, formula_reflect_y),
+                ReplaceLabel(current_formula, formula_reflect_y),
                 FadeOut(pts_reflect_x), FadeOut(graph_reflect_x),
                 graph_f.animate.set_stroke(color=BLACK, width=4, opacity=1),
                 run_time=0.75,
@@ -1467,7 +1470,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             self._sync_bookmark("parabola_shift")
             p_shift_formula = MathTex(r"y=(x-2)^2", font_size=42, color=c_in).move_to(p_formula)
             p_shift_graph = axes.plot(lambda x: (x - 2) ** 2, x_range=[-0.1, 4.1], color=c_in, stroke_width=4)
-            self.play_paced(ReplacementTransform(p_formula, p_shift_formula), run_time=0.5)
+            self.play_paced(ReplaceLabel(p_formula, p_shift_formula), run_time=0.5)
             self.play_paced(ReplacementTransform(p_graph, p_shift_graph), run_time=1.0)
 
             self._sync_bookmark("parabola_reflect")
@@ -1480,7 +1483,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
                 color=c_out,
                 stroke_width=4,
             )
-            self.play_paced(ReplacementTransform(p_shift_formula, p_reflect_formula), run_time=0.5)
+            self.play_paced(ReplaceLabel(p_shift_formula, p_reflect_formula), run_time=0.5)
             self.play_paced(ReplacementTransform(p_shift_graph, p_reflect_graph), run_time=1.0)
 
             self._sync_bookmark("parabola_up")
@@ -1493,7 +1496,7 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
             )
             vertex = Dot(axes.c2p(2, 3), color=c_final, radius=0.085)
             vertex_label = MathTex(r"(2,3)", font_size=28, color=c_final).next_to(vertex, UP, buff=0.1)
-            self.play_paced(ReplacementTransform(p_reflect_formula, p_final_formula), run_time=0.5)
+            self.play_paced(ReplaceLabel(p_reflect_formula, p_final_formula), run_time=0.5)
             self.play_paced(ReplacementTransform(p_reflect_graph, p_final_graph), run_time=1.0)
             self.play_paced(FadeIn(vertex), FadeIn(vertex_label), run_time=0.6)
             self.wait_paced(1.0)
@@ -1553,7 +1556,19 @@ class GraphProperties(VoiceoverScene if VoiceoverScene is not None else Scene):
                 'graphe, cherchez les variations, les symétries et les répétitions. Pour une transformation, '
                 'demandez-vous si elle agit sur les entrées ou sur les sorties.'
             ),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
+            practice_spoken=(
+                'La première courbe atteint son minimum au point de coordonnées un et moins quatre. '
+                'Si on change le signe de toutes les sorties, où est le maximum ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'g(x)=4-(x-1)^2\le 4,\qquad g(1)=4',
+                insight='La réflexion conserve l’abscisse et inverse l’ordonnée.',
+                spoken=(
+                    'L’abscisse reste un. L’ordonnée moins quatre devient quatre. Comme on soustrait '
+                    'un carré à quatre, aucune sortie ne dépasse quatre. Le sommet est donc le point '
+                    'de coordonnées un et quatre.'
+                ),
+            ),
             narration=self._card_narration,
         )
 

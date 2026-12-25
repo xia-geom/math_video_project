@@ -46,6 +46,7 @@ from manim_voiceover import VoiceoverScene
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
@@ -184,7 +185,7 @@ N = tts.char("n")
 script = [
     # [0] Hook — circle + radius + question
     {
-        "caption": "Cercle de rayon r : pourquoi l'aire vaut pi r carré ?",
+        "caption": "Pourquoi l’aire d’un disque de rayon r vaut-elle πr² ?",
         "ssml": tts.ssml(
             f"Voici un disque <bookmark mark='radius'/> de rayon {R}. "
             f"<break time='250ms'/> Pourquoi son aire <bookmark mark='question'/> "
@@ -193,7 +194,7 @@ script = [
     },
     # [1] Single wedge — two radii and the arc
     {
-        "caption": "Découpons le cercle en pointes de rayon r.",
+        "caption": "Découpons le disque en secteurs de rayon r.",
         "ssml": tts.ssml(
             f"Découpons-le <bookmark mark='wedge'/> en fines pointes. "
             f"Chacune a deux côtés droits <bookmark mark='sides'/> de longueur {R}, "
@@ -212,14 +213,15 @@ script = [
     {
         "caption": "Plus n augmente, plus les pointes deviennent fines.",
         "ssml": tts.ssml(
-            "Plus on utilise de pointes, <bookmark mark='n6'/> plus elles deviennent fines, "
-            "<bookmark mark='n12'/> <break time='120ms'/> et ressemblent "
-            "<bookmark mark='n24'/> à de grands triangles minces. <bookmark mark='n48'/>"
+            "Gardons le même rayon. <bookmark mark='n6'/> Découpons le disque en six secteurs égaux. "
+            "<bookmark mark='n12'/> En partageant chaque secteur en deux, on en obtient douze. "
+            "<bookmark mark='n24'/> Un nouveau partage en donne vingt-quatre. "
+            "<bookmark mark='n48'/> Avec quarante-huit secteurs, chaque arc est beaucoup plus court."
         ),
     },
     # [4] Rearrangement intro, n=6
     {
-        "caption": "Rangeons les pointes en alternance : six reste bosselé.",
+        "caption": "Avec six secteurs placés en alternance, les bords restent courbes.",
         "ssml": tts.ssml(
             "Repartons de six secteurs égaux. <bookmark mark='circle6'/> "
             "Rangeons-les en alternance, pointe en haut puis pointe en bas. "
@@ -228,10 +230,10 @@ script = [
     },
     # [5] n=12
     {
-        "caption": "Avec douze pointes, les bosses rétrécissent.",
+        "caption": "Avec douze secteurs, les bords se rapprochent de deux segments parallèles.",
         "ssml": tts.ssml(
-            "Avec douze pointes, <bookmark mark='circle12'/> c'est déjà plus proche — "
-            "<bookmark mark='row12'/> les bosses rétrécissent."
+            "Passons à douze secteurs. <bookmark mark='circle12'/> Rangeons-les de la même façon. "
+            "<bookmark mark='row12'/> Les bords se rapprochent de deux segments parallèles."
         ),
     },
     # [6] n=48 + conclusion
@@ -439,7 +441,6 @@ class CircleAreaFR(VoiceoverScene):
         n_label = MathTex("n = ", font_size=40)
         counter_group = VGroup(n_label, n_tracker).arrange(RIGHT, buff=0.15)
         counter_group.to_corner(UR).shift(LEFT * 0.3)
-        self.play(FadeIn(counter_group))
 
         def make_subdiv_wedges(n):
             wedges = VGroup()
@@ -465,28 +466,30 @@ class CircleAreaFR(VoiceoverScene):
         with self.narrated(script[3]):
             self.wait_until_bookmark("n6")
             self.play(
+                FadeIn(counter_group),
                 FadeOut(circle),
                 LaggedStart(*[FadeIn(w) for w in wedges_6], lag_ratio=0.05),
                 run_time=1.2,
             )
             self.wait_until_bookmark("n12")
+            n_tracker.set_value(12)
             self.play(
                 ReplacementTransform(wedges_6, wedges_12),
-                n_tracker.animate.set_value(12),
                 run_time=1.0,
             )
             self.wait_until_bookmark("n24")
+            n_tracker.set_value(24)
             self.play(
                 ReplacementTransform(wedges_12, wedges_24),
-                n_tracker.animate.set_value(24),
                 run_time=1.0,
             )
             self.wait_until_bookmark("n48")
+            n_tracker.set_value(48)
             self.play(
                 ReplacementTransform(wedges_24, wedges_48),
-                n_tracker.animate.set_value(48),
                 run_time=1.0,
             )
+            self.wait(1.2)
 
         self.play(FadeOut(wedges_48), FadeOut(counter_group))
 
@@ -508,37 +511,39 @@ class CircleAreaFR(VoiceoverScene):
         circ48 = make_circle_wedges(rearr_radius, 48).move_to(circle_pos)
 
         with self.narrated(script[4]):
-            self.wait_until_bookmark("circle6")
             self.play(FadeIn(circ6), FadeIn(counter2), run_time=0.8)
-            self.wait_until_bookmark("row6")
+            self.wait_until_bookmark("circle6")
             anims = rearrange_animations(circ6, rearr_radius, 6, row_pos)
             self.play(*anims, run_time=2.2)
+            self.wait_until_bookmark("row6")
+            self.wait(1.2)
 
         with self.narrated(script[5]):
-            self.wait_until_bookmark("circle12")
+            n_tracker2.set_value(12)
             self.play(
                 FadeOut(circ6),
                 FadeIn(circ12),
-                n_tracker2.animate.set_value(12),
                 run_time=0.8,
             )
-            self.wait_until_bookmark("row12")
+            self.wait_until_bookmark("circle12")
             anims = rearrange_animations(circ12, rearr_radius, 12, row_pos)
             self.play(*anims, run_time=2.2)
+            self.wait_until_bookmark("row12")
+            self.wait(1.2)
 
         self.half_circumference(rearr_radius, row_pos)
 
         with self.narrated(script[6]):
-            self.wait_until_bookmark("circle48")
+            n_tracker2.set_value(48)
             self.play(
                 FadeOut(circ12),
                 FadeIn(circ48),
-                n_tracker2.animate.set_value(48),
                 run_time=0.8,
             )
-            self.wait_until_bookmark("row48")
+            self.wait_until_bookmark("circle48")
             anims = rearrange_animations(circ48, rearr_radius, 48, row_pos)
             self.play(*anims, run_time=2.4)
+            self.wait_until_bookmark("row48")
             limit_statement = MathTex(
                 r"n\to\infty:\quad\text{base}\to\pi r,\quad\text{hauteur}\to r",
                 font_size=36,
@@ -552,11 +557,24 @@ class CircleAreaFR(VoiceoverScene):
             self.wait(2.0)
         play_lesson_closing(
             self, 'Aire du cercle', ('Le découpage et le déplacement conservent l’aire.', 'À la limite, la base vaut πr et la hauteur r.', 'L’aire du disque est donc πr².'),
-            '\\text{base}=\\pi r,\\qquad\\text{hauteur}=r', 'Retrouvez l’aire à partir de ces deux dimensions.',
+            r'r=3\ \mathrm{cm}',
+            'Trouvez la base du rectangle obtenu à la limite,\npuis l’aire du disque.',
             recap_spoken=(
                 'En résumé, découper et déplacer les secteurs conserve l’aire du disque. À la limite, la base '
                 'vaut pi fois le rayon et la hauteur vaut le rayon. En multipliant ces longueurs, on obtient '
                 'pi fois le carré du rayon.'
             ),
-            practice_spoken=f'Reprenez le rectangle limite. Sa base vaut pi fois {R} et sa hauteur vaut {R}. Retrouvez l’aire du disque.', narration=self.chapter_narration,
+            practice_spoken=(
+                'Le rayon mesure trois centimètres. À la limite, quelle est la longueur de la base '
+                'du rectangle ? Quelle est l’aire du disque ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'\text{base}=\frac{2\pi\cdot3}{2}=3\pi\ \mathrm{cm}\qquad A=3\pi\cdot3=9\pi\ \mathrm{cm}^2',
+                insight='La base correspond à la moitié du périmètre.',
+                spoken=(
+                    'La moitié du périmètre donne trois pi centimètres. La hauteur vaut trois '
+                    'centimètres. Leur produit donne neuf pi centimètres carrés.'
+                ),
+            ),
+            narration=self.chapter_narration,
         )

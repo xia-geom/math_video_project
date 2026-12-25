@@ -32,7 +32,6 @@ from manim import (
     SurroundingRectangle,
     Tex,
     Text,
-    Transform,
     TransformFromCopy,
     VGroup,
     Write,
@@ -54,6 +53,7 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     clear_lesson_content,
     play_chapter_outline,
@@ -61,6 +61,7 @@ from tools.teaching_chapters import (
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ChangeLabel
 
 config.background_color = WHITE
 Text.set_default(color=BLACK)
@@ -148,14 +149,26 @@ class VecteursDeplacementComposantesFR(BaseScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Un point est une position ; un vecteur, un déplacement.', 'Composantes : arrivée moins départ.', 'La norme mesure la longueur du déplacement.'),
-            'A=(-3,-1),\\quad B=(1,2)',
-            'Calculez le vecteur AB, sa norme\net le vecteur BA.',
+            r'A=(-2,3),\qquad\overrightarrow{AB}=(6,-4)',
+            'On connaît le départ et le déplacement.\nQuelles sont les coordonnées du point d’arrivée ?',
             recap_spoken=(
                 'En résumé, un point indique une position. Un vecteur décrit un déplacement. Pour calculer '
                 'ses composantes, soustrayez les coordonnées du départ de celles de l’arrivée. Sa norme est '
                 'la longueur du déplacement.'
             ),
-            practice_spoken=f'Reprenez le point {A} d’abscisse moins trois et d’ordonnée moins un, puis le point {B} d’abscisse un et d’ordonnée deux. Calculez les composantes du vecteur {A} {B}, sa norme, puis les composantes du vecteur opposé {B} {A}.',
+            practice_spoken=(
+                'On part du point A de coordonnées moins deux et trois. Le déplacement vaut six '
+                'horizontalement et moins quatre verticalement. Où arrive-t-on ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'B=(-2+6,\,3-4)=(4,-1)',
+                insight='Ajoutez chaque composante à la coordonnée correspondante.',
+                spoken=(
+                    'À partir de moins deux, six unités vers la droite donnent quatre. À partir de '
+                    'trois, quatre unités vers le bas donnent moins un. On arrive au point B de '
+                    'coordonnées quatre et moins un.'
+                ),
+            ),
             narration=self._chapter_narration,
         )
 
@@ -314,7 +327,7 @@ class VecteursDeplacementComposantesFR(BaseScene):
             tracker.wait_until_bookmark("copy")
             self.play(
                 TransformFromCopy(vector_ab, vector_cd),
-                TransformFromCopy(label_ab, label_cd),
+                FadeIn(label_cd),
                 run_time=1.15,
             )
             tracker.wait_until_bookmark("equal")
@@ -455,7 +468,7 @@ class VecteursDeplacementComposantesFR(BaseScene):
             self.play(FadeOut(dx_formula, dy_formula, rule, rule_box), run_time=0.4)
             tracker.wait_until_bookmark("norm")
             self.play(
-                Transform(component_formula, norm_formula),
+                ChangeLabel(component_formula, norm_formula),
                 FadeIn(norm_caption),
                 run_time=0.95,
             )

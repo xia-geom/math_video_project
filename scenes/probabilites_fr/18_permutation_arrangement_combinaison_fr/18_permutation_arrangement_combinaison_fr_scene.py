@@ -54,6 +54,7 @@ import tools.tts as tts
 from tools.teaching_chapters import (
     CAPSULE_GREEN,
     CAPSULE_LEFT_MARGIN,
+    PracticeSolution,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
@@ -260,14 +261,26 @@ class PermutationArrangementCombinaisonFR(BaseScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Arrangement : choisir en tenant compte de l’ordre.', 'Combinaison : choisir sans tenir compte de l’ordre.', 'Permutation : ordonner tous les éléments.'),
-            '5\\ \\text{personnes},\\quad 3\\ \\text{places}',
-            'Formez un podium de trois personnes distinctes.\nChoisissez le modèle et calculez.',
+            r'13\ \text{personnes},\qquad 5\ \text{places},\qquad A_{13}^{5}=154\,440',
+            'On forme un comité sans attribuer de rôles.\nPar quoi faut-il diviser le nombre de listes ?',
             recap_spoken=(
                 'En résumé, un arrangement tient compte de l’ordre. Une combinaison retient seulement les '
                 'objets choisis. Quand on ordonne tous les objets distincts, l’arrangement est une '
                 'permutation.'
             ),
-            practice_spoken='Reprenez le podium de trois personnes choisies parmi cinq. Les trois places sont distinctes et personne ne peut occuper deux places. Choisissez le modèle et refaites le calcul.',
+            practice_spoken=(
+                'Pour cinq personnes choisies parmi treize, on a compté les listes ordonnées. Par '
+                'quel nombre faut-il diviser pour compter les comités sans rôles ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'\binom{13}{5}=\frac{154\,440}{5!}=\frac{154\,440}{120}=1\,287',
+                insight='Un même comité donne exactement 120 listes.',
+                spoken=(
+                    'Les cinq personnes de chaque comité peuvent être rangées de cinq factorielle '
+                    'façons, soit cent vingt. Les listes se répartissent en groupes de cent vingt. '
+                    'Il y a donc mille deux cent quatre-vingt-sept comités.'
+                ),
+            ),
             narration=self._chapter_narration,
         )
 

@@ -3,7 +3,7 @@ import ast
 import math
 from decimal import Decimal
 from fractions import Fraction
-from itertools import product
+from itertools import permutations, product
 
 import pytest
 
@@ -45,6 +45,12 @@ def test_authored_plan_and_profile_are_used_for_the_entire_lesson(entry):
     for text in spoken:
         tts.validate_pronunciation(text)
     closing, = (c for c in cards if c.func.id == 'play_lesson_closing')
+    solution, = (kw.value for kw in closing.keywords if kw.arg == 'solution')
+    assert solution.func.id == 'PracticeSolution'
+    values = {kw.arg: kw.value for kw in solution.keywords}
+    assert ast.literal_eval(values['formula']).strip()
+    assert ast.literal_eval(values['insight']).strip()
+    assert 'spoken' in values
     recap, = (kw.value for kw in closing.keywords if kw.arg == 'recap_spoken')
     opening = recap.values[0] if isinstance(recap, ast.JoinedStr) else recap
     first = ast.literal_eval(opening)
@@ -76,7 +82,122 @@ def test_diagnostic_solution_has_a_separate_explanation(entry):
 
 def answer(lesson_id):
     entry = next(e for e in LESSONS if e['lesson_id'] == lesson_id)
-    return practice(entry)[2]['formula']
+    _, calls = lesson_calls(entry)
+    closing, = (c for c in calls if c.func.id == 'play_lesson_closing')
+    solution, = (k.value for k in closing.keywords if k.arg == 'solution')
+    formula, = (k.value for k in solution.keywords if k.arg == 'formula')
+    return ast.literal_eval(formula)
+
+
+def test_signs_and_boundary_values():
+    def polynomial(y):
+        return 3*2**2*y - 5*2*y**2 + 7
+
+    assert polynomial(-1) == -15
+    substitution = answer('variables_et_polynomes')
+    assert substitution.startswith('Q(2,1)=') and substitution.endswith(f'={polynomial(1)}')
+    assert r'x\ge -2' in answer('inequations_et_nombres_negatifs')
+    for x in (-3, -2, -1):
+        assert (-3*x + 2 <= 8) == (x >= -2)
+    assert math.sqrt((-5)**2) == 5
+    assert r'|-5|=5' in answer('racine_carree_et_valeur_absolue')
+    assert [u for u in range(-6, 7) if u*u == 25] == [-5, 5]
+    assert r'u\in\{-5,5\}' in answer('racine_carree_et_valeur_absolue')
+
+
+def test_domains_of_division_and_choice_of_inverse_branch():
+    for shift, lesson_id in [(2, 'domaine_et_image_d_une_fonction'), (1, 'operations_sur_les_fonctions')]:
+        assert rf']-{shift},+\infty[' in answer(lesson_id)
+        for x in (-shift-1, -shift, -shift+1, 2):
+            assert (x + shift >= 0 and math.sqrt(x + shift) != 0) == (x > -shift)
+    inverse = answer('fonction_reciproque')
+    assert r'f^{-1}(9)=-3' in inverse and r'-\sqrt{t}' in inverse and r't\ge0' in inverse
+    for x in (-5, -3, -1, 0):
+        assert -math.sqrt(x**2) == x
+
+
+def test_graph_transformations_and_order_of_composition():
+    xs = range(-4, 7)
+    assert max((4-(x-1)**2, x) for x in xs) == (4, 1)
+    assert 'g(1)=4' in answer('lire_les_proprietes_d_un_graphe')
+    assert [x for x in xs if abs(x-2)+1 == 3] == [0, 4]
+    assert r'x=0\ \text{ ou }\ x=4' in answer('fonction_definie_par_morceaux')
+
+    def f(x):
+        return 2*x - 3
+
+    def g(x):
+        return x*x + 1
+
+    composition = answer('composition_de_fonctions')
+    assert f'f(g(2))=f({g(2)})={f(g(2))}' in composition
+    assert f'g(f(2))=g({f(2)})={g(f(2))}' in composition
+    assert [x for x in xs if 2*(x+1)**2 == 0] == [-1]
+    assert 'x=-1' in answer('racines_et_hauteur_zero')
+    for x in xs:
+        assert 2*x*x - 8*x + 5 == 2*(x-2)**2 - 3
+    assert 'k=5-8=-3' in answer('completer_le_carre')
+
+
+def test_odd_and_even_multiplicity_on_the_same_graph():
+    def p(x):
+        return (x-1)**2 * (x+2)**3
+
+    feedback = answer('multiplicite_des_racines')
+    for root, multiplicity in [(-2, 3), (1, 2)]:
+        assert p(root) == 0
+        assert (p(root-.1) * p(root+.1) < 0) == (multiplicity % 2 == 1)
+        assert rf'x={root}\ \text{{(multiplicité {multiplicity})}}' in feedback
+
+
+def test_restricted_choices_and_group_sizes():
+    pairs = [(a, b) for a, b in product('ABC', range(4)) if a != 'C' or b < 2]
+    assert answer('principe_fondamental_du_denombrement').endswith(f'={len(pairs)}')
+    assert math.perm(13, 5) == math.factorial(5) * math.comb(13, 5) == 154440
+    assert r'\frac{154\,440}{120}=1\,287' in answer('permutation_arrangement_combinaison')
+    words = set(permutations('MAMAN'))
+    assert len(words)*math.factorial(2)**2 == math.factorial(5)
+    assert answer('repetitions_en_denombrement').endswith(f'={len(words)}')
+
+
+def test_displacements_and_midpoint_recovery():
+    assert answer('vecteurs_deplacement_et_composantes').endswith(f'=({-2+6},{3-4})')
+    vector = answer('operations_sur_les_vecteurs')
+    assert rf'\vec u-\vec v=(2+5,-3-4)=({2-(-5)},{-3-4})' in vector
+    assert rf'-2\vec v=({-2*(-5)},{-2*4})' in vector
+    a = (-2, -1)
+    m = (0, Fraction(1, 2))
+    b = tuple(2*mean - start for start, mean in zip(a, m))
+    assert b == (2, 2)
+    midpoint = answer('vecteurs_dans_r2_et_r3')
+    assert r'x_B=2\cdot0-(-2)=2' in midpoint and r'y_B=2\cdot\tfrac12-(-1)=2' in midpoint
+
+
+def test_columns_product_order_and_inverse_check():
+    def multiply(left, right):
+        return [[sum(x*y for x, y in zip(row, col)) for col in zip(*right)] for row in left]
+
+    assert multiply([[2, -1], [1, 3]], [[0], [1]]) == [[-1], [3]]
+    assert answer('lire_et_appliquer_une_matrice').endswith(r'=\begin{pmatrix}-1\\3\end{pmatrix}')
+    a, b = [[1, 2], [0, 1]], [[2, 0], [3, -1]]
+    products = answer('operations_sur_les_matrices')
+    assert multiply(a, b)[0][0] == 8 and r'1\cdot2+2\cdot3=8' in products
+    assert multiply(b, a)[0][0] == 2 and r'2\cdot1+0\cdot0=2' in products
+    m, inverse = [[2, 1], [5, 3]], [[3, -1], [-5, 2]]
+    assert multiply(m, inverse) == multiply(inverse, m) == [[1, 0], [0, 1]]
+    assert r'A^{-1}=\begin{pmatrix}3&-1\\-5&2\end{pmatrix}' in answer('determinant_et_matrice_inverse')
+
+
+def test_quarter_turn_heights_area_side_and_inclusive_sum():
+    angles = [math.pi/2, 5*math.pi/2]
+    assert angles[1] - angles[0] == pytest.approx(math.tau)
+    assert [math.sin(t) for t in angles] == pytest.approx([1, 1])
+    graph = answer('du_cercle_unite_a_la_fonction_sinus')
+    assert r'\tfrac{\pi}{2},1' in graph and r'\tfrac{5\pi}{2},1' in graph
+    assert r'3\pi\cdot3=9\pi\ \mathrm{cm}^2' in answer('aire_du_cercle')
+    assert math.isqrt(13**2 - 12**2) == 5
+    assert answer('pythagore_par_les_aires').endswith('x=5')
+    assert answer('notation_sigma').endswith(f'={sum(i*i for i in range(2, 6))}')
 
 
 def test_conditional_denominators_and_counting():

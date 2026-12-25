@@ -62,11 +62,13 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ReplaceLabel
 
 # ---------------------------------------------------------------------------
 # Visual defaults
@@ -400,14 +402,26 @@ class OperationsMatricesFR(BaseScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Addition : combiner les mêmes positions.', 'Produit : une ligne rencontre une colonne.', 'Vérifier les dimensions et l’ordre des facteurs.'),
-            'A=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix},\\quad p=\\begin{pmatrix}1\\\\2\\end{pmatrix}',
-            'Calculez Ap.\nAssociez une sortie à chaque ligne de A.',
+            r'A=\begin{pmatrix}1&2\\0&1\end{pmatrix},\qquad B=\begin{pmatrix}2&0\\3&-1\end{pmatrix}',
+            'Comparez les deux produits en calculant seulement\nle coefficient en haut à gauche de chacun.',
             recap_spoken=(
                 'En résumé, pour une addition, combinez les nombres de même position. Pour un produit, '
                 'associez chaque ligne à chaque colonne. Vérifiez les dimensions et l’ordre des facteurs. Sur '
                 'un vecteur, la matrice de droite agit en premier.'
             ),
-            practice_spoken='Reprenez la matrice A : un et un sur la première ligne, zéro et un sur la seconde. Le vecteur p a pour composantes un et deux, dans cet ordre. Calculez A multiplié par p et expliquez la contribution de chaque ligne.',
+            practice_spoken=(
+                'Peut-on montrer que les produits de A par B et de B par A sont différents '
+                'en comparant seulement leurs coefficients en haut à gauche ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'(AB)_{11}=1\cdot2+2\cdot3=8\qquad(BA)_{11}=2\cdot1+0\cdot0=2',
+                insight='Un seul écart suffit pour conclure que les produits diffèrent.',
+                spoken=(
+                    'La première ligne de A et la première colonne de B donnent huit. Dans l’autre '
+                    'ordre, la première ligne de B et la première colonne de A donnent deux. Les '
+                    'produits sont donc différents.'
+                ),
+            ),
             narration=self._chapter_narration,
         )
 
@@ -518,10 +532,10 @@ class OperationsMatricesFR(BaseScene):
                 else:
                     self.play(
                         ReplacementTransform(current_boxes, boxes),
-                        ReplacementTransform(current_calc, calc),
+                        ReplaceLabel(current_calc, calc),
                         run_time=0.68,
                     )
-                self.play(ReplacementTransform(entries_r[index], new_entry), run_time=0.48)
+                self.play(ReplaceLabel(entries_r[index], new_entry), run_time=0.48)
                 computed_entries.add(new_entry)
                 current_boxes = boxes
                 current_calc = calc
@@ -580,16 +594,16 @@ class OperationsMatricesFR(BaseScene):
                 else:
                     self.play(
                         ReplacementTransform(current_boxes, boxes),
-                        ReplacementTransform(current_calc, calc),
+                        ReplaceLabel(current_calc, calc),
                         run_time=0.65,
                     )
-                self.play(ReplacementTransform(entries_r[index], new_entry), run_time=0.45)
+                self.play(ReplaceLabel(entries_r[index], new_entry), run_time=0.45)
                 computed_entries.add(new_entry)
                 current_boxes = boxes
                 current_calc = calc
 
             self.sync("scalar_done", 0.55)
-            self.play(FadeOut(current_boxes), ReplacementTransform(current_calc, rule), run_time=0.7)
+            self.play(FadeOut(current_boxes), ReplaceLabel(current_calc, rule), run_time=0.7)
             self.wait(1.5)
         self.clear_page(heading, group, computed_entries, rule)
 
@@ -657,7 +671,7 @@ class OperationsMatricesFR(BaseScene):
             )
             first_entry = MathTex("3", font_size=39, color=RESULT).move_to(result_entries[0])
             self.play(Create(row_one_boxes), Write(row_calcs[0]), run_time=0.8)
-            self.play(ReplacementTransform(result_entries[0], first_entry), run_time=0.5)
+            self.play(ReplaceLabel(result_entries[0], first_entry), run_time=0.5)
             computed_entries.add(first_entry)
             self.sync("row_two", 0.6)
             row_two_boxes = VGroup(
@@ -666,7 +680,7 @@ class OperationsMatricesFR(BaseScene):
             )
             second_entry = MathTex("2", font_size=39, color=RESULT).move_to(result_entries[1])
             self.play(ReplacementTransform(row_one_boxes, row_two_boxes), Write(row_calcs[1]), run_time=0.8)
-            self.play(ReplacementTransform(result_entries[1], second_entry), run_time=0.5)
+            self.play(ReplaceLabel(result_entries[1], second_entry), run_time=0.5)
             computed_entries.add(second_entry)
             self.sync("vector_done", 0.55)
             self.play(FadeOut(row_two_boxes), FadeIn(output_note), run_time=0.7)
@@ -812,8 +826,8 @@ class OperationsMatricesFR(BaseScene):
             ]
             self.play(Create(first_boxes), Write(col_one_calc), run_time=0.85)
             self.play(
-                ReplacementTransform(result_entries[0], first_values[0]),
-                ReplacementTransform(result_entries[2], first_values[1]),
+                ReplaceLabel(result_entries[0], first_values[0]),
+                ReplaceLabel(result_entries[2], first_values[1]),
                 run_time=0.6,
             )
             computed_entries.add(*first_values)
@@ -829,12 +843,12 @@ class OperationsMatricesFR(BaseScene):
             ]
             self.play(
                 ReplacementTransform(first_boxes, second_boxes),
-                ReplacementTransform(col_one_calc, col_two_calc),
+                ReplaceLabel(col_one_calc, col_two_calc),
                 run_time=0.8,
             )
             self.play(
-                ReplacementTransform(result_entries[1], second_values[0]),
-                ReplacementTransform(result_entries[3], second_values[1]),
+                ReplaceLabel(result_entries[1], second_values[0]),
+                ReplaceLabel(result_entries[3], second_values[1]),
                 run_time=0.6,
             )
             computed_entries.add(*second_values)
@@ -846,11 +860,11 @@ class OperationsMatricesFR(BaseScene):
             )
             self.play(
                 ReplacementTransform(second_boxes, row_column_boxes),
-                ReplacementTransform(col_two_calc, row_column_calc),
+                ReplaceLabel(col_two_calc, row_column_calc),
                 run_time=0.85,
             )
             self.sync("product_done", 0.55)
-            self.play(FadeOut(row_column_boxes), ReplacementTransform(row_column_calc, general_rule), run_time=0.75)
+            self.play(FadeOut(row_column_boxes), ReplaceLabel(row_column_calc, general_rule), run_time=0.75)
             final_box = SurroundingRectangle(result_matrix, color=RESULT, buff=0.16, stroke_width=3)
             self.play(Create(final_box), run_time=0.8)
             self.wait(1.5)

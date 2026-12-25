@@ -46,7 +46,6 @@ from manim import (
     SurroundingRectangle,
     Tex,
     Text,
-    Transform,
     VGroup,
     Write,
     config,
@@ -67,11 +66,13 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ChangeLabel, ReplaceLabel
 
 # ---------------------------------------------------------------------------
 # Visual defaults
@@ -367,14 +368,26 @@ class OperationsVecteursFR(BaseScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Additionner les composantes correspondantes.', 'Multiplier chaque composante par le scalaire.', 'Soustraire revient à ajouter le vecteur opposé.'),
-            'u=(2,-1,3),\\quad v=(-4,5,1)',
-            'Calculez u + v dans l’espace.\nVérifiez les trois composantes.',
+            r'\vec{u}=(2,-3),\qquad\vec{v}=(-5,4)',
+            'Calculez la différence des deux vecteurs, puis\nle produit du second vecteur par −2.',
             recap_spoken=(
                 'En résumé, pour additionner deux vecteurs, additionnez les composantes de même rang. Un '
                 'scalaire multiplie chacune des composantes. Soustraire un vecteur revient à ajouter son '
                 'opposé.'
             ),
-            practice_spoken='Reprenez les vecteurs de composantes deux, moins un, trois et moins quatre, cinq, un. Calculez leur somme en associant les composantes correspondantes, puis vérifiez chaque signe.',
+            practice_spoken=(
+                'Calculez le vecteur u moins le vecteur v. Puis multipliez le vecteur v par moins '
+                'deux. Surveillez les signes des composantes.'
+            ),
+            solution=PracticeSolution(
+                formula=r'\vec u-\vec v=(2+5,-3-4)=(7,-7)\qquad -2\vec v=(10,-8)',
+                insight='Soustraire un vecteur revient à ajouter son opposé.',
+                spoken=(
+                    'Pour la différence, on ajoute cinq à deux et on retranche quatre à moins trois. '
+                    'On obtient sept et moins sept. En multipliant chaque composante du second '
+                    'vecteur par moins deux, on obtient dix et moins huit.'
+                ),
+            ),
             narration=self._chapter_narration,
         )
 
@@ -804,12 +817,12 @@ class OperationsVecteursFR(BaseScene):
                 else:
                     self.play(
                         ReplacementTransform(current_highlight, highlight),
-                        ReplacementTransform(current_calc, calc),
+                        ReplaceLabel(current_calc, calc),
                         run_time=0.75,
                     )
                 # Transform the entry in place.  Keeping it inside result_vector
                 # avoids a stale question mark being redrawn under the number.
-                self.play(Transform(result_entries[index], new_entry), run_time=0.55)
+                self.play(ChangeLabel(result_entries[index], new_entry), run_time=0.55)
                 current_highlight = highlight
                 current_calc = calc
 

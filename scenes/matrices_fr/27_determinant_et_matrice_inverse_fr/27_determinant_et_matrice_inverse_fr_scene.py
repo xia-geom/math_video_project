@@ -77,11 +77,13 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ReplaceLabel
 
 # ---------------------------------------------------------------------------
 # Visual defaults
@@ -480,15 +482,27 @@ class DeterminantEtMatriceInverseFR(BaseScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Le déterminant décrit aire et orientation.', 'Déterminant non nul : la matrice est inversible.', 'M inversible : Mx = b donne x = M⁻¹b.'),
-            'A=\\begin{pmatrix}1&1\\\\0&2\\end{pmatrix}',
-            'Calculez le déterminant, puis l’inverse.\nVérifiez le produit de A avec son inverse.',
+            r'A=\begin{pmatrix}2&1\\5&3\end{pmatrix}',
+            'Calculez le déterminant. S’il est non nul,\ndonnez l’inverse de A.',
             recap_spoken=(
                 'En résumé, dans le plan, la valeur absolue du déterminant donne le facteur de changement '
                 'd’aire. Un signe négatif indique une inversion de l’orientation. Si le déterminant est non '
                 'nul, multipliez les deux membres du système à gauche par la matrice inverse pour retrouver '
                 'l’inconnue.'
             ),
-            practice_spoken='Reprenez la matrice A : un et un sur la première ligne, zéro et deux sur la seconde. Calculez son déterminant et sa matrice inverse. Vérifiez que le produit avec A donne la matrice identité.',
+            practice_spoken=(
+                'Calculez le déterminant de la matrice A. Si la matrice est inversible, donnez '
+                'l’inverse de A.'
+            ),
+            solution=PracticeSolution(
+                formula=r'\det A=2\cdot3-1\cdot5=1\qquad A^{-1}=\begin{pmatrix}3&-1\\-5&2\end{pmatrix}',
+                insight='En haut à droite du produit, on trouve 2 × (−1) + 2 = 0.',
+                spoken=(
+                    'Le déterminant vaut six moins cinq, soit un. Pour obtenir l’inverse de A, '
+                    'échangez les deux termes de la diagonale et changez le signe des deux autres. '
+                    'La division par un ne change rien.'
+                ),
+            ),
             narration=self._chapter_narration,
         )
 
@@ -759,14 +773,14 @@ class DeterminantEtMatriceInverseFR(BaseScene):
                 Transform(e1, e1_target),
                 Transform(e2, e2_target),
                 Transform(orientation, orientation_target),
-                ReplacementTransform(direct_label, reversed_label),
+                ReplaceLabel(direct_label, reversed_label),
                 run_time=1.75,
             )
             self.play(Write(absolute_det), run_time=0.65)
             self.wait(0.9)
 
             self.wait_until_bookmark("negative_det")
-            self.play(ReplacementTransform(absolute_det, negative_det), run_time=0.65)
+            self.play(ReplaceLabel(absolute_det, negative_det), run_time=0.65)
             self.play(Indicate(orientation, color=WARN), run_time=0.75)
             self.wait(1.1)
 

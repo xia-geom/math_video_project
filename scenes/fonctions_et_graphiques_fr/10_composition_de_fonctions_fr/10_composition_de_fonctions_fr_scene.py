@@ -25,12 +25,10 @@ from manim import (
     Indicate,
     MathTex,
     MoveAlongPath,
-    ReplacementTransform,
     Scene,
     SurroundingRectangle,
     Tex,
     Text,
-    Transform,
     ValueTracker,
     VGroup,
     Write,
@@ -53,16 +51,18 @@ except ImportError:
     AzureService = None
 
 import tools.tts as tts
-from tools.teaching_numbers import FrenchDecimalNumber
 from tools.teaching_chapters import (
     CAPSULE_GREEN,
     CAPSULE_LEFT_MARGIN,
+    PracticeSolution,
     clear_lesson_content,
     play_chapter_outline,
     play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_numbers import FrenchDecimalNumber
+from tools.teaching_transitions import ChangeLabel, ReplaceLabel
 
 config.background_color = WHITE
 Text.set_default(color=BLACK)
@@ -95,9 +95,11 @@ SCRIPT = {
         "Une même valeur vient donc de subir deux transformations successives."
     ),
     "movement": (
-        "Faisons varier l'entrée avec des valeurs simples. Trois donne quatre puis deux. "
-        "Zéro donne un puis un. Enfin, moins un donne zéro puis zéro. "
-        "À chaque fois, la sortie du premier graphe devient l'entrée du second."
+        "Trois donne quatre, puis deux. Pendant le déplacement, les valeurs affichées sont "
+        "arrondies au dixième. <bookmark mark='to_zero'/>"
+        "Passons à zéro. On obtient un, puis un. <bookmark mark='to_boundary'/>"
+        "Essayons maintenant moins un. On obtient zéro, puis zéro. <bookmark mark='return_three'/>"
+        "Revenons à trois. À chaque étape, la sortie du premier graphe devient l’entrée du second."
     ),
     "notation": (
         f"On note cet enchaînement {G_SSML} composée avec {F_SSML}. "
@@ -173,8 +175,8 @@ LESSON_OBJECTIVE = 'Faire passer une sortie dans une autre fonction\net vérifie
 CHAPTERS = ('Lire les deux fonctions', 'Transmettre la valeur intermédiaire', 'Écrire la composée', 'Vérifier le domaine')
 CHAPTER_CUES = ('Dans cette capsule, nous allons lire deux fonctions, transmettre le résultat de la première à la seconde, écrire leur composée, puis vérifier son domaine.', 'Faisons passer la sortie de la première dans la seconde.', 'Écrivons maintenant ce trajet sous forme de composée.', 'Vérifions les conditions qui rendent ce trajet possible.')
 RECAP = ('On applique d’abord la fonction de droite.', 'Changer l’ordre peut changer le résultat.', 'La valeur intermédiaire doit être permise.')
-PRACTICE_TEX = 'f(x)=x+1,\\qquad g(t)=\\sqrt t'
-PRACTICE_TASK = 'Retrouvez la formule de g composée avec f\net son domaine.'
+PRACTICE_TEX = r'f(x)=2x-3,\qquad g(x)=x^2+1'
+PRACTICE_TASK = 'Avec l’entrée 2, quel résultat donne chaque ordre ?'
 
 class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Scene):
     capsule_protocol = True
@@ -271,7 +273,19 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
                 'une entrée permise pour la suivante. Inverser cet ordre peut changer le résultat ou rendre '
                 'le calcul impossible.'
             ),
-            practice_spoken=f'Revenez au premier exemple. Retrouvez la formule de {G_SSML} composée avec {F_SSML} et son domaine.',
+            practice_spoken=(
+                'Gardons les deux fonctions et prenons deux comme entrée. Calculez f de g de deux, '
+                'puis g de f de deux. Les résultats sont-ils égaux ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'f(g(2))=f(5)=7\qquad g(f(2))=g(1)=2',
+                insight='La première étape donne cinq ou un selon l’ordre choisi.',
+                spoken=(
+                    'En commençant par g, on obtient cinq, puis sept. En commençant par f, on '
+                    'obtient un, puis deux. Les résultats diffèrent, donc l’ordre des fonctions '
+                    'compte.'
+                ),
+            ),
             narration=self._card_narration,
         )
 
@@ -441,7 +455,7 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
             font_size=21,
             color=accent,
         )
-        # The output of g can reach two. Leave its moving digit backing clear.
+        # Preserve the band between the heading and the transfer arrow.
         transfer_text.move_to(UP * 0.55)
         transfer_background = BackgroundRectangle(
             transfer_text,
@@ -488,9 +502,11 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
             .next_to(axes_g, DOWN, buff=0.15)
             .set_x(axes_g.c2p(f_value(), 0)[0])
         )
+        # The output of g belongs beyond the second graph. In the gap between
+        # the plots its opaque backing cuts the arrow carrying the input of g.
         gfx_number = always_redraw(
             lambda: self._decimal(g_value(), accent)
-            .next_to(axes_g, LEFT, buff=0.15)
+            .next_to(axes_g, RIGHT, buff=0.65)
             .set_y(axes_g.c2p(0, g_value())[1])
         )
 
@@ -531,30 +547,37 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
             )
             self.wait_for_narration(tracker, 2.15)
 
-        top_chain = always_redraw(
-            lambda: VGroup(
-                MathTex("x=", font_size=29),
+        def chain_values():
+            # The three narrated stops have exact one-decimal outputs.
+            relation = "=" if x_value() in (-1, 0, 3) else r"\approx"
+            return VGroup(
+                MathTex("x" + relation, font_size=29),
                 self._decimal(x_value(), accent),
                 MathTex(r"\longrightarrow", font_size=29),
-                MathTex("f(x)=", font_size=29),
+                MathTex("f(x)" + relation, font_size=29),
                 self._decimal(f_value(), accent),
                 MathTex(r"\longrightarrow", font_size=29),
-                MathTex("g(f(x))=", font_size=29),
+                MathTex("g(f(x))" + relation, font_size=29),
                 self._decimal(g_value(), accent),
-            )
-            .arrange(RIGHT, buff=0.1)
-            .next_to(title, DOWN, buff=0.16).set_x(0)
-        )
+            ).arrange(RIGHT, buff=0.1).next_to(title, DOWN, buff=0.16).set_x(0)
 
-        with self.narrated(SCRIPT["movement"]) as tracker:
+        top_chain = always_redraw(chain_values)
+
+        def movement_cue(mark):
+            if self._voiceover_enabled:
+                self.wait_until_bookmark(mark)
+            else:
+                self.wait(1.2)
+
+        with self.narrated(SCRIPT["movement"]):
             self.play(FadeIn(top_chain), run_time=0.6)
-            self.wait(0.6)
+            movement_cue("to_zero")
             self.play(x_tracker.animate.set_value(0.0), run_time=1.9)
-            self.wait(0.8)
+            movement_cue("to_boundary")
             self.play(x_tracker.animate.set_value(-1.0), run_time=1.9)
-            self.wait(1.0)
+            movement_cue("return_three")
             self.play(x_tracker.animate.set_value(3.0), run_time=1.9)
-            self.wait_for_narration(tracker, 7.2, fallback=0.8)
+            self.wait(0.8)
 
         notation = MathTex(
             r"(g\circ f)(x)=",
@@ -567,7 +590,8 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
         notation.next_to(title, DOWN, buff=0.16).set_x(0)
 
         with self.narrated(SCRIPT["notation"]) as tracker:
-            self.play(FadeOut(top_chain), Write(notation), run_time=0.9)
+            self.play(FadeOut(top_chain), run_time=0.4)
+            self.play(Write(notation), run_time=0.5)
             self.play(Circumscribe(notation[2], color=accent), run_time=0.9)
             self.play(Indicate(transfer_arrow, color=accent), run_time=0.9)
             self.wait_for_narration(tracker, 2.7)
@@ -612,7 +636,7 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
         domain_panel = self._panel(domain_lines, color=accent, buff=0.15)
 
         with self.narrated(SCRIPT["domain"]) as tracker:
-            self.play(ReplacementTransform(substitution_panel, domain_panel), run_time=0.8)
+            self.play(ReplaceLabel(substitution_panel, domain_panel), run_time=0.8)
             self.play(Indicate(g_graph, color=accent), run_time=0.9)
             self.play(Circumscribe(domain_lines[1], color=accent), run_time=0.8)
             self.wait_for_narration(tracker, 2.5)
@@ -658,7 +682,7 @@ class CompositionFonctionsFR(VoiceoverScene if VoiceoverScene is not None else S
             self.play(x_tracker.animate.set_value(-2.0), run_time=1.8)
             self.wait(0.55)
             self.play(FadeIn(invalid_mark), FadeIn(invalid_note), run_time=0.75)
-            self.play(Transform(domain_lines[1], invalid_formula), run_time=0.8)
+            self.play(ChangeLabel(domain_lines[1], invalid_formula), run_time=0.8)
             self.wait_for_narration(tracker, 3.9)
 
         self.wait(0.8)

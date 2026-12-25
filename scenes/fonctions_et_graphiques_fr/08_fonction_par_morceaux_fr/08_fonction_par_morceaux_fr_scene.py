@@ -29,8 +29,6 @@ from manim import (
     SurroundingRectangle,
     Tex,
     Text,
-    Transform,
-    TransformMatchingTex,
     VGroup,
     Write,
     config,
@@ -51,6 +49,7 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     assert_card_fits,
     capsule_heading,
     clear_lesson_content,
@@ -58,6 +57,7 @@ from tools.teaching_chapters import (
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ReplaceLabel
 
 config.background_color = WHITE
 Text.set_default(color=BLACK)
@@ -80,8 +80,8 @@ LESSON_OBJECTIVE = 'Choisir la règle selon l’intervalle\net lire les points f
 CHAPTERS = ('Du contexte aux règles', 'Choisir l’intervalle', 'Construire le graphe', 'Lire une frontière')
 CHAPTER_CUES = ('Dans cette capsule, nous allons traduire une situation en plusieurs règles, choisir le bon intervalle, construire le graphe, puis examiner une frontière entre deux intervalles.', 'Choisissons maintenant la règle pour une entrée précise.', 'Construisons le graphe morceau par morceau.', 'Vérifions le choix de la règle à une frontière.')
 RECAP = ('L’entrée détermine d’abord son intervalle.', 'Une seule règle est active pour une entrée permise.', 'Les signes stricts ou larges décident des frontières.')
-PRACTICE_TEX = 'C(m)=\\begin{cases}5&0<m\\le1\\\\8&1<m\\le3\\\\12&3<m\\le5\\end{cases}'
-PRACTICE_TASK = 'Retrouvez C(1) et C(2,4),\nen justifiant le choix du morceau.'
+PRACTICE_TEX = r'f(x)=|x-2|+1,\qquad f(x)=3'
+PRACTICE_TASK = 'Quelles entrées donnent la sortie 3 ?\nTrouvez une valeur sur chaque branche.'
 
 class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Scene):
     """Introduction visuelle aux fonctions définies par morceaux.
@@ -177,7 +177,18 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
                 'décident si une borne en fait partie. Appliquez ensuite la règle qui correspond à cette '
                 'entrée.'
             ),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. Retrouvez C de un et C de deux virgule quatre, en justifiant le choix du morceau.',
+            practice_spoken=(
+                'Pour cette fonction définie à l’aide de la valeur absolue, quelles entrées donnent '
+                'trois ? Cherchez une entrée sur chaque branche.'
+            ),
+            solution=PracticeSolution(
+                formula=r'|x-2|=2\quad\Longleftrightarrow\quad x=0\ \text{ ou }\ x=4',
+                insight='Les deux entrées sont à la même distance de deux.',
+                spoken=(
+                    'Après avoir retranché un, on cherche les nombres situés à deux unités de deux. '
+                    'À gauche, on obtient zéro. À droite, on obtient quatre. Les deux donnent trois.'
+                ),
+            ),
             narration=self._card_narration,
         )
 
@@ -261,12 +272,9 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
             "Mais quand le poids dépasse un kilogramme, le tarif change. Pour deux kilogrammes, le prix est huit dollars.",
         ):
             self.play(Create(threshold), Write(threshold_label), run_time=0.9)
-            self.play(
-                marker.animate.move_to(new_marker_point),
-                Transform(marker_label, new_marker_label),
-                Transform(badge, new_badge),
-                run_time=2.0,
-            )
+            self.play(FadeOut(marker_label, badge), run_time=0.4)
+            self.play(marker.animate.move_to(new_marker_point), run_time=1.2)
+            self.play(FadeIn(new_marker_label, new_badge), run_time=0.4)
             self.wait(1.5)
 
         answer = Text(
@@ -283,7 +291,8 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
             self.wait(1.8)
 
         self.play(
-            FadeOut(VGroup(question, context, number_line, unit, marker, marker_label, badge, threshold, threshold_label, answer)),
+            FadeOut(VGroup(question, context, number_line, unit, marker, new_marker_label,
+                           new_badge, threshold, threshold_label, answer)),
             FadeOut(title),
             run_time=1.0,
         )
@@ -350,7 +359,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
             "Voilà une fonction définie par morceaux.",
         ):
             self.play(FadeOut(VGroup(condition_focus, reminder)), run_time=0.5)
-            self.play(TransformMatchingTex(lines, piecewise), run_time=1.7)
+            self.play(ReplaceLabel(lines, piecewise), run_time=1.7)
             self.wait(1.8)
 
         single_name = Text("Un seul nom : C", font_size=29, color=ACCENT).next_to(piecewise, DOWN, buff=0.48)
@@ -408,7 +417,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
         with self.narration(
             "Il ne reste rien à essayer dans les deux autres formules. Le résultat est huit dollars.",
         ):
-            self.play(FadeOut(rule_box), TransformMatchingTex(rule, result), run_time=1.3)
+            self.play(FadeOut(rule_box), ReplaceLabel(rule, result), run_time=1.3)
             self.wait(1.7)
 
         method = VGroup(
@@ -472,7 +481,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
         with self.narration(
             "Puis nous remplaçons seulement la règle active. Entre un et trois kilogrammes, le graphe est à la hauteur huit.",
         ):
-            self.play(TransformMatchingTex(active_rule, next_rule), run_time=1.0)
+            self.play(ReplaceLabel(active_rule, next_rule), run_time=1.0)
             active_rule = next_rule
             self.play(Create(segment_2), FadeIn(points_2), run_time=1.9)
             self.wait(1.5)
@@ -481,7 +490,7 @@ class FonctionParMorceauxFR(VoiceoverScene if VoiceoverScene is not None else Sc
         with self.narration(
             "Enfin, le dernier intervalle donne un segment horizontal à la hauteur douze.",
         ):
-            self.play(TransformMatchingTex(active_rule, last_rule), run_time=1.0)
+            self.play(ReplaceLabel(active_rule, last_rule), run_time=1.0)
             active_rule = last_rule
             self.play(Create(segment_3), FadeIn(points_3), run_time=1.9)
             self.wait(1.5)

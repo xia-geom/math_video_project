@@ -17,9 +17,11 @@ import sys
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from weakref import WeakKeyDictionary
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts.teaching_revision.labels import check_label_changes  # noqa: E402
 from tools.course_catalog import load_catalog  # noqa: E402
 from tools.course_review import input_hashes, renderer_runtime_versions, sha256  # noqa: E402
 
@@ -90,11 +92,18 @@ def render_one(entry, output):
               'institutional_approval': 'pending', 'release_ready': False}
     write_json(destination / 'STATUS.json', status)
     checkpoints = []
+    displayed = WeakKeyDictionary()
     original_play, original_wait = Scene.play, Scene.wait
     depth = 0
 
-    def capture(scene):
+    def capture(scene, start, changes):
         labels, seen = [], set()
+        # Transform mutates the mesh but leaves the old MathTex.tex_string
+        # attached to the original object. Track the visible inscription.
+        for change in changes:
+            target = change.target_mobject
+            if isinstance(target, (Text, Tex, MathTex)):
+                displayed[change.mobject] = getattr(target, 'text', getattr(target, 'tex_string', '?'))
 
         def visit(obj):
             if id(obj) in seen:
@@ -112,7 +121,7 @@ def render_one(entry, output):
                 # rendered RGBA data directly, including only visible paint.
                 colors = {ManimColor(rgba[:3]).to_hex() for m in leaves
                           for rgba in [*m.fill_rgbas, *m.stroke_rgbas] if rgba[3] > .05}
-                labels.append({'text': getattr(obj, 'text', getattr(obj, 'tex_string', '?')),
+                labels.append({'text': displayed.get(obj, getattr(obj, 'text', getattr(obj, 'tex_string', '?'))),
                                'box': box, 'colors': sorted(colors),
                                'outside_frame': box[0] < -7.12 or box[1] > 7.12
                                or box[2] < -4.01 or box[3] > 4.01})
@@ -123,18 +132,23 @@ def render_one(entry, output):
         for obj in scene.mobjects:
             visit(obj)
         if labels:
-            checkpoints.append({'time': float(scene.renderer.time), 'labels': labels})
+            state = {'time': float(scene.renderer.time), 'labels': labels}
+            if changes:
+                state.update(label_change_start=start, label_changes=len(changes))
+            checkpoints.append(state)
 
     def wrapped(original):
         def call(scene, *args, **kwargs):
             nonlocal depth
+            start = float(scene.renderer.time)
+            changes = check_label_changes(args) if original is original_play and not depth else []
             depth += 1
             try:
                 result = original(scene, *args, **kwargs)
             finally:
                 depth -= 1
             if depth == 0:
-                capture(scene)
+                capture(scene, start, changes)
             return result
         return call
 

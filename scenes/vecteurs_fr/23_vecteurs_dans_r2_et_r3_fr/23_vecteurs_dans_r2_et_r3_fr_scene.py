@@ -65,6 +65,7 @@ except ImportError:  # pragma: no cover - standalone syntax/preview fallback
     tts = _TTSFallback()
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
@@ -302,14 +303,26 @@ class VecteursR2R3FR(VoiceoverScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Le déplacement se calcule par arrivée moins départ.', 'Le milieu fait la moyenne des coordonnées.', 'La distance est la norme du déplacement.'),
-            'A=(-2,-1),\\quad B=(2,2)',
-            'Retrouvez le vecteur AB, le milieu\ndu segment et la distance AB.',
+            r'A=(-2,-1),\qquad M=\left(0,\tfrac12\right)',
+            'M est le milieu du segment AB.\nRetrouvez les coordonnées de B.',
             recap_spoken=(
                 'En résumé, pour calculer un déplacement, faites arrivée moins départ, coordonnée par '
                 'coordonnée. Pour le milieu, faites la moyenne des coordonnées. La distance directe est la '
                 'norme du déplacement.'
             ),
-            practice_spoken='Reprenez le point A d’abscisse moins deux et d’ordonnée moins un, puis le point B d’abscisse deux et d’ordonnée deux. Retrouvez le déplacement de A vers B, le milieu du segment et la distance directe.',
+            practice_spoken=(
+                'On connaît le point A et le milieu M du segment. Comment retrouver le point B à '
+                'partir des deux moyennes ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'x_B=2\cdot0-(-2)=2\qquad y_B=2\cdot\tfrac12-(-1)=2',
+                insight='Le point B a pour coordonnées (2, 2).',
+                spoken=(
+                    'Pour chaque coordonnée, doublez la moyenne et retranchez la coordonnée du point '
+                    'de départ. Pour l’abscisse, on ajoute deux à zéro. Pour l’ordonnée, on ajoute '
+                    'un à un. Les deux coordonnées de B valent deux.'
+                ),
+            ),
             narration=self._chapter_narration,
         )
 

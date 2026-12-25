@@ -24,12 +24,10 @@ from manim import (
     Line,
     MathTex,
     Mobject,
-    ReplacementTransform,
     RoundedRectangle,
     Square,
     Tex,
     Text,
-    Transform,
     VGroup,
     Write,
     config,
@@ -40,11 +38,13 @@ import tools.tts as tts
 from tools.teaching_chapters import (
     CAPSULE_GREEN,
     CAPSULE_LEFT_MARGIN,
+    PracticeSolution,
     play_chapter_outline,
     play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ChangeLabel, ReplaceLabel
 from tools.teaching_voiceover import TeachingAzureService as AzureService
 
 try:
@@ -69,9 +69,8 @@ SCRIPT_SEGMENTS = [
     {
         "name": "intro",
         "ssml": tts.ssml(
-            "Pourquoi certains tableaux de valeurs produisent-ils une droite, tandis que d'autres produisent une courbe ? "
-            "<bookmark mark='bk_intro_title'/> "
-            "Pour le comprendre, nous allons d'abord regarder comment les valeurs changent, avant d'écrire les formules. "
+            "Une droite ou une parabole ? Pour choisir un modèle, observons les écarts "
+            "entre les valeurs pour des pas égaux. "
             "<bookmark mark='bk_intro_constant'/> "
             "Dans la première suite, on ajoute toujours deux. "
             "<bookmark mark='bk_intro_changing'/> "
@@ -91,7 +90,7 @@ SCRIPT_SEGMENTS = [
             "<bookmark mark='bk_affine_points'/> "
             "Plaçons maintenant les couples correspondants dans le plan. "
             "<bookmark mark='bk_affine_line'/> "
-            "Les points sont alignés : le graphe est une droite. "
+            "Les points sont alignés. Une droite passe par chacun d’eux. "
             "<bookmark mark='bk_affine_formula'/> "
             "Dans notre exemple, la règle est f de x égale deux x plus un. "
             "<bookmark mark='bk_affine_general'/> "
@@ -102,13 +101,11 @@ SCRIPT_SEGMENTS = [
     {
         "name": "transition",
         "ssml": tts.ssml(
-            "Le modèle affine fonctionne parce que le gain reste constant. "
-            "<bookmark mark='bk_transition_constant'/> "
-            "Mais imaginons maintenant des gains de trois, cinq, puis sept. "
+            "Le modèle affine convient quand on gagne toujours deux à chaque pas. "
             "<bookmark mark='bk_transition_change'/> "
-            "Ils ne sont pas égaux. Pourtant, ils augmentent eux-mêmes toujours de deux. "
+            "Considérons maintenant des gains de trois, cinq, puis sept. Ils changent à chaque pas. "
             "<bookmark mark='bk_transition_question'/> "
-            "C'est cette régularité d'un deuxième niveau qui conduit au modèle quadratique."
+            "Pourtant, ils augmentent eux-mêmes toujours de deux. Cette régularité suggère un modèle quadratique."
         ),
     },
     {
@@ -143,39 +140,32 @@ SCRIPT_SEGMENTS = [
     {
         "name": "comparaison",
         "ssml": tts.ssml(
-            "Nous pouvons maintenant comparer les deux modèles sans apprendre une liste de faits isolés. "
+            "Comparons les deux modèles pour des pas de même longueur. "
             "<bookmark mark='bk_compare_affine'/> "
             "Dans un modèle affine, les premiers écarts sont constants, et le graphe est une droite. "
             "<bookmark mark='bk_compare_quadratic'/> "
             "Dans un modèle quadratique, les premiers écarts changent, les deuxièmes écarts sont constants et non nuls. Le graphe est une parabole. "
             "<bookmark mark='bk_compare_condition'/> "
-            "Attention : ce test par les écarts suppose que les valeurs de x sont espacées régulièrement."
+            "Vérifiez d’abord que les valeurs de x sont régulièrement espacées. "
+            "Entre les points du tableau, d’autres courbes restent possibles."
         ),
     },
     {
         "name": "quiz",
         "ssml": tts.ssml(
-            "Mini-quiz. "
+            "À vous de choisir le modèle. "
             "<bookmark mark='bk_quiz_intro'/> "
-            "Classez trois x moins deux, x carré plus un, et un sur x. "
-            "<bookmark mark='bk_quiz_answer1'/> "
-            "Trois x moins deux est affine. x carré plus un est quadratique. Un sur x n'est ni affine ni quadratique. "
-            "<bookmark mark='bk_quiz_rule'/> "
-            "On regarde d'abord la forme algébrique, puis on confirme avec le graphe ou les données."
+            "Classez trois x moins deux, x au carré plus un, et un sur x. "
+            "Quelle expression est affine, laquelle est quadratique et laquelle n’est ni l’une ni l’autre ?"
         ),
     },
     {
-        "name": "conclusion",
+        "name": "quiz_correction",
         "ssml": tts.ssml(
-            "Retenons l'idée centrale. "
-            "<bookmark mark='bk_recap_affine'/> "
-            "Un modèle affine ajoute le même gain à chaque pas égal : ses premiers écarts sont constants. "
-            "<bookmark mark='bk_recap_quadratic'/> "
-            "Un modèle quadratique a des gains qui changent à rythme constant : ses deuxièmes écarts sont constants. "
-            "<bookmark mark='bk_recap_checks'/> "
-            "Pour reconnaître le modèle, on relie toujours trois représentations : le tableau, le graphe et la formule. "
-            "<bookmark mark='bk_outro_transition'/> "
-            "Dans une prochaine capsule, nous pourrons étudier le sommet, les zéros et l'ouverture d'une parabole."
+            "Trois x moins deux est affine. Le terme de degré deux rend x au carré plus un quadratique. "
+            "Un sur x n’est ni affine ni quadratique. Cette expression n’est même pas définie en zéro. "
+            "<bookmark mark='bk_quiz_rule'/> "
+            "Regardez d’abord la formule, puis confrontez le modèle au graphe ou aux données."
         ),
     },
 ]
@@ -193,8 +183,8 @@ LESSON_OBJECTIVE = 'Reconnaître un modèle affine ou quadratique\nà partir de 
 CHAPTERS = ('Observer les premiers écarts', 'Comprendre les seconds écarts', 'Comparer les modèles', 'Reconnaître et vérifier')
 CHAPTER_CUES = ('Dans cette capsule, nous allons calculer les premiers et les seconds écarts, comparer plusieurs modèles, puis vérifier lequel convient aux données.', 'Passons aux seconds écarts et aux modèles quadratiques.', 'Comparons les deux familles et les conditions du test.', 'Vérifions maintenant comment reconnaître chaque modèle.')
 RECAP = ('Affine : premiers écarts constants.', 'Quadratique : seconds écarts constants et non nuls.', 'Comparer des entrées régulièrement espacées.')
-PRACTICE_TEX = '3x-2\\qquad x^2+1\\qquad\\frac1x'
-PRACTICE_TASK = 'Classez ces expressions : affine,\nquadratique, ou ni l’un ni l’autre.'
+PRACTICE_TEX = r'f(x)=ax^2-8x+5,\qquad a\in\mathbb{R}'
+PRACTICE_TASK = 'Pour quelles valeurs de a le modèle est-il quadratique ?\nDans quel cas devient-il affine ?'
 
 class ModelesLineairesQuadratiques(VoiceoverScene):
     """Bridge scene deriving affine and quadratic models from finite differences."""
@@ -253,7 +243,19 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
                 'écarts constants. Pour un modèle quadratique, ce sont les seconds écarts qui sont constants '
                 'et non nuls. Un tableau seul ne détermine pas la fonction entre ces entrées.'
             ),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
+            practice_spoken=(
+                f'Le coefficient {tts.char("a")} est réel. Pour quelles valeurs de {tts.char("a")} '
+                'le modèle est-il quadratique ? Dans quel cas devient-il affine ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'a\ne0\ \Rightarrow\ \deg f=2\qquad a=0\ \Rightarrow\ f(x)=-8x+5',
+                insight='Quand le terme de degré deux disparaît, il reste une droite.',
+                spoken=(
+                    f'Si {tts.char("a")} est différent de zéro, le terme de degré deux subsiste. '
+                    f'Le modèle est quadratique. Si {tts.char("a")} vaut zéro, il reste moins '
+                    'huit x plus cinq. Le modèle est affine et son graphe est une droite.'
+                ),
+            ),
             narration=self._card_narration,
         )
 
@@ -546,7 +548,6 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
         question = Text("Quelle forme prendra le graphe ?", font_size=30, color=SOFT).to_edge(DOWN, buff=0.48)
 
         with self.narrated(SCRIPT_SEGMENTS[0]):
-            self.wait_until_bookmark("bk_intro_title")
             self.play(Write(heading), run_time=0.9)
             self.wait_until_bookmark("bk_intro_constant")
             self.play(FadeIn(constant_card, shift=0.18 * UP), run_time=0.75)
@@ -566,8 +567,9 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
         rule = self._pill("premiers écarts constants", ACCENT, font_size=24).to_edge(DOWN, buff=0.35)
 
         with self.narrated(SCRIPT_SEGMENTS[1]):
+            self.play(Write(heading), run_time=0.8)
             self.wait_until_bookmark("bk_affine_table")
-            self.play(Write(heading), FadeIn(demo["table"], shift=0.18 * UP), run_time=0.95)
+            self.play(FadeIn(demo["table"], shift=0.18 * UP), run_time=0.95)
             self.wait_until_bookmark("bk_affine_diff")
             self.play(Indicate(demo["table"][1][2], color=ACCENT), run_time=0.85)
             self.wait_until_bookmark("bk_affine_points")
@@ -579,7 +581,7 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
             self.wait_until_bookmark("bk_affine_formula")
             self.play(Write(formula), run_time=0.65)
             self.wait_until_bookmark("bk_affine_general")
-            self.play(Transform(formula, general_formula), FadeIn(rule, shift=0.12 * UP), run_time=0.75)
+            self.play(ChangeLabel(formula, general_formula), FadeIn(rule, shift=0.12 * UP), run_time=0.75)
             self.wait(0.65)
 
         self.play(FadeOut(VGroup(heading, formula, demo["table"], demo["graph"], rule)), run_time=0.75)
@@ -593,10 +595,9 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
         question.next_to(changing, DOWN, buff=0.52)
 
         with self.narrated(SCRIPT_SEGMENTS[2]):
-            self.wait_until_bookmark("bk_transition_constant")
             self.play(FadeIn(constant, shift=0.18 * UP), run_time=0.7)
             self.wait_until_bookmark("bk_transition_change")
-            self.play(ReplacementTransform(constant, changing), run_time=0.85)
+            self.play(ReplaceLabel(constant, changing), run_time=0.85)
             self.wait_until_bookmark("bk_transition_question")
             self.play(FadeIn(question, shift=0.15 * UP), run_time=0.7)
             self.wait(0.65)
@@ -627,8 +628,9 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
         hidden_panel_items.set_opacity(0)
 
         with self.narrated(SCRIPT_SEGMENTS[3]):
+            self.play(Write(heading), run_time=0.8)
             self.wait_until_bookmark("bk_quad_square1")
-            self.play(Write(heading), FadeIn(square, shift=0.15 * UP), run_time=0.9)
+            self.play(FadeIn(square, shift=0.15 * UP), run_time=0.9)
             self.play(FadeIn(panel["box"]), FadeIn(panel["labels"][0]), FadeIn(panel["labels"][1]), run_time=0.55)
             self.play(
                 panel["x_values"][0].animate.set_opacity(1),
@@ -719,8 +721,9 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
         ).arrange(DOWN, buff=0.12).to_edge(DOWN, buff=0.5)
 
         with self.narrated(SCRIPT_SEGMENTS[4]):
+            self.play(Write(heading), run_time=0.8)
             self.wait_until_bookmark("bk_compare_affine")
-            self.play(Write(heading), FadeIn(affine_card, shift=0.18 * UP), run_time=0.9)
+            self.play(FadeIn(affine_card, shift=0.18 * UP), run_time=0.9)
             self.wait_until_bookmark("bk_compare_quadratic")
             self.play(FadeIn(quadratic_card, shift=0.18 * UP), run_time=0.8)
             self.wait_until_bookmark("bk_compare_condition")
@@ -755,10 +758,11 @@ class ModelesLineairesQuadratiques(VoiceoverScene):
         reminder.to_edge(DOWN, buff=0.55)
 
         with self.narrated(SCRIPT_SEGMENTS[5]):
+            self.play(Write(heading), run_time=0.8)
             self.wait_until_bookmark("bk_quiz_intro")
-            self.play(Write(heading), FadeIn(quiz["cards"], shift=0.2 * UP), run_time=0.9)
-            self.wait(0.8)
-            self.wait_until_bookmark("bk_quiz_answer1")
+            self.play(FadeIn(quiz["cards"], shift=0.2 * UP), run_time=0.9)
+        self.wait(8)
+        with self.narrated(SCRIPT_SEGMENTS[6]):
             self.play(LaggedStart(*(FadeIn(answer, shift=0.1 * UP) for answer in quiz["answers"]), lag_ratio=0.12), run_time=0.8)
             self.wait_until_bookmark("bk_quiz_rule")
             self.play(FadeIn(reminder, shift=0.15 * UP), run_time=0.6)

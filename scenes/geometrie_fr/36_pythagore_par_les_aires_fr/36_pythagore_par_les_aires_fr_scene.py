@@ -24,7 +24,6 @@ from manim import (
     Square,
     Text,
     Transform,
-    TransformFromCopy,
     TransformMatchingTex,
     VGroup,
     Write,
@@ -33,6 +32,7 @@ from manim_voiceover import VoiceoverScene
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     assert_card_fits,
     capsule_heading,
     clear_lesson_content,
@@ -54,8 +54,7 @@ A, B, C, PLUS = tts.A, tts.B, tts.C, tts.PLUS
 
 script = [
     # [0]
-    "Dans cette vidéo, on prouve le théorème de Pythagore avec une méthode d’aire. "
-    "<bookmark mark='intro_end'/>",
+    "Comment retrouver la relation de Pythagore en calculant une même aire de deux façons ?",
 
     # [1]
     f"On part d'un triangle rectangle. <bookmark mark='triangle_drawn'/> "
@@ -69,8 +68,7 @@ script = [
 
     # [3]
     f"Construisons maintenant un grand carré. <bookmark mark='square_draw'/> "
-    f"Son côté vaut {A} {PLUS} {B}. <bookmark mark='square_labels'/> "
-    "<break time='120ms'/> <bookmark mark='square_end'/>",
+    f"Son côté vaut {A} {PLUS} {B}.",
 
     # [4]
     "On place quatre triangles rectangles identiques dans le grand carré. <bookmark mark='triangles_in'/> "
@@ -80,12 +78,15 @@ script = [
     "du triangle rectangle. Ensemble, ils font quatre-vingt-dix degrés. "
     "<bookmark mark='right_angle'/> Sur les cent quatre-vingts degrés de l’angle plat, "
     "il reste donc quatre-vingt-dix degrés au centre. Le même raisonnement vaut aux quatre sommets. "
-    "On a bien un carré. <bookmark mark='ab_labels'/> <bookmark mark='scene3_end'/>",
+    "On a bien un carré. <bookmark mark='ab_labels'/> "
+    f"Chacun des côtés du grand carré se décompose en deux segments de longueurs {A} et {B}.",
 
     # [5]
-    "Comptons les aires. <bookmark mark='area_big'/> D'abord le grand carré. "
-    "<bookmark mark='area_triangles'/> Puis les quatre triangles. "
-    "<bookmark mark='area_center'/> Enfin le carré central. "
+    "Comptons les aires. <bookmark mark='area_big'/> "
+    f"Pour le grand carré, on élève la somme de {A} et {B} au carré. "
+    f"<bookmark mark='area_triangles'/> Chaque triangle a pour aire {A} fois {B} divisé par deux. "
+    f"Les quatre réunis ont donc pour aire deux fois {A} fois {B}. "
+    f"<bookmark mark='area_center'/> Enfin, le carré central a pour côté {C}, donc pour aire {C} au carré. "
     "<bookmark mark='area_identity'/> "
     f"On obtient : {A} {PLUS} {B}, le tout au carré, égal deux fois {A} fois {B} {PLUS} {C} au carré. "
     "<bookmark mark='scene4_end'/>",
@@ -93,7 +94,8 @@ script = [
     # [6]
     f"En comparant les deux égalités, les termes deux fois {A} fois {B} s'annulent. <bookmark mark='compare_lines'/> "
     f"Il reste {C} au carré égal {A} au carré {PLUS} {B} au carré. <bookmark mark='reduced_formula'/> "
-    "C'est le théorème de Pythagore. <bookmark mark='final_formula'/> <bookmark mark='scene5_end'/>",
+    "C’est le théorème de Pythagore. Dans un triangle rectangle, le carré de l’hypoténuse "
+    "est égal à la somme des carrés des deux autres côtés.",
 ]
 
 
@@ -104,11 +106,6 @@ class _NoVoiceTracker:
 
 class PythagoreAireFR(VoiceoverScene):
     capsule_protocol = True
-
-        # ... your existing construct continues here ...
-        # self.play(...)
-        # with self.voiceover(...):
-        #     ...
 
     def _setup_voiceover(self) -> None:
         self._voiceover_enabled = False
@@ -260,18 +257,19 @@ class PythagoreAireFR(VoiceoverScene):
         ref_label_a = MathTex("a", color=BLACK).scale(0.85).next_to(Line(ref_p0, ref_p1), DOWN, buff=0.08)
         ref_label_b = MathTex("b", color=BLACK).scale(0.85).next_to(Line(ref_p0, ref_p2), LEFT, buff=0.08)
         ref_label_c = MathTex("c", color=BLACK).scale(0.85)
-        ref_label_c.move_to((ref_p1 + ref_p2) / 2 + np.array([0.1, 0.1, 0.0]))
+        ref_label_c.move_to((ref_p1 + ref_p2) / 2 + np.array([0.22, 0.30, 0.0]))
         ref_right_angle = self._right_angle_marker(ref_p0, size=0.22, color=BLACK)
-        # The shared opening has already displayed the official logo.
-
+        question = capsule_heading("Une aire, deux calculs")
         with self.narrated(script[0]):
-            # Begin the lesson after its spoken introduction, not a second bumper.
-            self.wait_until_bookmark("intro_end")
+            self.play(FadeIn(question), run_time=0.5)
             self.play(Create(ref_triangle), run_time=1.3)
-            self.play(FadeIn(VGroup(ref_label_a, ref_label_b, ref_label_c, ref_right_angle)), run_time=1.0)
         with self.narrated(script[1]):
+            self.play(Create(ref_right_angle), run_time=0.6)
             self.wait_until_bookmark("triangle_drawn")
+            self.play(FadeIn(ref_label_a), FadeIn(ref_label_b), run_time=0.8)
             self.wait_until_bookmark("triangle_labels")
+            self.play(FadeIn(ref_label_c), run_time=0.6)
+            self.wait(1.2)
 
         # -------------------------
         # Scene 1 - algebra identity
@@ -280,23 +278,16 @@ class PythagoreAireFR(VoiceoverScene):
             r"(a+b)^2 = a^2 + 2ab + b^2",
             color=BLACK,
         ).scale(1.45)
-        # bg_algebra_identity=BackgroundRectangle(
-        #         VGroup(algebra_identity), color=WHITE,
-        #         buff=.2)
-
-
         with self.narrated(script[2]):
             self.play(
-                FadeOut(VGroup( ref_label_a, ref_label_b, ref_label_c, ref_right_angle, ref_triangle)), run_time=1.0),
+                FadeOut(VGroup(ref_label_a, ref_label_b, ref_label_c, ref_right_angle, ref_triangle)),
+                run_time=0.7,
+            )
             self.wait_until_bookmark("algebra_identity")
-
-            # self.play(FadeIn(bg_algebra_identity))
             self.play(Write(algebra_identity), run_time=1.7)
+            self.wait(1.5)
             self.wait_until_bookmark("algebra_transition")
-            self.play(
-                FadeOut(algebra_identity), run_time=1.0),
-
-
+            self.play(FadeOut(algebra_identity), FadeOut(question), run_time=0.8)
 
         # -------------------------
         # Scene 2 - big square
@@ -314,9 +305,8 @@ class PythagoreAireFR(VoiceoverScene):
         with self.narrated(script[3]):
             self.play(Create(big_square), run_time=1.9)
             self.wait_until_bookmark("square_draw")
-            self.wait_until_bookmark("square_labels")
             self.play(Write(side_label_bottom), Write(side_label_right), run_time=1.0)
-            self.wait_until_bookmark("square_end")
+            self.wait(1.2)
 
         # Core geometry points for 4 triangles + center square.
         sq_center = big_square.get_center()
@@ -399,7 +389,7 @@ class PythagoreAireFR(VoiceoverScene):
             self.play(FadeOut(adjacent), FadeOut(difference), FadeOut(side_label_bottom),
                       FadeOut(side_label_right), run_time=0.55)
             self.play(LaggedStart(*[FadeIn(lbl) for lbl in ab_labels], lag_ratio=0.05), run_time=1.8)
-            self.wait_until_bookmark("scene3_end")
+            self.wait(1.2)
 
         # -------------------------
         # Scene 4 - area counting
@@ -463,7 +453,7 @@ class PythagoreAireFR(VoiceoverScene):
                 FadeIn(area_colon_center, shift=RIGHT * 0.08),
                 run_time=0.55,
             )
-            self.play(TransformFromCopy(c_side_label, area_center), run_time=0.9)
+            self.play(Write(area_center), run_time=0.9)
             self.wait_until_bookmark("area_identity")
             self.play(Write(geom_identity), run_time=1.4)
             self.wait_until_bookmark("scene4_end")
@@ -497,15 +487,11 @@ class PythagoreAireFR(VoiceoverScene):
             self.play(
                 FadeOut(algebra_line, shift=UP * 0.1),
                 FadeOut(geom_identity, shift=DOWN * 0.1),
-                                run_time=1.2,
-
-            )
-            self.wait_until_bookmark("reduced_formula")
-            self.play(
-                FadeIn (reduced_formula, scale=0.95),
+                FadeIn(reduced_formula, scale=0.95),
                 run_time=1.2,
             )
-
+            self.wait(1.8)
+            self.wait_until_bookmark("reduced_formula")
             self.play(
                 FadeOut(
                     VGroup(
@@ -518,23 +504,31 @@ class PythagoreAireFR(VoiceoverScene):
                     )
                 ),
             )
-            self.play(                TransformMatchingTex(reduced_formula, final_formula),
-                run_time=1.4,
-            )
-            self.wait_until_bookmark("final_formula")
-
-
-
-            self.wait_until_bookmark("scene5_end")
+            self.play(TransformMatchingTex(reduced_formula, final_formula), run_time=1.4)
+            self.wait(2)
         clear_lesson_content(self)
         self.right_triangle()
         play_lesson_closing(
             self, 'Pythagore par les aires', ('Le grand carré a pour aire (a + b)².', 'Quatre triangles ont pour aire totale 2ab.', 'Le carré restant donne c² = a² + b².'),
-            '(a+b)^2=2ab+c^2', 'Développez le membre de gauche\npour retrouver la relation de Pythagore.',
+            r'\text{Hypoténuse }13,\qquad\text{autres côtés }12\ \text{ et }\ x',
+            'Trouvez la longueur manquante dans ce triangle rectangle.',
             recap_spoken=(
                 'En résumé, le côté du grand carré est la somme des deux côtés de l’angle droit. Soustrayez '
                 'de son aire celle des quatre triangles. L’aire du carré restant montre que le carré de '
                 'l’hypoténuse est la somme des carrés des deux autres côtés.'
             ),
-            practice_spoken=f'Reprenez l’égalité des aires. Développez le carré de {A} plus {B} puis soustrayez deux fois {A} fois {B}. Quelle relation reste-t-il ?', narration=self.narrated,
+            practice_spoken=(
+                'Dans un triangle rectangle, l’hypoténuse mesure treize et un autre côté mesure '
+                'douze. Quelle est la longueur du troisième côté ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'x^2=13^2-12^2=169-144=25\qquad x=5',
+                insight='Une longueur est positive. On écarte la solution −5.',
+                spoken=(
+                    'L’hypoténuse est le côté de longueur treize. Il faut donc soustraire le carré '
+                    'de douze du carré de treize. Il reste vingt-cinq. La longueur cherchée vaut '
+                    'cinq.'
+                ),
+            ),
+            narration=self.narrated,
         )

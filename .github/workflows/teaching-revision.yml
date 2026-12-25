@@ -2,7 +2,33 @@ name: Teaching layout and voice review
 
 on:
   pull_request:
-    paths: ['scenes/**', 'curriculum/**', 'tools/teaching*.py', 'tools/branding.py', 'tools/tts.py', 'scripts/teaching_revision/**', 'scripts/environment_lock.py', 'tests/test_teaching*.py', 'tests/test_tts*.py', 'tests/test_pronunciation_adapter.py', 'tests/test_course_pronunciation.py', 'tests/test_environment_lock.py', 'requirements/**', 'pyproject.toml', '.github/workflows/teaching-revision.yml']
+    paths:
+      - 'scenes/**'
+      - 'curriculum/**'
+      - 'tools/teaching*.py'
+      - 'tools/branding.py'
+      - 'tools/tts.py'
+      - 'scripts/teaching_revision/**'
+      - 'scripts/review_course_speech.py'
+      - 'scripts/inspect_course_coherence.py'
+      - 'scripts/render_course_coherence.py'
+      - 'scripts/hd_review.py'
+      - 'scripts/build_study_kit.py'
+      - 'scripts/environment_lock.py'
+      - 'tests/test_teaching*.py'
+      - 'tests/test_tts*.py'
+      - 'tests/test_workbook*.py'
+      - 'tests/test_capsule_rollout.py'
+      - 'tests/test_review_course_speech.py'
+      - 'tests/test_course_timing.py'
+      - 'tests/test_course_coherence_samples.py'
+      - 'tests/test_hd_review.py'
+      - 'tests/test_pronunciation_adapter.py'
+      - 'tests/test_course_pronunciation.py'
+      - 'tests/test_environment_lock.py'
+      - 'requirements/**'
+      - 'pyproject.toml'
+      - '.github/workflows/teaching-revision.yml'
   workflow_dispatch:
     inputs:
       narrated_review:
@@ -80,6 +106,9 @@ jobs:
           printf '%s\n' '{"status":"not_requested","reason":"Narration requires explicit manual approval on main","listening":"not_performed"}' > review_artifacts/teaching/narration_availability.json
       - name: Test, audit construction states and render two real previews
         run: python scripts/teaching_revision/validate.py --output review_artifacts/teaching
+      - name: Exercise every lesson's speech cues offline without uploading scripts
+        if: github.event_name == 'pull_request'
+        run: python scripts/review_course_speech.py --output "$RUNNER_TEMP/mat0339-speech-$GITHUB_RUN_ATTEMPT"
       - name: Actual Azure review only when explicitly requested on main
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.narrated_review == true
         env:

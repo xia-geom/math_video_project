@@ -49,12 +49,14 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     assert_card_fits,
     capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ReplaceLabel
 
 config.background_color = WHITE
 Text.set_default(color=BLACK)
@@ -242,8 +244,8 @@ LESSON_OBJECTIVE = 'Relier les facteurs répétés\nau comportement près d’un
 CHAPTERS = ('Traverser ou toucher', 'Compter les facteurs répétés', 'Déplacer une racine', 'Combiner les multiplicités')
 CHAPTER_CUES = ('Dans cette capsule, nous allons observer quand la courbe traverse ou touche l’axe, compter les facteurs répétés, déplacer une racine, puis combiner plusieurs multiplicités.', 'Comptons les facteurs pour définir la multiplicité.', 'Déplaçons une racine sans changer sa multiplicité.', 'Étudions enfin deux multiplicités dans un même polynôme.')
 RECAP = ('Une multiplicité impaire fait traverser l’axe.', 'Une multiplicité paire fait toucher l’axe.', 'Une racine double reste une seule valeur distincte.')
-PRACTICE_TEX = 'p(x)=\\frac12(x+2)(x-1)^2'
-PRACTICE_TASK = 'Donnez chaque racine et sa multiplicité,\npuis indiquez : traverser ou toucher.'
+PRACTICE_TEX = r'p(x)=(x-1)^2(x+2)^3'
+PRACTICE_TASK = 'À quel zéro la courbe traverse-t-elle l’axe ?\nÀ quel zéro le touche-t-elle sans le traverser ?'
 
 class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Scene):
     capsule_protocol = True
@@ -300,7 +302,19 @@ class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Sc
                 'courbe traverse l’axe. Pour une multiplicité paire, elle le touche sans le traverser. Une '
                 'racine double représente une seule valeur.'
             ),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
+            practice_spoken=(
+                'Observez les deux exposants. À quel zéro la courbe traverse-t-elle l’axe horizontal '
+                '? Où le touche-t-elle sans le traverser ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'x=-2\ \text{(multiplicité 3)}\qquad x=1\ \text{(multiplicité 2)}',
+                insight='La courbe traverse en −2 et touche sans traverser en 1.',
+                spoken=(
+                    'En moins deux, le facteur au cube change de signe. La courbe traverse l’axe. En '
+                    'un, le facteur au carré garde le même signe de chaque côté. La courbe touche '
+                    'l’axe et repart du même côté.'
+                ),
+            ),
             narration=self._card_narration,
         )
 
@@ -574,11 +588,11 @@ class MultipliciteRacinesFR(VoiceoverScene if VoiceoverScene is not None else Sc
             self.play(Create(shift_axes), FadeIn(shift_labels), FadeIn(base_formula), run_time=0.75)
             self.play(Create(base_graph), FadeIn(root_zero), FadeIn(root_zero_label), run_time=0.8)
             self.wait_until_bookmark("shift_formula")
-            self.play(ReplacementTransform(base_formula, shifted_formula), Create(horizontal_arrow), FadeIn(shift_label), run_time=0.75)
+            self.play(ReplaceLabel(base_formula, shifted_formula), Create(horizontal_arrow), FadeIn(shift_label), run_time=0.75)
             self.wait_until_bookmark("shift_graph")
             self.play(
                 Transform(base_graph, shifted_graph), Transform(root_zero, root_two),
-                ReplacementTransform(root_zero_label, root_two_label), run_time=1.3,
+                ReplaceLabel(root_zero_label, root_two_label), run_time=1.3,
             )
             self.wait_until_bookmark("shift_root")
             self.play(FadeIn(same_behavior), Circumscribe(root_zero, color=accent), run_time=0.75)

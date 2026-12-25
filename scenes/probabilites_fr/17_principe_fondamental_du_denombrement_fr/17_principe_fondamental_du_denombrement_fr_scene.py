@@ -42,7 +42,6 @@ from manim import (
     Line,
     MathTex,
     Mobject,
-    ReplacementTransform,
     RoundedRectangle,
     Scene,
     Tex,
@@ -68,12 +67,14 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     assert_card_fits,
     capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ReplaceLabel
 
 # ---------------------------------------------------------------------------
 # Visual defaults
@@ -357,14 +358,25 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Définir d’abord un résultat complet.', 'Multiplier les nombres de choix réguliers.', 'Additionner des cas disjoints.'),
-            '3\\ \\text{sandwichs},\\quad 2\\ \\text{boissons}',
-            'Comptez les repas avec un sandwich\net une boisson. Justifiez l’opération.',
+            r'3\ \text{lettres},\qquad 4\ \text{chiffres au départ}',
+            'Deux chiffres sont interdits pour la dernière lettre.\nCombien de couples restent possibles ?',
             recap_spoken=(
                 'En résumé, décrivez un résultat complet. Si chaque choix offre le même nombre de suites '
                 'possibles, multipliez les nombres de choix. Si vous séparez les résultats en cas disjoints, '
                 'additionnez leurs effectifs.'
             ),
-            practice_spoken='Reprenez le menu de trois sandwichs et deux boissons. Combien de repas complets peut-on former ? Expliquez pourquoi on multiplie.',
+            practice_spoken=(
+                'On choisit une lettre parmi trois, puis un chiffre parmi quatre. Pour la dernière '
+                'lettre seulement, deux chiffres sont interdits. Combien de couples reste-t-il ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'4+4+(4-2)=10',
+                insight='Les trois branches ne portent plus le même nombre de feuilles.',
+                spoken=(
+                    'Les deux premières lettres gardent quatre possibilités chacune. Il en reste '
+                    'deux pour la dernière. Quatre plus quatre plus deux donnent dix couples.'
+                ),
+            ),
             narration=self._chapter_narration,
         )
 
@@ -758,7 +770,7 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
                 FadeOut(first_arrows),
                 FadeOut(second_arrows),
                 FadeOut(total),
-                ReplacementTransform(heading, product_heading),
+                ReplaceLabel(heading, product_heading),
                 run_time=0.55,
             )
             heading = product_heading
@@ -776,7 +788,7 @@ class PrincipeFondamentalDenombrementFR(BaseScene):
             self.wait(0.75)
 
             self.wait_until_bookmark("first_product")
-            self.play(ReplacementTransform(addition, product), run_time=0.7)
+            self.play(ReplaceLabel(addition, product), run_time=0.7)
             self.play(
                 Indicate(VGroup(*pair_counts), color=ACCENT),
                 run_time=0.75,

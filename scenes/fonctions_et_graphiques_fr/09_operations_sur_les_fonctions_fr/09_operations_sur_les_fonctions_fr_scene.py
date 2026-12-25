@@ -48,6 +48,7 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     clear_lesson_content,
     play_chapter_outline,
@@ -55,6 +56,7 @@ from tools.teaching_chapters import (
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ReplaceLabel
 
 config.background_color = WHITE
 Text.set_default(color=BLACK)
@@ -240,8 +242,8 @@ LESSON_OBJECTIVE = 'Construire une somme et une différence\nen gardant la même
 CHAPTERS = ('Additionner sur le domaine commun', 'Soustraire une hauteur', 'Réfléchir puis additionner', 'Lire intersections et zéros')
 CHAPTER_CUES = ('Dans cette capsule, nous allons additionner et soustraire deux hauteurs sur un domaine commun, utiliser une réflexion pour soustraire, puis relier les intersections aux zéros.', 'Soustrayons maintenant une hauteur signée.', 'Construisons la même différence en réfléchissant un graphe.', 'Relions enfin les intersections aux zéros de la différence.')
 RECAP = ('Choisir une abscisse du domaine commun.', 'Soustraire g revient à ajouter son opposé.', 'Une intersection donne un zéro de la différence.')
-PRACTICE_TEX = 'f(x)=\\frac{x^2-x+1}{2},\\quad g(x)=\\frac{x+1}{2}'
-PRACTICE_TASK = 'Recalculez (f + g)(1) et (f − g)(1),\nen conservant la même entrée.'
+PRACTICE_TEX = r'f(x)=\sqrt{x+1},\qquad g(x)=x-2'
+PRACTICE_TASK = 'Pour quelles valeurs de x peut-on diviser g par f ?\nPeut-on garder −1 ? Et 2 ?'
 
 class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Scene):
     capsule_protocol = True
@@ -344,7 +346,19 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
                 'En résumé, choisissez une abscisse commune aux deux domaines. Pour soustraire une hauteur, '
                 'ajoutez son opposé. Là où les courbes se rencontrent, la différence des hauteurs vaut zéro.'
             ),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. Recalculez la somme de f de un et de g de un, puis leur différence dans cet ordre, en conservant la même entrée.',
+            practice_spoken=(
+                'On veut diviser g par f. Parmi les entrées moins un et deux, lesquelles restent '
+                'permises ? Donnez tout le domaine.'
+            ),
+            solution=PracticeSolution(
+                formula=r'\sqrt{x+1}\ne0,\quad x+1\ge0\quad\Longrightarrow\quad D_{g/f}=\,]-1,+\infty[',
+                insight='En deux, seul le numérateur s’annule.',
+                spoken=(
+                    'La racine doit exister et rester non nulle. On garde donc x strictement '
+                    'supérieur à moins un. En deux, le numérateur vaut zéro et le dénominateur vaut '
+                    'racine de trois. La division est permise.'
+                ),
+            ),
             narration=self._card_narration,
         )
 
@@ -390,7 +404,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         central_question = VGroup(
             Text("Question centrale", font_size=28, color=C_G),
             Text("Comment construire f + g et f − g", font_size=36),
-            Text("directement à partir des deux graphes?", font_size=32),
+            Text("directement à partir des deux graphes ?", font_size=32),
         ).arrange(DOWN, buff=0.18)
         central_question.move_to(DOWN * 0.15)
 
@@ -402,12 +416,13 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         same_x.move_to(DOWN * 0.1)
 
         with self.narrated(opening_item):
+            self.play(FadeIn(title), run_time=0.5)
             self.wait_until_bookmark("question")
-            self.play(FadeIn(title), FadeIn(central_question), run_time=0.8)
+            self.play(FadeIn(central_question), run_time=0.8)
             self.wait(0.45)
 
             self.wait_until_bookmark("same_x")
-            self.play(ReplacementTransform(central_question, same_x), run_time=0.8)
+            self.play(ReplaceLabel(central_question, same_x), run_time=0.8)
             self.wait(0.60)
 
         self.play(FadeOut(same_x), run_time=0.55)
@@ -563,7 +578,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
 
         with self.narrated(script[1]):
             self.wait_until_bookmark("add_formula")
-            self.play(ReplacementTransform(formula_inputs, formula_add), run_time=0.65)
+            self.play(ReplaceLabel(formula_inputs, formula_add), run_time=0.65)
             self.play(Create(scanner), run_time=0.45)
 
             self.wait_until_bookmark("add_left")
@@ -699,7 +714,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
                 FadeOut(graph_sum),
                 FadeOut(label_sum),
                 FadeOut(sum_points),
-                ReplacementTransform(formula_add, formula_sub),
+                ReplaceLabel(formula_add, formula_sub),
                 graph_f.animate.set_stroke(color=C_F, opacity=1, width=4),
                 graph_g.animate.set_stroke(color=C_G, opacity=1, width=4),
                 run_time=0.75,
@@ -803,7 +818,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
                 FadeOut(graph_diff),
                 FadeOut(label_diff),
                 FadeOut(diff_points),
-                ReplacementTransform(formula_sub, reflect_formula),
+                ReplaceLabel(formula_sub, reflect_formula),
                 graph_f.animate.set_stroke(color=C_GHOST, opacity=0.18, width=2.5),
                 graph_g.animate.set_stroke(color=C_G, opacity=1, width=4),
                 FadeIn(mirror_label),
@@ -852,7 +867,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             alternative_formula[4].set_color(C_NEG)
             alternative_formula.next_to(title, DOWN, buff=0.12).set_x(0)
             self.play(
-                ReplacementTransform(reflect_formula, alternative_formula),
+                ReplaceLabel(reflect_formula, alternative_formula),
                 graph_f.animate.set_stroke(color=C_F, opacity=1, width=4),
                 run_time=0.65,
             )
@@ -943,7 +958,7 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             )
 
             self.wait_until_bookmark("equivalence")
-            self.play(ReplacementTransform(alternative_formula, equivalence), run_time=0.65)
+            self.play(ReplaceLabel(alternative_formula, equivalence), run_time=0.65)
             self.play(Circumscribe(equivalence[0], color=C_DIFF), run_time=0.65)
             self.play(Circumscribe(equivalence[2], color=C_DIFF), run_time=0.65)
 

@@ -49,6 +49,7 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     clear_lesson_content,
     play_chapter_outline,
@@ -56,6 +57,7 @@ from tools.teaching_chapters import (
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ChangeLabel
 
 config.background_color = WHITE
 Text.set_default(color=BLACK)
@@ -75,8 +77,8 @@ LESSON_OBJECTIVE = 'Expliquer pourquoi un facteur négatif\ninverse le sens d’
 CHAPTERS = ('Lire l’ordre sur la droite', 'Réfléchir autour de zéro', 'Énoncer la règle', 'Résoudre et vérifier')
 CHAPTER_CUES = ('Dans cette capsule, nous allons situer des nombres sur la droite, observer leur réflexion autour de zéro, en déduire la règle de changement de sens, puis résoudre et vérifier une inéquation.', 'Voyons ce que fait un facteur négatif.', 'Formulons maintenant la règle générale.', 'Appliquons la règle, puis vérifions les solutions.')
 RECAP = ('Un facteur positif conserve l’ordre.', 'Un facteur négatif inverse l’ordre.', 'Vérifier les solutions dans l’inéquation de départ.')
-PRACTICE_TEX = '-3x<6'
-PRACTICE_TASK = 'Résolvez l’inéquation, puis testez\nune solution et la valeur frontière.'
+PRACTICE_TEX = r'-3x+2\le 8'
+PRACTICE_TASK = 'Résolvez l’inéquation.\nLa valeur frontière est-elle admise ?'
 
 class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None else Scene):
     """Pourquoi une inégalité change-t-elle de sens avec un facteur négatif ?"""
@@ -192,7 +194,36 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
                 'En résumé, multiplier ou diviser par un nombre positif conserve le sens de l’inégalité. Un '
                 'nombre négatif l’inverse. Vérifiez les valeurs obtenues dans l’inéquation de départ.'
             ),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
+            practice_spoken=(
+                'Moins trois x plus deux est inférieur ou égal à huit. Résolvez cette inéquation. La '
+                'valeur frontière est-elle admise ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'-3x\le 6\quad\Longleftrightarrow\quad x\ge -2',
+                insight='À la frontière, le membre de gauche vaut huit.',
+                spoken=(
+                    'Soustrayez deux. Il reste moins trois x inférieur ou égal à six. Diviser par '
+                    'moins trois inverse le sens. On garde les nombres supérieurs ou égaux à moins '
+                    'deux, frontière comprise.'
+                ),
+            ),
+            narration=self._card_narration,
+        )
+
+    def _negative_factor(self):
+        play_formula_steps(
+            self, "Manuel 1.7 · Multiplier par −3 en deux étapes",
+            (
+                (r"-4<1,\qquad -3=3\times(-1)",
+                 "Partons de moins quatre, inférieur à un. Multiplier par moins trois revient "
+                 "à multiplier par trois, puis par moins un.", 5),
+                (r"3\times(-4)<3\times1\qquad\Longrightarrow\qquad -12<3",
+                 "Le facteur trois triple les distances à zéro et conserve l’ordre. "
+                 "Moins douze est encore à gauche de trois.", 5),
+                (r"(-1)\times(-12)>(-1)\times3\qquad\Longrightarrow\qquad 12>-3",
+                 "La multiplication par moins un échange les deux côtés de zéro. "
+                 "On obtient douze, supérieur à moins trois.", 5),
+            ),
             narration=self._card_narration,
         )
 
@@ -300,7 +331,7 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         # Act 3 — A positive factor preserves the order
         # ------------------------------------------------------------------
         positive_badge = self.make_operation_badge(r"\times 2")
-        positive_badge.next_to(inequality, RIGHT, buff=0.55)
+        positive_badge.next_to(inequality, RIGHT, buff=1.25)
 
         point_4_target = self.make_point(line, 4, "4", self.ACCENT)
         point_10_target = self.make_point(line, 10, "10", self.ACCENT_2)
@@ -319,14 +350,16 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         )
         with self.narrated(narration) as tracker:
             duration = max(tracker.duration, 5.0)
-            self.play(FadeIn(positive_badge), run_time=0.16 * duration)
+            # Numerical labels belong to the endpoints, never to moving dots.
+            self.play(FadeIn(positive_badge), FadeOut(point_2[1], point_5[1], inequality),
+                      run_time=0.16 * duration)
             self.play(
-                Transform(point_2, point_4_target),
-                Transform(point_5, point_10_target),
-                Transform(inequality, inequality_times_2),
+                Transform(point_2[0], point_4_target[0]),
+                Transform(point_5[0], point_10_target[0]),
                 run_time=0.34 * duration,
             )
-            self.play(FadeIn(preserved), run_time=0.16 * duration)
+            self.play(FadeIn(point_4_target[1], point_10_target[1], inequality_times_2, preserved),
+                      run_time=0.16 * duration)
             self.wait(0.34 * duration)
 
         # Reset to the original points before introducing the new idea.
@@ -340,13 +373,13 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         with self.narrated(reset_narration) as tracker:
             duration = max(tracker.duration, 2.7)
             self.play(
-                FadeOut(preserved),
-                FadeOut(positive_badge),
-                Transform(point_2, point_2_original),
-                Transform(point_5, point_5_original),
-                Transform(inequality, inequality_original),
-                run_time=0.62 * duration,
+                FadeOut(preserved, positive_badge, point_4_target[1], point_10_target[1],
+                        inequality_times_2),
+                run_time=0.14 * duration,
             )
+            self.play(Transform(point_2[0], point_2_original[0]),
+                      Transform(point_5[0], point_5_original[0]), run_time=0.34 * duration)
+            self.play(FadeIn(point_2[1], point_5[1], inequality_original), run_time=0.14 * duration)
             self.wait(0.38 * duration)
 
         # ------------------------------------------------------------------
@@ -355,7 +388,7 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         # ------------------------------------------------------------------
         zero_marker = DashedLine(
             line.n2p(0) + DOWN * 0.25,
-            line.n2p(0) + UP * 2.15,
+            line.n2p(0) + UP * 1.88,
             dash_length=0.12,
             color=self.ACCENT,
             stroke_width=2.5,
@@ -366,7 +399,7 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
             color=self.ACCENT,
         ).next_to(zero_marker, UP, buff=0.14)
         negative_badge = self.make_operation_badge(r"\times(-1)")
-        negative_badge.next_to(inequality, RIGHT, buff=0.55)
+        negative_badge.next_to(inequality, RIGHT, buff=1.25)
 
         narration = (
             "Multiplier par moins un ne fait pas seulement changer les étiquettes. "
@@ -392,11 +425,13 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         )
         with self.narrated(narration) as tracker:
             duration = max(tracker.duration, 4.2)
+            self.play(FadeOut(point_2[1], point_5[1], inequality_original), run_time=0.10 * duration)
             self.play(
-                Transform(point_2, point_minus_2_target, path_arc=1.15),
-                Transform(point_5, point_minus_5_target, path_arc=1.15),
-                run_time=0.58 * duration,
+                Transform(point_2[0], point_minus_2_target[0], path_arc=1.15),
+                Transform(point_5[0], point_minus_5_target[0], path_arc=1.15),
+                run_time=0.38 * duration,
             )
+            self.play(FadeIn(point_minus_2_target[1], point_minus_5_target[1]), run_time=0.10 * duration)
             self.wait(0.42 * duration)
 
         spatial_reading = MathTex(r"-5<-2", font_size=54).move_to(inequality)
@@ -416,13 +451,13 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         with self.narrated(narration) as tracker:
             duration = max(tracker.duration, 6.0)
             self.play(
-                Transform(inequality, spatial_reading),
+                FadeIn(spatial_reading),
                 FadeIn(reversed_label),
                 run_time=0.28 * duration,
             )
             self.wait(0.22 * duration)
             self.play(
-                Transform(inequality, reversed_reading),
+                ChangeLabel(spatial_reading, reversed_reading),
                 run_time=0.22 * duration,
             )
             self.wait(0.28 * duration)
@@ -437,14 +472,14 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
             fill_opacity=0.07,
         ).to_edge(DOWN, buff=0.25)
         key_text = Text(
-            "Facteur négatif : réflexion, donc ordre inversé.",
+            "Multiplier par −1 inverse l’ordre.",
             font_size=31,
             color=BLACK,
         ).move_to(key_box)
 
         narration = (
-            "Voici l'idée essentielle : multiplier par un nombre négatif produit une réflexion. "
-            "Une réflexion inverse l'ordre des points."
+            "Multiplier par moins un réfléchit la droite autour de zéro. "
+            "La distance à zéro reste la même et l’ordre des points s’inverse."
         )
         with self.narrated(narration) as tracker:
             duration = max(tracker.duration, 3.3)
@@ -460,12 +495,14 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
                 VGroup(
                     line,
                     number_labels,
-                    point_2,
-                    point_5,
+                    point_2[0],
+                    point_5[0],
+                    point_minus_2_target[1],
+                    point_minus_5_target[1],
                     zero_marker,
                     mirror_label,
                     negative_badge,
-                    inequality,
+                    spatial_reading,
                     reversed_label,
                     key_box,
                     key_text,
@@ -475,6 +512,7 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
             run_time=0.8,
         )
 
+        self._negative_factor()
         rule_title = capsule_heading("La règle générale", y=3.1)
 
         premise = MathTex(r"a<b", font_size=54)
@@ -487,10 +525,11 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         negative_rule[0].set_color(self.ACCENT)
         negative_rule[2].set_color(self.ACCENT)
 
-        rules = VGroup(premise, positive_rule, negative_rule).arrange(
+        zero_rule = MathTex(r"c=0", r"\quad\Longrightarrow\quad", r"ac=bc=0", font_size=45)
+        rules = VGroup(premise, positive_rule, negative_rule, zero_rule).arrange(
             DOWN,
             aligned_edge=LEFT,
-            buff=0.55,
+            buff=0.38,
         ).move_to(ORIGIN + DOWN * 0.15)
 
         narration = (
@@ -500,11 +539,12 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
         )
         with self.narrated(narration) as tracker:
             duration = max(tracker.duration, 5.4)
-            self.play(Write(rule_title), run_time=0.18 * duration)
-            self.play(Write(premise), run_time=0.18 * duration)
-            self.play(Write(positive_rule), run_time=0.23 * duration)
-            self.play(Write(negative_rule), run_time=0.23 * duration)
-            self.wait(0.18 * duration)
+            self.play(Write(rule_title), run_time=0.14 * duration)
+            self.play(Write(premise), run_time=0.14 * duration)
+            self.play(Write(positive_rule), run_time=0.2 * duration)
+            self.play(Write(negative_rule), run_time=0.2 * duration)
+            self.play(Write(zero_rule), run_time=0.18 * duration)
+            self.wait(0.14 * duration)
 
         self.wait(1.0)
         self.play(FadeOut(VGroup(rule_title, rules)), run_time=0.8)
@@ -557,7 +597,7 @@ class InequationsNombreNegatifFR(VoiceoverScene if VoiceoverScene is not None el
             self.play(
                 FadeOut(division_left),
                 FadeOut(division_right),
-                Transform(equation, solved),
+                ChangeLabel(equation, solved),
                 run_time=0.30 * duration,
             )
             self.play(FadeIn(reason), run_time=0.14 * duration)

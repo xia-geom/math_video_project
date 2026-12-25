@@ -67,7 +67,7 @@ main{padding-top:16px}.bar{margin-bottom:14px}header>div{padding:15px 0}
 <header><div><strong>MAT0339 &nbsp; / &nbsp; Mathématiques</strong><nav id="files" aria-label="Documents PDF"></nav></div></header>
 <main>
 <div class="bar"><h1>De la capsule au cahier</h1><span class="sub" id="edition"></span></div>
-<div id="notice" hidden>Relecture visuelle · Les vidéos sont des aperçus muets en 480p. Le minutage changera avec la narration.</div>
+<div id="notice" hidden>Relecture visuelle · Les vidéos sont des aperçus muets en <span id="format">480p</span>. Le minutage changera avec la narration.</div>
 <div class="workspace">
 <aside aria-label="Catalogue">
 <div class="tools">
@@ -113,7 +113,8 @@ function button(parent,text,run){
 for(const [key,title] of Object.entries(names)) link(get('files'),key,null,title);
 get('edition').textContent=data.lessons.length+' capsules · '+data.sections.length+' sections · '+data.edition;
 get('notice').hidden=!data.review;
-if(data.review) document.title='MAT0339 · Relecture des aperçus muets';
+if(data.hd) get('format').textContent='1080p à 60 images par seconde';
+const editionTitle=data.review?'MAT0339 · Aperçu muet '+(data.hd?'1080p':'480p'):document.title;
 function refs(key,items){
   if(!items.length)return;
   const row=add(detail,'div',undefined,'refs');
@@ -179,8 +180,15 @@ function section(r){
 let rows=[],selected='';
 function show(i,focus=false){
   const r=rows[i];detail.replaceChildren();
-  if(!r){add(detail,'p','Aucun résultat. Essayez une autre notion ou changez de parcours.');return;}
+  if(!r){
+    document.title=editionTitle;
+    add(detail,'p','Aucun résultat. Essayez une autre notion ou changez de parcours.');return;
+  }
   selected=r.id||r.number;
+  // A saved link should follow the same lesson after a change of display order.
+  const hash=(r.id?'#capsule=':'#section=')+encodeURIComponent(selected);
+  if(location.hash!==hash) history.replaceState(null,'',hash);
+  document.title=r.title+' · '+editionTitle;
   Array.from(results.children).forEach((b,n)=>b.setAttribute('aria-current',String(n===i)));
   const item=results.children[i];
   if(item.offsetTop<results.scrollTop||item.offsetTop+item.offsetHeight>results.scrollTop+results.clientHeight)
@@ -192,7 +200,7 @@ function show(i,focus=false){
   button(nav,'Suivant →',()=>show(i+1,true)).disabled=i+1===rows.length;
   if(focus){detail.focus({preventScroll:true});detail.scrollIntoView({block:'nearest'});}
 }
-function list(preferred){
+function list(preferred,exact=false){
   const isBook=mode.value==='sections',needle=normalize(query.value.trim());
   const source=isBook?data.sections:data.lessons;
   rows=source.filter(r=>{
@@ -203,7 +211,13 @@ function list(preferred){
   results.replaceChildren();
   get('count').textContent=rows.length+' résultat'+(rows.length===1?'':'s');
   rows.forEach((r,i)=>{const b=button(results,'',()=>show(i,true));add(b,'span',r.number);b.append(r.title);});
-  show(Math.max(0,rows.findIndex(r=>(r.id||r.number)===preferred)));
+  const index=rows.findIndex(r=>(r.id||r.number)===preferred);
+  if(exact&&index<0){
+    selected='';document.title=editionTitle;detail.replaceChildren();
+    add(detail,'p','Lien inconnu dans cette édition. Choisissez une autre entrée dans le catalogue.');
+    return;
+  }
+  show(Math.max(0,index));
 }
 query.oninput=()=>list(selected);
 mode.onchange=()=>{query.value='';list();};
@@ -211,6 +225,14 @@ get('complex').onclick=e=>{
   e.preventDefault();mode.value='sections';query.value='';list('17.6');
   detail.focus({preventScroll:true});detail.scrollIntoView({block:'nearest'});
 };
-list();
+function openReference(){
+  const ref=new URLSearchParams(location.hash.slice(1));
+  const book=ref.has('section');
+  const key=ref.get(book?'section':'capsule');
+  mode.value=book?'sections':'all';query.value='';
+  list(key,key!==null);
+}
+window.addEventListener('hashchange',openReference);
+openReference();
 </script>
 </html>

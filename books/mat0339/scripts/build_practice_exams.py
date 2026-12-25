@@ -13,8 +13,8 @@ import build_exams as base
 
 EDITION = "2026-12-23"
 ORIGINAL = base.ROOT / "exams" / base.EDITION
-SUBJECTS = "01-sujets-entrainement"
-KEYS = "02-corriges-enseignants"
+SUBJECTS_DIR = "01-sujets-entrainement"
+TEACHER_DIR = "02-corriges-enseignants"
 VARIANT = "variante-complexes"
 
 # Numérateur, dénominateur, conjugué, quotient, quadrant, argument, module, image.
@@ -119,7 +119,7 @@ def main() -> None:
     dist = base.ROOT / "dist" / "exams" / EDITION
     items = json.loads((ORIGINAL / "examens_manifest.json").read_text())
     outputs = []
-    for teacher, folder in [(False, SUBJECTS), (True, KEYS)]:
+    for teacher, folder in [(False, SUBJECTS_DIR), (True, TEACHER_DIR)]:
         target = dist / folder
         for item in items:
             if item["teacher"] == teacher:

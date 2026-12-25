@@ -47,12 +47,14 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     play_chapter_outline,
     play_formula_steps,
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ChangeLabel
 
 CHAPTERS = ('Lire la notation', 'Faire varier l’indice et additionner', 'Éviter l’indice constant', 'Comparer somme et produit')
 
@@ -309,13 +311,27 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
 
         play_lesson_closing(
             self, 'Notation sigma', ('L’indice parcourt toutes les valeurs indiquées.', 'On calcule un terme pour chaque valeur.', 'Sigma additionne ; le grand pi multiplie.'),
-            '\\sum_{i=0}^{4}(2i+1)', 'Développez les cinq termes, puis calculez la somme.',
+            r'\sum_{i=2}^{5}i^2',
+            'Combien y a-t-il de termes ?\nDéveloppez la somme et calculez sa valeur.',
             recap_spoken=(
                 'En résumé, dans ces exemples, l’indice parcourt les valeurs entières entre les deux bornes '
                 'incluses. Calculez un terme pour chaque valeur. Le symbole sigma demande de les additionner. '
                 'Le grand pi demande de les multiplier.'
             ),
-            practice_spoken=f'Reprenez la somme de deux fois {I_SSML} plus un, pour {I_SSML} allant de zéro à quatre. Développez les termes puis calculez le total.', narration=self.narration,
+            practice_spoken=(
+                'L’indice va de deux à cinq et on additionne les carrés. Combien y a-t-il de termes '
+                '? Développez la somme et calculez sa valeur.'
+            ),
+            solution=PracticeSolution(
+                formula=r'2^2+3^2+4^2+5^2=4+9+16+25=54',
+                insight='Les deux bornes comptent. Il y a 5 − 2 + 1 = 4 termes.',
+                spoken=(
+                    'On compte les deux bornes, donc quatre termes. Les carrés de deux, trois, '
+                    'quatre et cinq donnent quatre, neuf, seize et vingt-cinq. Leur somme vaut '
+                    'cinquante-quatre.'
+                ),
+            ),
+            narration=self.narration,
         )
 
 
@@ -362,7 +378,7 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
         with self.narration(SCRIPT["compact_need"]):
             hundred_terms = self._replace_without_morph(hundred_terms, compact_prompt, run_time=0.9)
             self.wait(1.0)
-            self.play(FadeOut(VGroup(question, long_sum, hundred_terms)), run_time=0.8)
+        self.play(FadeOut(VGroup(question, long_sum, hundred_terms)), run_time=0.8)
 
         symbol_title = capsule_heading("Pourquoi la lettre sigma ?", y=3.05)
         sigma_letter = MathTex(r"\Sigma", font_size=120)
@@ -477,7 +493,7 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
                 next_rule = MathTex(rf"2\cdot {i}+1={value}", font_size=44).move_to(rule)
                 self.play(
                     Transform(active, next_active),
-                    Transform(rule, next_rule),
+                    ChangeLabel(rule, next_rule),
                     FadeIn(value_cells[i]),
                     run_time=0.95,
                 )
@@ -516,7 +532,7 @@ class SigmaSommeBoucleFR(VoiceoverScene if VoiceoverScene is not None else Scene
             self.wait(0.55)
             for equation in equations:
                 next_total = MathTex(equation, font_size=54).move_to(running_total)
-                self.play(Transform(running_total, next_total), run_time=0.8)
+                self.play(ChangeLabel(running_total, next_total), run_time=0.8)
                 self.wait(0.45)
             self.wait(0.8)
 

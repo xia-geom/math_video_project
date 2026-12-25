@@ -53,6 +53,18 @@ class PedagogicalDefinitions(unittest.TestCase):
         self.assertIn(r"b^{ps}=b^{rq}", text)
         self.assertIn(r"\left(1+\frac1n\right)^n", text)
 
+    def test_logarithm_estimate_precedes_the_rounded_answer(self):
+        problem = (ROOT / "sources/workbook/chapters/ch06.tex").read_text()
+        solution = (ROOT / "sources/workbook/backmatter.tex").read_text()
+        self.assertIn(r"Encadrer la solution de $5^x=17$", problem)
+        self.assertIn(r"Pour $b>0$ et $b\ne1$", problem)
+        self.assertLess(solution.index(r"5^1<17<5^2"), solution.index(r"\log_5 17"))
+        self.assertIn(r"1<x<2", solution)
+        x = math.log(17) / math.log(5)
+        self.assertTrue(1 < x < 2)
+        self.assertIn(f"{x:.3f}".replace(".", "{,}"), solution)
+        self.assertAlmostEqual(5**x, 17)
+
     def test_workbook_decreasing_power_and_constant_factor_case(self):
         answers = (ROOT / "sources/workbook/backmatter.tex").read_text()
         self.assertIn(r"(0{,}88)^{1{,}42}<(0{,}88)^{\sqrt2}<(0{,}88)^{1{,}41}", answers)

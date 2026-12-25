@@ -75,6 +75,7 @@ except ImportError:  # pragma: no cover - rendu silencieux permis
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
@@ -359,14 +360,26 @@ class RepetitionsDenombrementFR(VoiceoverScene if VoiceoverScene is not None els
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Choix réutilisables : n possibilités à chaque position.', 'Objets identiques : retirer les permutations en double.', 'Décrire le résultat avant de choisir une formule.'),
-            '\\text{BANANE}',
-            'Comptez les arrangements distincts des lettres.\nExpliquez les divisions nécessaires.',
+            r'\text{MAMAN}',
+            'Combien d’arrangements distincts peut-on former\navec toutes les lettres de ce mot ?',
             recap_spoken=(
                 'En résumé, décrivez d’abord ce qui distingue deux résultats. Si chaque symbole est '
                 'réutilisable, chaque position offre les mêmes choix. Si plusieurs objets sont identiques, '
                 'regroupez les ordres qui donnent le même résultat.'
             ),
-            practice_spoken='Reprenez les six lettres de BANANE. Combien d’arrangements distincts peut-on former ? Expliquez comment les deux A et les deux N interviennent dans le calcul.',
+            practice_spoken=(
+                'Combien d’arrangements distincts peut-on former avec toutes les lettres du mot '
+                'maman ? Repérez les répétitions avant de compter.'
+            ),
+            solution=PracticeSolution(
+                formula=r'\frac{5!}{2!\,2!}=\frac{120}{4}=30',
+                insight='Il y a deux M et deux A. Le N apparaît une seule fois.',
+                spoken=(
+                    'Les deux M peuvent échanger leurs places, de même que les deux A. Chaque '
+                    'arrangement apparaît ainsi quatre fois parmi les cent vingt permutations de '
+                    'lettres étiquetées. Il reste trente arrangements.'
+                ),
+            ),
             narration=self._chapter_narration,
         )
 

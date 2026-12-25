@@ -4,6 +4,7 @@ from __future__ import annotations
 import ast
 import contextlib
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -93,6 +94,64 @@ class ClockScene:
         start = self.renderer.time
         yield SimpleNamespace(duration=self.speech_duration)
         self.renderer.time = max(self.renderer.time, start + self.speech_duration)
+
+
+def fraction_clock(silent):
+    """Run the fraction scene's timing methods on the same controlled clock."""
+    entry, = (e for e in load_catalog()[1] if e['lesson_id'] == 'annulation_dans_les_fractions')
+    source = ROOT / entry['scene_file']
+    tree = ast.parse(source.read_text())
+    methods = [m for m in ast.walk(tree) if isinstance(m, ast.FunctionDef)
+               and m.name in {'narration', '_read', '_finish_timeline'}]
+    env = dict(contextmanager=contextlib.contextmanager, os=os, json=json, Path=Path,
+               _NoVoiceTracker=SimpleNamespace, tts=SimpleNamespace(ssml=str, strip_ssml=str))
+    exec(compile(ast.Module(body=methods, type_ignores=[]), str(source), 'exec'), env)
+    scene = ClockScene(silent, speech_duration=7)
+    scene._voiceover_enabled = not silent
+    scene.chapter_review_events = []
+    for method in methods:
+        setattr(scene, method.name, env[method.name].__get__(scene))
+    return scene
+
+
+@pytest.mark.parametrize('silent', [True, False])
+def test_fraction_timing_measures_the_reveal_then_reading_then_reflection(silent, monkeypatch, tmp_path):
+    path = tmp_path / 'teaching_timing.json'
+    monkeypatch.setenv('TEACHING_TIMING_PATH', str(path))
+    scene = fraction_clock(silent)
+    with scene.narration('Peut-on simplifier ?', pause_after=3):
+        scene.play('fraction', run_time=.5)
+        scene._read(2)
+    # The shared closing card starts its narration once it is fully visible.
+    scene.play('closing_practice', run_time=.4)
+    visible = scene.renderer.time
+    with scene.narration('Factorisez.'):
+        pass
+    done = scene.renderer.time
+    scene.wait(8)
+    scene.chapter_review_events.append(dict(spoken='Factorisez.', visible_from=visible,
+                                            minimum_hold=0, speech_end=done, reflection=8,
+                                            reflection_end=scene.renderer.time))
+    scene._finish_timeline()
+    records = json.loads(path.read_text())
+    mode = 'silent_preview' if silent else 'azure_review'
+    assert not validate_timing_records(records, mode=mode)
+    prompt, practice = records
+    assert prompt['visible_from'] == .5
+    assert prompt['minimum_visible_seconds'] == 2
+    assert prompt['reflection_start'] == (2.5 if silent else 7)
+    assert prompt['end'] - prompt['reflection_start'] == 3
+    assert practice['visible_from'] == visible and practice['reflection_start'] == done
+    assert practice['end'] - practice['reflection_start'] == pytest.approx(8)
+    assert practice['speech_duration_seconds'] == (None if silent else 7)
+
+
+def test_fraction_timing_rejects_a_missing_final_reading_hold():
+    scene = fraction_clock(True)
+    with scene.narration('Observez les facteurs.'):
+        scene.play('factors', run_time=.5)
+    with pytest.raises(ValueError, match='Missing reading hold'):
+        scene._finish_timeline()
 
 
 @pytest.mark.parametrize('silent,speech,hold,pause,expected', [

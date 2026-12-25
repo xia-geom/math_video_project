@@ -58,6 +58,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     play_chapter_outline,
     play_formula_steps,
@@ -88,7 +89,7 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
       2  – Tableau de valeurs et correspondance inverse
       3  – Injectivité et réflexion exponentielle/logarithme
       4  – Propriété du produit  log_a(bc) = log_a(b) + log_a(c)
-      5  – Changement de base    log_a(c) = log_a(b) · log_b(c)
+      5  – Changement de base    log_b(c) = log_a(c) / log_a(b)
       6  – Synthèse + réponse à la question initiale
     """
     capsule_protocol = True
@@ -144,14 +145,28 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Le logarithme retrouve un exposant.', 'Pour deux facteurs positifs, les logarithmes s’additionnent.', 'Changer de base permet de calculer.'),
-            '2^t=10^6',
-            'Estimez le temps continu, puis le premier\nnombre entier d’heures dépassant un million.',
+            '5^x=17',
+            'Entre quels entiers consécutifs se trouve x ?\nDonnez sa valeur exacte, puis son arrondi au millième.',
             recap_spoken=(
                 'En résumé, le logarithme retrouve l’exposant d’une puissance. Pour deux nombres positifs, le '
                 'logarithme de leur produit est la somme de leurs logarithmes. La formule de changement de '
                 'base facilite le calcul.'
             ),
-            practice_spoken='Reprenez la croissance bactérienne. Résolvez deux puissance t égal à un million, puis distinguez le temps continu et la première génération entière qui dépasse un million.',
+            practice_spoken=(
+                'Cinq puissance x vaut dix-sept. Entre quels entiers consécutifs se trouve x ? '
+                'Donnez sa valeur exacte, puis son arrondi au millième.'
+            ),
+            solution=PracticeSolution(
+                formula=r'5^1<17<5^2\quad\Longrightarrow\quad 1<x<2'
+                        r'\qquad x=\log_5 17=\frac{\ln 17}{\ln 5}\approx 1{,}760',
+                insight='Les puissances de cinq augmentent avec l’exposant.',
+                spoken=(
+                    'Dix-sept est compris entre cinq et vingt-cinq. Comme les puissances de cinq '
+                    'augmentent, x est compris entre un et deux. Le logarithme en base cinq de '
+                    'dix-sept vaut le logarithme naturel de dix-sept divisé par celui de cinq. '
+                    'Au millième, on obtient un virgule sept six zéro.'
+                ),
+            ),
             narration=self._chapter_narration,
         )
 
@@ -428,7 +443,7 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
         title = capsule_heading("Injectivité de la fonction exponentielle", font_size=34, y=3.12)
 
         axes = Axes(
-            x_range=[-1, 4.2, 1],
+            x_range=[-1.25, 4.2, 1],
             y_range=[-0.5, 9.5, 2],
             x_length=6.0,
             y_length=5.2,
@@ -439,11 +454,15 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
             MathTex("x", font_size=30), MathTex("y", font_size=30)
         )
 
-        curve = axes.plot(lambda x: 2**x, x_range=[-0.8, 3.17], color=BLACK, stroke_width=4)
+        curve = axes.plot(lambda x: 2**x, x_range=[-1.2, 3.17], color=BLACK, stroke_width=4)
         curve_label = MathTex(r"f(x) = 2^x", font_size=30, color=BLACK).next_to(
             axes.c2p(3.17, 8.0), RIGHT, buff=0.2
         )
 
+        low_point = MathTex(r"\left(-1,\frac12\right)", font_size=34).next_to(
+            axes.c2p(-1, 0.5), UL, buff=0.26
+        )
+        high_point = MathTex(r"(3,8)", font_size=34).next_to(axes.c2p(3, 8), UL, buff=0.26)
         principle_box = RoundedRectangle(
             width=6.8, height=1.3, corner_radius=0.15, color=BLACK, stroke_width=2.5
         ).to_corner(DR, buff=0.5).shift(UP * 1.25)
@@ -454,13 +473,13 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
         ).move_to(principle_box)
 
         note = Text(
-            "C'est ce principe qui justifie\ntoutes les propriétés du logarithme.",
-            font_size=24,
+            "Une même puissance de 2 détermine un seul exposant.",
+            font_size=26,
             color=BLACK,
-        ).to_edge(DOWN, buff=0.2)
+        ).to_edge(DOWN, buff=0.4)
 
         with self.narrated(
-            "La clé de tout, c'est l'injectivité de l'exponentielle. "
+            "Deux exposants différents peuvent-ils donner le même résultat ? "
             "Traçons la courbe de deux puissance x."
         ) as _:
             self.play_paced(FadeIn(title, shift=0.1 * DOWN), run_time=0.8)
@@ -469,16 +488,18 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
             self.play_paced(Write(curve_label), run_time=0.6)
 
         with self.narrated(
-            "Faisons passer une droite horizontale. Elle ne touche la courbe qu'une seule fois. "
-            f"Chaque valeur strictement positive {tts.char('y')} est atteinte par un unique x. "
-            f"C'est ce qu'on appelle une fonction injective : si f de x égale f de {tts.char('y')}, alors x égale {tts.char('y')}."
+            "À la hauteur un demi, la droite horizontale coupe la courbe en un seul point, "
+            "d’abscisse moins un. <bookmark mark='raise_line'/>"
+            "Faisons monter la droite jusqu’à huit. L’abscisse est maintenant trois, car deux au cube vaut huit. "
+            "<bookmark mark='injectivity'/>La fonction est strictement croissante, donc injective. "
+            f"Si f de x égale f de {tts.char('y')}, alors x égale {tts.char('y')}."
         ) as _:
             # Sweep the horizontal line from y=0.5 to y=8
             y_tracker = ValueTracker(0.5)
             h_line_dynamic = always_redraw(
                 lambda: axes.plot(
                     lambda x: y_tracker.get_value(),
-                    x_range=[-0.8, 3.17],
+                    x_range=[-1.2, 3.17],
                     color=BLACK,
                     stroke_width=2.5,
                 )
@@ -489,16 +510,25 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
                 if y_val <= 0:
                     return VGroup()
                 x_val = np.log2(y_val)
-                if x_val < -0.8 or x_val > 3.17:
+                if x_val < -1.2 or x_val > 3.17:
                     return VGroup()
                 return Dot(axes.c2p(x_val, y_val), color=BLACK, radius=0.10)
 
             intersect_dot = always_redraw(get_intersect_dot)
 
-            self.add(h_line_dynamic, intersect_dot)
-            self.play_paced(y_tracker.animate.set_value(8.0), run_time=3.5, rate_func=smooth)
-            self.wait_paced(0.4)
-            self.remove(h_line_dynamic, intersect_dot)
+            self.add(h_line_dynamic, intersect_dot, low_point)
+            if self._voiceover_enabled:
+                self.wait_until_bookmark("raise_line")
+            else:
+                self.wait_paced(1.6)
+            self.play_paced(FadeOut(low_point), run_time=0.4)
+            self.play_paced(y_tracker.animate.set_value(8.0), run_time=3.0, rate_func=smooth)
+            self.play_paced(FadeIn(high_point), run_time=0.4)
+            if self._voiceover_enabled:
+                self.wait_until_bookmark("injectivity")
+            else:
+                self.wait_paced(1.5)
+            self.remove(h_line_dynamic, intersect_dot, high_point)
 
             self.play_paced(
                 FadeIn(principle_box), Write(principle_tex), run_time=1.2
@@ -506,7 +536,8 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
             self.wait_paced(0.5)
 
         with self.narrated(
-            "C'est ce principe d'injectivité qui va justifier toutes les propriétés du logarithme."
+            "La fonction atteint toutes les valeurs strictement positives. "
+            "L’injectivité garantit que chacune correspond à un seul exposant."
         ) as _:
             self.play_paced(FadeIn(note), run_time=0.8)
             self.wait_paced(1.5)
@@ -667,8 +698,8 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
         title = capsule_heading("Changement de base", font_size=36, y=3.12)
 
         prop = MathTex(
-            r"\log_a(c) = \log_a(b) \cdot \log_b(c)",
-            font_size=48,
+            r"\log_b(c) = \frac{\log_a(c)}{\log_a(b)}",
+            font_size=40,
         ).next_to(title, DOWN, buff=0.5).set_x(0)
         box = SurroundingRectangle(prop, color=BLACK, buff=0.18, stroke_width=2.5)
         hypotheses = MathTex(r"a,b>0,\ a,b\ne1,\ c>0", font_size=28)
@@ -678,22 +709,22 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
             MathTex(r"\text{Posons } v = \log_b(c) \;\Rightarrow\; c = b^v", font_size=36),
             MathTex(r"\log_a(c) = \log_a\!\left(b^v\right) = v \cdot \log_a(b)", font_size=36),
             MathTex(
-                r"\text{Par injectivité :}\quad \log_a(c) = \log_a(b) \cdot \log_b(c)",
+                r"b\ne 1\ \Rightarrow\ \log_a(b)\ne 0,\qquad v=\frac{\log_a(c)}{\log_a(b)}",
                 font_size=34,
                 color=BLACK,
             ),
         ]
-        proof_group = VGroup(*steps).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
+        proof_group = VGroup(*steps).arrange(DOWN, buff=0.32, aligned_edge=LEFT)
         proof_group.next_to(hypotheses, DOWN, buff=0.35)
 
-        analogy = Text(
-            "Comme convertir des km en pouces en passant par les mètres.",
-            font_size=26,
-            color=BLACK,
-        ).to_edge(DOWN, buff=1.1)
+        application = MathTex(
+            r"\log_2(8)=\frac{\log_{10}(8)}{\log_{10}(2)}=3"
+            r"\qquad\text{car } 2^3=8",
+            font_size=34,
+        ).to_edge(DOWN, buff=0.48)
 
         # Concrete example — clean centered derivation
-        example_title = capsule_heading("Exemple concret :", font_size=32, y=3.12)
+        example_title = capsule_heading("Quand atteint-on un million ?", font_size=32, y=3.12)
 
         # Each step as its own MathTex, uniform font size, centred
         ex_step1 = MathTex(
@@ -736,10 +767,11 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
         ex_group.move_to(ORIGIN + DOWN * 0.2)
 
         narration_proof = [
-            "Posons v égal logarithme en base b de c. Par définition, c égale b puissance v.",
-            f"En appliquant logarithme en base {tts.char('a')} des deux côtés : "
-            f"logarithme en base {tts.char('a')} de c égale v fois logarithme en base {tts.char('a')} de b.",
-            "Par injectivité, on obtient la formule de changement de base.",
+            "Appelons v le logarithme en base b de c. Par définition, c est égal à b puissance v.",
+            f"Appliquons le logarithme en base {tts.char('a')} aux deux membres. "
+            f"La règle des puissances donne v fois le logarithme en base {tts.char('a')} de b.",
+            f"Comme b est différent de un, son logarithme en base {tts.char('a')} est non nul. "
+            "On peut donc diviser les deux membres par ce logarithme pour isoler v.",
         ]
 
         with self.narrated(
@@ -760,41 +792,40 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
                 self.wait_paced(0.3)
 
         with self.narrated(
-            "L'analogie : changer de base, c'est comme convertir des kilomètres en pouces "
-            "en passant d'abord par les mètres."
+            "Vérifions avec huit. Divisons le logarithme décimal de huit par celui de deux. "
+            "On retrouve trois, car deux au cube vaut huit."
         ) as _:
-            self.play_paced(FadeIn(analogy), run_time=0.8)
+            self.play_paced(FadeIn(application), run_time=0.8)
             self.wait_paced(1.2)
 
         # Transition to concrete example
         self.play_paced(
-            FadeOut(VGroup(title, prop, box, hypotheses, proof_group, analogy)),
+            FadeOut(VGroup(title, prop, box, hypotheses, proof_group, application)),
             run_time=0.8,
         )
 
         with self.narrated(
-            "Appliquons le changement de base à notre question initiale. "
-            "Logarithme en base deux d'un million "
-            "égale logarithme base dix d'un million divisé par logarithme base dix de deux."
+            "Pour calculer le logarithme en base deux d’un million, passons en base dix. "
+            "Divisons le logarithme décimal d’un million par celui de deux."
         ) as _:
             self.play_paced(FadeIn(example_title), run_time=0.5)
             self.play_paced(Write(ex_step1), FadeIn(ex_label1), run_time=1.0)
             self.wait_paced(0.5)
 
         with self.narrated(
-            "Un million vaut dix puissance six, donc logarithme base dix d'un million vaut six."
+            "Au numérateur, un million vaut dix puissance six. Son logarithme décimal vaut donc six."
         ) as _:
             self.play_paced(Write(ex_step2), FadeIn(ex_label2), run_time=1.0)
             self.wait_paced(0.5)
 
         with self.narrated(
-            "Logarithme base dix de deux vaut environ zéro virgule trois zéro un."
+            "Au dénominateur, le logarithme décimal de deux vaut environ zéro virgule trois zéro un."
         ) as _:
             self.play_paced(Write(ex_step3), FadeIn(ex_label3), run_time=0.8)
             self.wait_paced(0.5)
 
         with self.narrated(
-            "Dans le modèle continu, cela donne environ dix-neuf virgule neuf-trois heures."
+            "Dans le modèle continu, cela donne environ dix-neuf virgule quatre-vingt-treize heures."
         ) as _:
             self.play_paced(Write(ex_step4), run_time=1.0)
             self.wait_paced(1.2)
@@ -815,11 +846,10 @@ class Logarithme(VoiceoverScene if VoiceoverScene is not None else Scene):
             font_size=36, color=BLACK,
         ).move_to(ORIGIN)
         with self.narrated(
-            "Et maintenant, répondons à notre question de départ. "
-            "Dans le modèle continu, le temps pour atteindre un million vaut "
-            "logarithme en base deux d'un million, soit environ dix-neuf virgule neuf-trois heures. "
-            "Si l'on compte seulement les générations entières, il faut vingt heures "
-            "pour dépasser un million : deux puissance dix-neuf est encore inférieur à un million."
+            "Et si l’on compte uniquement les générations entières ? Après dix-neuf heures, "
+            "deux puissance dix-neuf reste inférieur à un million. Au doublement suivant, "
+            "deux puissance vingt dépasse un million. La première génération qui franchit "
+            "ce seuil est donc celle de la vingtième heure."
         ):
             self.play_paced(FadeIn(title), Write(answer_tex), run_time=1.4)
             self.wait_paced(4.0)

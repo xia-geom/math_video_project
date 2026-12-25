@@ -36,6 +36,7 @@ from manim import (
 from manim_voiceover import VoiceoverScene
 
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_formula_steps,
     play_lesson_closing,
@@ -67,8 +68,8 @@ LESSON_OBJECTIVE = 'Distinguer une racine carrée\ndes solutions d’une équati
 CHAPTERS = ('Tester une formule', 'Racine ou équation ?', 'Comprendre la valeur absolue', 'Démontrer par cas')
 CHAPTER_CUES = ('Dans cette capsule, nous allons tester une formule, distinguer une racine carrée des solutions d’une équation, interpréter la valeur absolue, puis démontrer la formule par cas.', 'Distinguons une racine carrée des solutions d’une équation.', 'Examinons ce que le carré conserve et ce qu’il perd.', 'Démontrons maintenant la formule selon le signe.')
 RECAP = ('La racine carrée désigne une valeur non négative.', 'Une équation peut avoir plusieurs solutions.', 'La racine du carré de x vaut sa valeur absolue.')
-PRACTICE_TEX = '\\sqrt{(-4)^2}\\qquad u^2=16'
-PRACTICE_TASK = 'Calculez la racine carrée,\npuis donnez toutes les solutions de l’équation.'
+PRACTICE_TEX = r'\sqrt{(-5)^2}\qquad u^2=25'
+PRACTICE_TASK = 'Calculez la racine carrée.\nDonnez ensuite toutes les solutions de l’équation.'
 
 class RacineCarreeValeurAbsolueFR(VoiceoverScene):
     """Explain why sqrt(x^2) equals |x| rather than x in general.
@@ -187,7 +188,19 @@ class RacineCarreeValeurAbsolueFR(VoiceoverScene):
                 'second degré peut avoir deux solutions. La racine carrée du carré d’un réel donne sa valeur '
                 'absolue.'
             ),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
+            practice_spoken=(
+                'Quelle est la racine carrée du carré de moins cinq ? Puis trouvez tous les nombres '
+                'dont le carré vaut vingt-cinq.'
+            ),
+            solution=PracticeSolution(
+                formula=r'\sqrt{(-5)^2}=|-5|=5\qquad u\in\{-5,5\}',
+                insight='Une seule racine carrée, deux solutions à l’équation.',
+                spoken=(
+                    'La racine carrée donne la valeur absolue de moins cinq, donc cinq. Mais cinq et '
+                    'moins cinq ont tous deux pour carré vingt-cinq. L’équation admet ces deux '
+                    'solutions.'
+                ),
+            ),
             narration=self._card_narration,
         )
 

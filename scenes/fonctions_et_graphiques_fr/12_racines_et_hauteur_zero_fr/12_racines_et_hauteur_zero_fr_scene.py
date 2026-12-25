@@ -49,6 +49,7 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     assert_card_fits,
     capsule_heading,
     play_chapter_outline,
@@ -189,8 +190,8 @@ LESSON_OBJECTIVE = 'Relier les racines d’une fonction\naux points du graphe de
 CHAPTERS = ('Observer une hauteur zéro', 'Relier racine et facteur', 'Vérifier un produit')
 CHAPTER_CUES = ('Dans cette capsule, nous allons repérer une hauteur nulle, relier une racine à un facteur, puis vérifier une factorisation.', 'Relions maintenant la racine à un facteur algébrique.', 'Vérifions les racines d’un produit et les points du graphe.')
 RECAP = ('Une racine est une valeur d’entrée où f(x) vaut zéro.', 'La racine a correspond au point (a, 0).', 'Vérifier les racines par substitution.')
-PRACTICE_TEX = 'g(x)=(x-2)(x+1)'
-PRACTICE_TASK = 'Retrouvez les racines\net les points correspondants sur le graphe.'
+PRACTICE_TEX = r'f(x)=2(x+1)^2+3,\qquad g(x)=f(x)-3'
+PRACTICE_TASK = 'On abaisse la courbe de trois unités.\nCombien de zéros obtient-on ?'
 
 class RacineHauteurZeroFR(VoiceoverScene if VoiceoverScene is not None else Scene):
     capsule_protocol = True
@@ -247,7 +248,19 @@ class RacineHauteurZeroFR(VoiceoverScene if VoiceoverScene is not None else Scen
                 'sur l’axe horizontal. Pour la vérifier, remplacez l’inconnue par cette valeur dans la '
                 'formule initiale.'
             ),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
+            practice_spoken=(
+                'Cette parabole reste au-dessus de l’axe horizontal. Si on l’abaisse de trois '
+                'unités, combien de zéros obtient-on et où se trouvent-ils ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'g(x)=2(x+1)^2=0\quad\Longleftrightarrow\quad x=-1',
+                insight='Le sommet touche maintenant l’axe en (−1, 0).',
+                spoken=(
+                    'Les deux termes constants s’annulent. Le carré vaut zéro uniquement quand x '
+                    'plus un vaut zéro. On obtient un seul zéro, moins un. La courbe touche l’axe '
+                    'sans le traverser.'
+                ),
+            ),
             narration=self._card_narration,
         )
 

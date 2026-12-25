@@ -17,7 +17,6 @@ from manim import (
     linear,
 )
 
-from tools.teaching_numbers import FrenchDecimalNumber
 from tools.teaching_chapters import (
     PracticeSolution,
     play_chapter_outline,
@@ -25,6 +24,7 @@ from tools.teaching_chapters import (
     play_lesson_opening,
 )
 from tools.teaching_layout import TeachingScene
+from tools.teaching_numbers import FrenchDecimalNumber
 
 LESSON_TITLE = 'Fréquence et rotation'
 LESSON_OBJECTIVE = 'Relier cycles, radians et secondes\npour une rotation uniforme.'

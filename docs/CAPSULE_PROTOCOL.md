@@ -15,7 +15,8 @@ pour les projets extérieurs au cours.
 La capsule 01 montre comment relier le plan à un exercice du cahier. La définition
 du monôme précède les exemples et les contre-exemples. Les deux pages de
 l’exercice 2.1 A séparent le degré total et l’évaluation au point donné.
-La question finale invite à refaire les deux étapes sans la correction.
+La question finale change le signe de la deuxième coordonnée. Le premier
+terme change de signe et le carré de la deuxième coordonnée reste égal à un.
 
 ## Composition et narration
 
@@ -42,11 +43,16 @@ déjà résolu à l’écran, on peut modifier une condition et demander ce qui 
 Dans la capsule 62, par exemple, passer de « au moins 10 » à « strictement
 plus de 10 » oblige à retirer les trois couples dont la somme vaut 10.
 
-Dans les capsules sur les erreurs fréquentes, fournir à `play_lesson_closing`
+Dans chaque capsule du catalogue, fournir à `play_lesson_closing`
 une `PracticeSolution` avec le calcul, l’idée à retenir et son explication orale.
 La question reste visible pendant la correction. Le journal enregistre la fin
 de la consigne et la fin de la réflexion séparément. La correction reste
 affichée au moins cinq secondes et jusqu’à la fin de sa narration.
+
+Pour la capsule 31, comparer les angles π/2 et 5π/2. Ils correspondent au
+même point du cercle unité et à deux points distincts du graphe du sinus.
+Les deux ordonnées valent 1. Ce contrôle relie la lecture des hauteurs à
+la périodicité.
 
 ## Texte du pilote
 

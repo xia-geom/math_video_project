@@ -56,6 +56,32 @@ def test_real_coefficients_signed_substitution_and_degree(monkeypatch):
     assert "polynôme nul" in module.spoken_caption(module.SSML_3E)
 
 
+def test_slider_names_the_stops_and_matches_each_input_to_its_own_result(monkeypatch):
+    module, _ = load_lesson("variables_et_polynomes", monkeypatch)
+    from tools.teaching_voiceover import split_at_bookmarks
+
+    assert module.SLIDER_STOPS == (-3, 3, -1, 2)
+    parts = split_at_bookmarks(module.SSML_1A)
+    assert [p["mark"] for p in parts] == ["stop_1", "stop_2", "stop_3", None]
+    for number, part in zip(module.SLIDER_STOPS, parts, strict=True):
+        assert module._fr(number) in module.spoken_caption(part["ssml"])
+    example = split_at_bookmarks(module.SSML_2A)
+    assert [p["mark"] for p in example] == ["value_0", "value_1", "value_2", None]
+    for (x, y), part in zip(module.EVAL_POINTS, example[1:], strict=True):
+        assert f"Si x vaut {module._fr(x)}, le résultat est {module._fr(y)}." in module.spoken_caption(part["ssml"])
+        assert y == module.EXPR_A * x + module.EXPR_B
+
+
+def test_negative_factor_scales_before_reflecting_the_manual_example(monkeypatch):
+    module, scene = load_lesson("inequations_et_nombres_negatifs", monkeypatch)
+    formulas, speech = capture_steps(module, monkeypatch)
+    scene._negative_factor()
+    assert formulas[0] == r"-4<1,\qquad -3=3\times(-1)"
+    assert formulas[1].endswith("-12<3") and 3 * -4 < 3 * 1
+    assert formulas[2].endswith("12>-3") and -3 * -4 > -3 * 1
+    assert "conserve l’ordre" in speech[1] and "moins un" in speech[2]
+
+
 def test_quadratic_candidate_fits_all_five_points(monkeypatch):
     module, scene = load_lesson("modeles_affines_et_quadratiques", monkeypatch)
     formulas, _ = capture_steps(module, monkeypatch)
@@ -66,6 +92,23 @@ def test_quadratic_candidate_fits_all_five_points(monkeypatch):
     assert r"2,\ 6,\ 10,\ 14,\ 18" in formulas[2]
     assert r"f(x)=x^2+4x+2" in formulas[-1]
     assert [x*x + 4*x + 2 for x in range(5)] == values
+
+
+def test_quadratic_coefficient_and_affine_limit_match_workbook_4_2_a(monkeypatch):
+    module, scene = load_lesson("modeles_affines_et_quadratiques", monkeypatch)
+    calls = []
+    monkeypatch.setattr(module, "play_lesson_closing", lambda *a, **kw: calls.append((a, kw)))
+    scene._close_lesson()
+    (args, kwargs), = calls
+    assert r"ax^2-8x+5" in args[3] and r"a\in\mathbb{R}" in args[3]
+    answer = kwargs["solution"]
+    assert r"a\ne0" in answer.formula and r"\deg f=2" in answer.formula
+    assert r"a=0" in answer.formula and "f(x)=-8x+5" in answer.formula
+    for spoken in (kwargs["practice_spoken"], answer.spoken):
+        tts.validate_pronunciation(spoken)
+    for a in (-2, 0, 3):
+        values = [a*x**2 - 8*x + 5 for x in (0, 1, 2)]
+        assert values[2] - 2*values[1] + values[0] == 2*a
 
 
 def test_real_power_extension_precedes_the_inverse(monkeypatch):
@@ -79,6 +122,21 @@ def test_real_power_extension_precedes_the_inverse(monkeypatch):
     assert r"2^{1{,}4142}<2^{\sqrt2}<2^{1{,}4143}" in formulas[5]
     assert "On admet" in speech[5]
     assert "b>0" in formulas[-1] and r"b\ne1" in formulas[-1]
+
+
+def test_logarithm_practice_matches_workbook_6_2_b(monkeypatch):
+    module, scene = load_lesson("exponentielles_et_logarithmes", monkeypatch)
+    calls = []
+    monkeypatch.setattr(module, "play_lesson_closing", lambda *a, **kw: calls.append((a, kw)))
+    scene._finish_lesson()
+    (args, kwargs), = calls
+    assert args[3] == "5^x=17"
+    assert "entiers consécutifs" in args[4] and "millième" in kwargs["practice_spoken"]
+    answer = kwargs["solution"]
+    assert r"5^1<17<5^2" in answer.formula and r"1<x<2" in answer.formula
+    assert r"\frac{\ln 17}{\ln 5}" in answer.formula
+    assert f"{math.log(17, 5):.3f}".replace(".", "{,}") in answer.formula
+    tts.validate_pronunciation(answer.spoken)
 
 
 @pytest.mark.parametrize("lesson_id", [

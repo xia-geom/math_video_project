@@ -23,7 +23,6 @@ from manim import (
 )
 
 from tools import tts
-from tools.teaching_numbers import FrenchDecimalNumber
 from tools.teaching_chapters import (
     PracticeSolution,
     play_chapter_outline,
@@ -31,6 +30,7 @@ from tools.teaching_chapters import (
     play_lesson_opening,
 )
 from tools.teaching_layout import TeachingScene
+from tools.teaching_numbers import FrenchDecimalNumber
 
 LESSON_TITLE = 'Période et longueur d’onde'
 LESSON_OBJECTIVE = 'Distinguer répétition spatiale et temporelle\npuis calculer la vitesse de propagation.'

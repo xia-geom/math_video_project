@@ -41,6 +41,14 @@ class PublicWorkflowPolicyTests(unittest.TestCase):
                       if 'scripts/teaching_revision/validate.py' in step.get('run', ''))
         self.assertNotIn('if', review)
         self.assertNotIn('--narration', review['run'])
+        speech = next(step for step in job['steps']
+                      if 'scripts/review_course_speech.py' in step.get('run', ''))
+        self.assertEqual(speech['if'], "github.event_name == 'pull_request'")
+        self.assertNotIn('env', speech)
+        self.assertNotIn('secrets.', speech['run'])
+        self.assertIn('$RUNNER_TEMP/', speech['run'])
+        self.assertNotIn('review_artifacts/teaching', speech['run'])
+        self.assertIn('scripts/review_course_speech.py', trigger['paths'])
 
     def test_uqam_export_regressions_run_without_legacy_render_or_credentials(self):
         workflow = read_workflow('uqam-revision.yml')

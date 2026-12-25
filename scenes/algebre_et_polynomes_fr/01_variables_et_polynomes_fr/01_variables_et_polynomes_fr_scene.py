@@ -45,7 +45,6 @@ from manim import (
     ValueTracker,
     VGroup,
     Write,
-    always_redraw,
     config,
     linear,
     smooth,
@@ -53,6 +52,7 @@ from manim import (
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     play_chapter_outline,
     play_formula_steps,
     play_lesson_closing,
@@ -82,6 +82,9 @@ ACCENT = BLACK
 # ══════════════════════════════════════════════════════════════════════
 #  SINGLE SOURCE OF TRUTH — edit only here; SSML is derived below
 # ══════════════════════════════════════════════════════════════════════
+
+# Act 1: stop before stating an exact equality.
+SLIDER_STOPS = (-3, 3, -1, 2)
 
 # Act 2: expression  EXPR_A * x + EXPR_B
 EXPR_A: int = 2        # coefficient displayed, narrated, and computed
@@ -123,6 +126,8 @@ _FR_NUM: dict[int, str] = {
 
 def _fr(n: int) -> str:
     """Return the Québec French word for integer n."""
+    if n < 0:
+        return "moins " + _fr(-n)
     return _FR_NUM.get(n, str(n))
 
 
@@ -133,7 +138,12 @@ def _fr(n: int) -> str:
 SSML_1A = ssml(
     f"Une variable comme {X} peut prendre différentes valeurs."
     "<break time='120ms'/>"
-    f"Elle peut changer."
+    f"Elle peut changer. Au départ, le point indique {_fr(SLIDER_STOPS[0])}. "
+    f"<bookmark mark='stop_1'/>Allons vers la droite jusqu’à la dernière graduation visible. "
+    f"Le point indique maintenant {_fr(SLIDER_STOPS[1])}. "
+    f"<bookmark mark='stop_2'/>Revenons à gauche de zéro. On lit {_fr(SLIDER_STOPS[2])}. "
+    f"<bookmark mark='stop_3'/>Arrêtons-nous enfin sur {_fr(SLIDER_STOPS[3])}. "
+    f"La lettre reste la même, sa valeur a changé."
 )
 
 SSML_1B = ssml(
@@ -149,16 +159,14 @@ SSML_1C = ssml(
 )
 
 # Beat 2a: built from EXPR_A, EXPR_B, and EVAL_POINTS
-_eval_lines = "".join(
-    f"si {X} vaut {_fr(xv)}, le résultat est {_fr(yv)}."
-    "<break time='100ms'/>"
-    for xv, yv in EVAL_POINTS
+_eval_lines = " ".join(
+    f"<bookmark mark='value_{i}'/>Si {X} vaut {_fr(xv)}, le résultat est {_fr(yv)}."
+    for i, (xv, yv) in enumerate(EVAL_POINTS)
 )
 SSML_2A = ssml(
-    f"Dans l'expression {_fr(EXPR_A)} {X} plus {_fr(EXPR_B)},"
-    "<break time='120ms'/>"
+    f"Calculons {_fr(EXPR_A)} {X} plus {_fr(EXPR_B)} pour trois valeurs de {X}. "
     + _eval_lines
-    + f"Changer {X} change le résultat."
+    + f" Chaque fois que {X} augmente de un, le résultat augmente de {_fr(EXPR_A)}."
 )
 
 # Beat 2b: built from EXPR_A, EXPR_B
@@ -243,8 +251,9 @@ RECAP = ('Le coefficient est réel. Les exposants sont\nentiers, positifs ou nul
 # MAT0339, cahier 2.1 A. Q distinguishes this example from the plotted P(x).
 WORKBOOK_POLY = r'Q(x,y)=3x^2y-5xy^2+7'
 WORKBOOK_POINT = (2, -1)
-PRACTICE_TEX = rf'{WORKBOOK_POLY},\quad (x,y)=({WORKBOOK_POINT[0]},{WORKBOOK_POINT[1]})'
-PRACTICE_TASK = 'Déterminez le degré total et calculez la valeur de Q.'
+WORKBOOK_TEX = rf'{WORKBOOK_POLY},\quad (x,y)=({WORKBOOK_POINT[0]},{WORKBOOK_POINT[1]})'
+PRACTICE_TEX = rf'{WORKBOOK_POLY},\qquad (x,y)=(2,1)'
+PRACTICE_TASK = 'Calculez Q au point (2, 1). Quel terme change\nde signe par rapport au point (2, −1) ?'
 
 
 def spoken_caption(markup):
@@ -337,9 +346,18 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             recap_spoken='En résumé, le coefficient de chaque monôme est réel et ses exposants '
                          'sont des entiers positifs ou nuls. Additionnez-les dans chaque monôme '
                          'non nul. Après réduction, gardez le plus grand de ces degrés.',
-            practice_spoken='Reprenez la question A de l’exercice deux point un. '
-                            'Déterminez le degré total, puis évaluez le polynôme au point '
-                            'de coordonnées deux et moins un.',
+            practice_spoken=(
+                'Remplaçons la deuxième coordonnée par un. Que vaut le polynôme au nouveau point ? '
+                'Quel terme change de signe ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'Q(2,1)=3\cdot4\cdot1-5\cdot2\cdot1^2+7=12-10+7=9',
+                insight='Seul le premier terme change de signe.',
+                spoken=(
+                    'Dans le premier terme, moins douze devient douze. Dans le deuxième, le carré '
+                    'reste égal à un. On obtient douze moins dix plus sept, soit neuf.'
+                ),
+            ),
             narration=self._card_narration,
         )
 
@@ -380,7 +398,7 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
              "On n’additionne pas les degrés de termes différents.", 3),
         ))
         self._steps("Cahier 2.1 A · Vérifier les signes", (
-            (PRACTICE_TEX,
+            (WORKBOOK_TEX,
              f"Remplacez {X} par deux et {char('y')} par moins un. "
              "Quel terme contient le carré de moins un ?", 5),
             (rf"Q({x},{y})=3\cdot {x}^2\cdot({y})-5\cdot {x}\cdot({y})^2+7",
@@ -411,16 +429,14 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             include_numbers=True, font_size=24,
         ).set_color(BLACK).shift(DOWN * 0.3)
 
-        x_tracker = ValueTracker(-3.0)
-        slider_dot = Dot(nl.n2p(-3.0), color=accent, radius=0.14)
-        slider_dot.add_updater(lambda d: d.move_to(nl.n2p(x_tracker.get_value())))
+        slider_dot = Dot(nl.n2p(SLIDER_STOPS[0]), color=accent, radius=0.14)
 
-        x_val_label = always_redraw(
-            lambda: MathTex(
-                rf"x = {x_tracker.get_value():.0f}", font_size=40, color=accent,
-            ).next_to(nl, UP, buff=0.55)
-        )
+        def value_at_stop(value):
+            return MathTex(rf"x = {value}", font_size=40, color=accent).next_to(
+                slider_dot, UP, buff=0.45,
+            )
 
+        x_val_label = value_at_stop(SLIDER_STOPS[0])
         with self.narrated(spoken_caption(SSML_1A), ssml=SSML_1A) as tr:
             t0 = self.time
             cap1 = self._show_caption("x peut changer.")
@@ -428,24 +444,32 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             self.wait(0.8)
             self.play(Create(nl), FadeIn(slider_dot), run_time=1.2)
             self.play(FadeIn(x_val_label), run_time=0.4)
-            self.play(x_tracker.animate.set_value(3),  run_time=2.5, rate_func=smooth)
-            self.play(x_tracker.animate.set_value(-1), run_time=2.0, rate_func=smooth)
-            self.play(x_tracker.animate.set_value(2),  run_time=1.5, rate_func=smooth)
             self.wait(0.8)
+            for i, value in enumerate(SLIDER_STOPS[1:], 1):
+                if self._voiceover_enabled:
+                    self.wait_until_bookmark(f"stop_{i}")
+                self.play(FadeOut(x_val_label), run_time=0.4)
+                self.play(slider_dot.animate.move_to(nl.n2p(value)), run_time=1.4, rate_func=smooth)
+                x_val_label = value_at_stop(value)
+                self.play(FadeIn(x_val_label), run_time=0.4)
+                self.wait(0.8)
             self._wait_for_voice_end(tr, t0)
             self._hide_caption(cap1)
 
-        rel_expr = MathTex(str(EXPR_A), "x", "+", str(EXPR_B), font_size=72).move_to(DOWN * 1.7)
+        # Keep both boxes clear of the multiplication sign when x is highlighted.
+        rel_expr = MathTex(
+            str(EXPR_A), r"\cdot", "x", "+", str(EXPR_B), font_size=72,
+        ).move_to(DOWN * 1.7)
         rel_const_box = VGroup(
             *(
                 SurroundingRectangle(part, color=BLACK, buff=0.05, stroke_width=2.3)
-                for part in (rel_expr[0], rel_expr[3])
+                for part in (rel_expr[0], rel_expr[4])
             )
         )
         rel_const_lbl = Text("constantes fixées", font_size=28, color=BLACK).next_to(
             rel_const_box, DOWN, buff=0.15
         )
-        rel_var_box = SurroundingRectangle(rel_expr[1], color=accent, buff=0.12, stroke_width=2.5)
+        rel_var_box = SurroundingRectangle(rel_expr[2], color=accent, buff=0.09, stroke_width=2.5)
         rel_var_lbl = Text("variable", font_size=28, color=accent).next_to(rel_var_box, UP, buff=0.16)
 
         with self.narrated(spoken_caption(SSML_1B), ssml=SSML_1B) as tr:
@@ -458,7 +482,8 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             self._hide_caption(cap2)
 
         key_line = Text(
-            "Variable = quantité qui peut changer\nsi les autres termes sont fixés.",
+            f"Dans {EXPR_A}x + {EXPR_B}, la valeur de x peut varier.\n"
+            f"Les coefficients {EXPR_A} et {EXPR_B} restent fixes.",
             font_size=34,
             line_spacing=0.9,
         ).move_to(DOWN * 1.7)
@@ -466,7 +491,7 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
 
         with self.narrated(spoken_caption(SSML_1C), ssml=SSML_1C) as tr:
             t0 = self.time
-            cap3 = self._show_caption("Variable = quantité qui change.")
+            cap3 = self._show_caption("La valeur de la variable peut changer.")
             self.play(Create(rel_var_box), FadeIn(rel_var_lbl), run_time=0.8)
             self.wait(0.4)
             self.play(
@@ -479,8 +504,6 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             self._wait_for_voice_end(tr, t0)
             self._hide_caption(cap3)
 
-        slider_dot.clear_updaters()
-        x_val_label.clear_updaters()
         self.play(
             FadeOut(VGroup(x_sym, x_box, var_tag, nl, slider_dot,
                            x_val_label, key_line, key_rect)),
@@ -493,7 +516,7 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
         # ==============================================================
         # MathTex built from the same EXPR_A / EXPR_B constants
         expr = MathTex(
-            str(EXPR_A), "x", "+", str(EXPR_B), font_size=76,
+            str(EXPR_A), r"\,x", "+", str(EXPR_B), font_size=76,
         ).move_to(UP * 2.2)
 
         nl2 = NumberLine(
@@ -514,8 +537,11 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             self.wait(0.6)
             self.play(Create(nl2), FadeIn(dot2), run_time=1.0)
 
-            for xv, yv in EVAL_POINTS:
-                self.play(x_t2.animate.set_value(xv), run_time=0.8, rate_func=smooth)
+            for i, (xv, yv) in enumerate(EVAL_POINTS):
+                if self._voiceover_enabled:
+                    self.wait_until_bookmark(f"value_{i}")
+                if x_t2.get_value() != xv:
+                    self.play(x_t2.animate.set_value(xv), run_time=0.8, rate_func=smooth)
                 # MathTex uses the same computed values — cannot drift from SSML
                 row = MathTex(
                     rf"x = {xv} \;\Rightarrow\; {EXPR_A}x+{EXPR_B} = {yv}",
@@ -581,8 +607,8 @@ class VariablesEtPolynomes(VoiceoverScene if VoiceoverScene is not None else Sce
             self._hide_caption(cap7)
 
         general = MathTex(
-            r"P(x) = ", r"a_0", r" + ", r"a_1", r"x + ",
-            r"a_2", r"x^2 + \cdots + ", r"a_n", r"x^n",
+            r"P(x) = ", r"a_0", r" + ", r"a_1", r"\,x + ",
+            r"a_2", r"\,x^2 + \cdots + ", r"a_n", r"\,x^n",
             font_size=44,
         ).move_to(DOWN * 0.1)
 

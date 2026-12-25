@@ -158,7 +158,7 @@ Pour $a>0$, $a\neq1$, $b>0$, $b\neq1$ et $x>0$,
 \[
 \log_b x=\frac{\log_a x}{\log_a b}.
 \]
-En particulier,
+Comme $b\ne1$, on a $\log_a b\ne0$. En particulier,
 \[
 \log_bx=\frac{\ln x}{\ln b}.
 \]
@@ -452,19 +452,18 @@ Par exemple, pour $z=-3$, on retrouve $\log_b9=2\log_b3$. Écrire $\log_b z$ à 
 
 \subsection{Dérivation du changement de base}
 
-Si
+Pour $x>0$, $b>0$ et $b\ne 1$, posons $y=\log_b x$. Alors $b^y=x$.
+La règle des puissances donne
 \[
-y=\log_bx,
+\ln x=\ln(b^y)=y\ln b.
 \]
-alors $b^y=x$. En appliquant le logarithme naturel,
-\[
-y\ln b=\ln x.
-\]
-Donc
+On a $\ln b\ne0$ puisque $\ln b=0$ impliquerait $b=e^0=1$.
+On peut donc diviser par $\ln b$ pour isoler $y$ et obtenir
 \[
 \log_bx=\frac{\ln x}{\ln b}.
 \]
-La même démonstration fonctionne avec n'importe quelle base admissible. Cette formule permet à une calculatrice possédant seulement les touches $\ln$ et $\log$ de calculer un logarithme en base quelconque.
+La même démonstration fonctionne avec toute base admissible. Par exemple,
+$\log_2(8)=\log_{10}(8)/\log_{10}(2)=3$, ce que confirme $2^3=8$.
 
 \subsection{Équations exponentielles}
 

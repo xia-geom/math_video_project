@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import json
 import os
 from contextlib import contextmanager
 from dataclasses import dataclass
+from pathlib import Path
 
 from manim import (
     BLACK,
@@ -115,25 +117,66 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         self._voiceover_enabled = True
 
     @contextmanager
-    def narration(self, spoken: str):
-        """Create a voiceover context with SSML-free captions."""
-        import json
-        from pathlib import Path
-
+    def narration(self, spoken: str, *, pause_after: float = 0.0):
+        """Measure the final reading hold separately from the animation and the voice."""
         start = float(self.renderer.time)
+        self._reading = None
+        speech_duration = None
         if self._voiceover_enabled:
             with self.voiceover(text=tts.ssml(spoken), subcaption=tts.strip_ssml(spoken)) as tracker:
+                speech_duration = float(tracker.duration)
                 yield tracker
         else:
             yield _NoVoiceTracker()
+        speech_end = float(self.renderer.time)
+        if pause_after:
+            self.wait(pause_after)
         self.teaching_timeline.append({
             'start': start, 'end': float(self.renderer.time), 'text': tts.strip_ssml(spoken),
             'mode': 'azure_review' if self._voiceover_enabled else 'silent_preview',
+            'speech_duration_seconds': speech_duration,
+            'speech_context_end': speech_end,
+            'reflection_pause_seconds': pause_after,
+            **(self._reading or {}),
         })
+
+    def _read(self, duration: float) -> None:
+        # The last formula has finished appearing. Count only the stable interval.
+        self._reading = {'visible_from': float(self.renderer.time),
+                         'minimum_visible_seconds': duration}
+        self.wait(duration)
+
+    def _finish_timeline(self) -> None:
+        # Shared cards start speaking after their fade. Their authored pauses are
+        # recorded by the presentation helper after the speech context returns.
+        by_start = {row['start']: row for row in self.teaching_timeline}
+        for event in self.chapter_review_events:
+            if not event['spoken']:
+                continue
+            row = by_start[event['visible_from']]
+            if row['text'] != tts.strip_ssml(event['spoken']):
+                raise ValueError('Unexpected speech at a chapter boundary.')
+            row.update(visible_from=event['visible_from'],
+                       minimum_visible_seconds=event['minimum_hold'],
+                       reflection_pause_seconds=event.get('reflection', 0.0),
+                       end=event.get('reflection_end', event['speech_end']))
+        for row in self.teaching_timeline:
+            if 'visible_from' not in row:
+                raise ValueError('Missing reading hold after a formula.')
+            if row['reflection_pause_seconds']:
+                row['reflection_start'] = row['speech_context_end']
+                if (row['reflection_start'] - row['visible_from'] < row['minimum_visible_seconds'] - 0.1
+                        or row['end'] - row['reflection_start'] < row['reflection_pause_seconds'] - 0.1):
+                    raise ValueError('Reading time and reflection must be consecutive.')
+                if not self._voiceover_enabled:
+                    # Like TeachingScene.explain, the silent clock includes the
+                    # reflection interval in its hold. Keep its onset separately.
+                    row['speech_context_end'] = row['end']
         destination = os.getenv('TEACHING_TIMING_PATH')
         if destination:
             Path(destination).write_text(json.dumps(self.teaching_timeline,
-                                                   ensure_ascii=False, indent=2) + '\n')
+                                                   ensure_ascii=False, indent=2) + '\n',
+                                         encoding='utf-8')
 
     def factor_box(
         self,
@@ -251,7 +294,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             self.play(Write(title), run_time=0.20 * duration)
             self.play(Write(temptation), run_time=0.28 * duration)
             self.play(FadeIn(question), run_time=0.18 * duration)
-            self.wait(0.34 * duration)
+            self._read(0.34 * duration)
 
         test_label = Text(
             "Testons avec x = 3",
@@ -291,7 +334,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             )
             self.play(Write(test), run_time=0.30 * duration)
             self.play(GrowFromCenter(rejected), run_time=0.18 * duration)
-            self.wait(0.32 * duration)
+            self._read(0.32 * duration)
 
         self.play(
             FadeOut(test_label),
@@ -327,7 +370,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             self.play(Write(section), run_time=0.17 * duration)
             self.play(FadeIn(product), run_time=0.32 * duration)
             self.play(FadeIn(caption), run_time=0.18 * duration)
-            self.wait(0.33 * duration)
+            self._read(0.33 * duration)
 
         decomposition = MathTex(
             r"\frac{3\cdot2}{3\cdot5}",
@@ -361,7 +404,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             )
             self.play(FadeIn(decomposition), run_time=0.16 * duration)
             self.play(GrowFromCenter(valid_rule), run_time=0.22 * duration)
-            self.wait(0.46 * duration)
+            self._read(0.46 * duration)
 
         self.play(
             FadeOut(section),
@@ -394,7 +437,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             self.play(Write(section), run_time=0.18 * duration)
             self.play(FadeIn(sums), run_time=0.30 * duration)
             self.play(FadeIn(plus_labels), run_time=0.18 * duration)
-            self.wait(0.34 * duration)
+            self._read(0.34 * duration)
 
         evaluation = MathTex(
             r"\frac{3+2}{3+5}",
@@ -427,7 +470,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             )
             self.play(FadeIn(evaluation), run_time=0.15 * duration)
             self.play(GrowFromCenter(central_rule), run_time=0.23 * duration)
-            self.wait(0.47 * duration)
+            self._read(0.47 * duration)
 
         self.play(
             FadeOut(section),
@@ -465,7 +508,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             self.play(Write(section), run_time=0.18 * duration)
             self.play(Write(algebra), run_time=0.30 * duration)
             self.play(FadeIn(factor_note), run_time=0.20 * duration)
-            self.wait(0.32 * duration)
+            self._read(0.32 * duration)
 
         algebra_steps = MathTex(
             r"\frac{x(x+2)}{x(x+5)}",
@@ -501,7 +544,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
                 run_time=0.15 * duration,
             )
             self.play(FadeIn(algebra_steps), run_time=0.15 * duration)
-            self.wait(0.26 * duration)
+            self._read(0.26 * duration)
 
         self.play(
             FadeOut(section),
@@ -537,7 +580,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             self.play(Write(section), run_time=0.17 * duration)
             self.play(Write(original), run_time=0.30 * duration)
             self.play(FadeIn(no_cancel), run_time=0.20 * duration)
-            self.wait(0.33 * duration)
+            self._read(0.33 * duration)
 
         numerator_factor = MathTex(
             r"x^2-4=(x-2)(x+2)",
@@ -565,7 +608,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
                 run_time=0.17 * duration,
             )
             self.play(FadeIn(factoring), run_time=0.17 * duration)
-            self.wait(0.66 * duration)
+            self._read(0.66 * duration)
 
         factored = MathTex(
             r"\frac{(x-2)(x+2)}{(x+1)(x+2)}",
@@ -601,7 +644,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
                 FadeIn(common_label),
                 run_time=0.17 * duration,
             )
-            self.wait(0.44 * duration)
+            self._read(0.44 * duration)
 
         self.play(
             FadeOut(section),
@@ -636,16 +679,15 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
         self.play(Write(section), run_time=0.5)
         for premise, result, label, color, prompt, answer in diagnostics:
             question_math = MathTex(premise, font_size=48).move_to([0, 0.4, 0])
-            with self.narration(prompt):
+            with self.narration(prompt, pause_after=3.0):
                 self.play(FadeIn(question_math), run_time=0.5)
-                self.wait(2.0)
-            self.wait(3.0)  # Reflection starts after the complete spoken question.
+                self._read(2.0)
             solution = MathTex(result, font_size=48, color=color).move_to([0, 0.4, 0])
             verdict = Text(label, font_size=30, color=color).next_to(solution, DOWN, buff=0.5)
             with self.narration(answer):
                 self.play(FadeOut(question_math), run_time=0.35)
                 self.play(FadeIn(solution), FadeIn(verdict), run_time=0.5)
-                self.wait(4.0)
+                self._read(4.0)
             self.play(FadeOut(solution), FadeOut(verdict), run_time=0.35)
         self.play(FadeOut(section), run_time=0.5)
 
@@ -678,3 +720,4 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             ),
             narration=self.narration,
         )
+        self._finish_timeline()

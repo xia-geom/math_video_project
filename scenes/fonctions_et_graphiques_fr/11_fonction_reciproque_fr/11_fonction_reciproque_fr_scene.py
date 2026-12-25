@@ -25,7 +25,6 @@ from manim import (
     SurroundingRectangle,
     Tex,
     Text,
-    TransformFromCopy,
     VGroup,
     Write,
     config,
@@ -46,6 +45,7 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     play_chapter_outline,
     play_formula_steps,
@@ -230,8 +230,8 @@ LESSON_OBJECTIVE = 'Retrouver une entrée à partir d’une sortie\net vérifier
 CHAPTERS = ('Revenir à l’entrée', 'Construire la règle inverse', 'Échanger les coordonnées', 'Vérifier l’unicité')
 CHAPTER_CUES = ('Dans cette capsule, nous allons retrouver une entrée, construire la règle réciproque, échanger les coordonnées sur le graphe, puis vérifier l’unicité de l’entrée.', 'Retrouvons maintenant la règle de la fonction réciproque.', 'Relions cette règle à la réflexion du graphe.', 'Vérifions quand le retour donne une entrée unique.')
 RECAP = ('La réciproque retrouve l’entrée.', 'Chaque sortie visée doit avoir un unique antécédent.', 'Les graphes sont symétriques par rapport à y = x.')
-PRACTICE_TEX = 'f(x)=2x+1'
-PRACTICE_TASK = 'Retrouvez la réciproque de f,\npuis vérifiez le retour de 3 vers 1.'
+PRACTICE_TEX = r'f(x)=x^2,\qquad x\le0'
+PRACTICE_TASK = 'Sur cette branche, quelle entrée donne 9 ?\nQuelle est la fonction réciproque ?'
 
 class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Scene):
     capsule_protocol = True
@@ -297,7 +297,19 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
                 'avoir un seul antécédent. L’échange des coordonnées donne deux graphes symétriques par '
                 f'rapport à la droite {Y_SSML} égale {X_SSML}.'
             ),
-            practice_spoken=f'Retrouvez la réciproque de {F_SSML}, puis vérifiez le retour de trois vers un.',
+            practice_spoken=(
+                'Gardons cette fois la branche où les entrées sont négatives ou nulles. Quelle '
+                'entrée donne neuf ? Trouvez la réciproque sur cette branche.'
+            ),
+            solution=PracticeSolution(
+                formula=r'f^{-1}(9)=-3,\qquad f^{-1}(t)=-\sqrt{t}\quad(t\ge0)',
+                insight='Le signe vient de la branche choisie.',
+                spoken=(
+                    'Moins trois et trois ont pour carré neuf. Seul moins trois appartient à la '
+                    'branche choisie. Pour toute sortie positive ou nulle, la réciproque en prend la '
+                    'racine carrée, puis l’opposé.'
+                ),
+            ),
             narration=self._card_narration,
         )
 
@@ -553,7 +565,7 @@ class FonctionReciproqueFR(VoiceoverScene if VoiceoverScene is not None else Sce
                 FadeOut(step2_note),
                 run_time=0.5,
             )
-            self.play(TransformFromCopy(eq3, final_inverse), run_time=1.2)
+            self.play(Write(final_inverse), run_time=1.2)
             self.play(Create(final_box), FadeIn(rename_note), run_time=0.9)
             self.play(Circumscribe(final_inverse, color=inverse_color), run_time=1.1)
             self.wait_for_narration(tracker, 3.2, fallback=1.0)

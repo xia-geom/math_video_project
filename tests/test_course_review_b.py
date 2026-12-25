@@ -248,6 +248,20 @@ class NarrationContractTests(unittest.TestCase):
                                     and any(isinstance(a, ast.Name) and a.id == 'hypotheses' for a in n.args)
                                     for n in ast.walk(node)))
 
+    def test_change_of_base_divides_by_the_nonzero_log_of_the_base(self):
+        node = scene_method('exponentielles_et_logarithmes', '_scene4_changement_base')
+        values = {assignment_name(n): n.value for n in node.body if assignment_name(n)}
+        prop = values['prop'].func.value.func.value
+        self.assertEqual(ast.literal_eval(prop.args[0]), r'\log_b(c) = \frac{\log_a(c)}{\log_a(b)}')
+        last_step = ast.literal_eval(values['steps'].elts[-1].args[0])
+        self.assertIn(r'b\ne 1\ \Rightarrow\ \log_a(b)\ne 0', last_step)
+        self.assertIn(r'v=\frac{\log_a(c)}{\log_a(b)}', last_step)
+        reason = ast.unparse(values['narration_proof'].elts[-1])
+        self.assertIn('non nul', reason)
+        self.assertIn('diviser', reason)
+        for a, b, c in ((10, 2, 8), (2, .5, 8), (.5, 3, 1), (3, 2, .5)):
+            self.assertAlmostEqual(math.log(c, b), math.log(c, a) / math.log(b, a))
+
     def test_bacterial_answer_distinguishes_continuous_and_integer_time(self):
         method = scene_method('exponentielles_et_logarithmes', '_scene5_synthese')
         answer = next(n.value for n in method.body if assignment_name(n) == 'answer_tex')
@@ -709,7 +723,8 @@ class NarrationContractTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec('manim'), 'Manim required for actual geometry')
     def test_injectivity_panel_clears_title_curve_axes_and_note(self):
         method = scene_method('exponentielles_et_logarithmes', '_scene2_injectivite')
-        names = {'title', 'axes', 'curve', 'curve_label', 'principle_box', 'principle_tex', 'note'}
+        names = {'title', 'axes', 'curve', 'curve_label', 'principle_box', 'principle_tex', 'note',
+                 'low_point', 'high_point'}
         values = build_geometry('exponentielles_et_logarithmes', geometry_selection(method.body, names))
         panel = values['principle_box']
         self.assertGreater(values['title'].get_bottom()[1] - panel.get_top()[1], 0.1)
@@ -719,6 +734,15 @@ class NarrationContractTests(unittest.TestCase):
         self.assertGreater(panel.get_bottom()[1] - values['axes'].c2p(0, 0)[1], 0.1)
         self.assertGreater(panel.get_left()[0] - values['axes'].c2p(0, 0)[0], 0.1)
         self.assertGreater(values['curve_label'].get_bottom()[1] - panel.get_top()[1], 0.1)
+        for name, x, y, label in (('low_point', -1, .5, r'\left(-1,\frac12\right)'),
+                                  ('high_point', 3, 8, r'(3,8)')):
+            point = values[name]
+            px, py = values['axes'].c2p(x, y)[:2]
+            self.assertEqual(point.tex_string, label)
+            self.assertGreater(px - point.get_right()[0], .12)
+            self.assertGreater(point.get_bottom()[1] - py, .12)
+            self.assertGreater(point.get_left()[0], -values['config'].frame_width / 2 + .5)
+            self.assertLess(point.get_top()[1], values['title'].get_bottom()[1] - .15)
         dynamic_nodes = [node for node in ast.walk(method)
                          if assignment_name(node) in {'y_tracker', 'h_line_dynamic', 'intersect_dot'}
                          or isinstance(node, ast.FunctionDef) and node.name == 'get_intersect_dot']
@@ -728,8 +752,13 @@ class NarrationContractTests(unittest.TestCase):
             values['y_tracker'].set_value(y)
             for name in ('h_line_dynamic', 'intersect_dot'):
                 values[name].update()
-                if len(values[name].get_all_points()):
-                    self.assertGreater(values['curve_label'].get_left()[0] - values[name].get_right()[0], 0.15)
+                self.assertGreater(len(values[name].get_all_points()), 0)
+                self.assertGreater(values['curve_label'].get_left()[0] - values[name].get_right()[0], 0.15)
+            dot = values['intersect_dot'].get_center()
+            expected = values['axes'].c2p(math.log2(y), y)
+            self.assertLess(math.dist(dot, expected), 1e-6)
+            self.assertLessEqual(values['curve'].get_left()[0], dot[0])
+            self.assertGreaterEqual(values['curve'].get_right()[0], dot[0])
         self.assertLess(values['curve_label'].get_right()[0], values['config'].frame_width / 2 - 0.3)
         # The exponential rises to the right, so compare only the curve portion
         # sharing this lower panel's vertical band, not its global bounding box.
@@ -738,6 +767,16 @@ class NarrationContractTests(unittest.TestCase):
                            & (points[:, 1] <= panel.get_top()[1] + 0.1)]
         self.assertGreater(len(same_band), 0)
         self.assertGreater(panel.get_left()[0] - max(same_band[:, 0]), 0.1)
+
+    @unittest.skipUnless(importlib.util.find_spec('manim'), 'Manim required for actual geometry')
+    def test_change_of_base_worked_example_clears_the_proof(self):
+        method = scene_method('exponentielles_et_logarithmes', '_scene4_changement_base')
+        names = {'title', 'prop', 'box', 'hypotheses', 'steps', 'proof_group', 'application'}
+        values = build_geometry('exponentielles_et_logarithmes', geometry_selection(method.body, names))
+        stack = ['title', 'box', 'hypotheses', 'proof_group', 'application']
+        for top, bottom in zip(stack, stack[1:]):
+            self.assertGreater(values[top].get_bottom()[1] - values[bottom].get_top()[1],
+                               .05, (top, bottom))
 
     @unittest.skipUnless(importlib.util.find_spec('manim'), 'Manim required for actual label bounding boxes')
     def test_matrix_vector_endpoint_labels_have_disjoint_bounding_boxes(self):

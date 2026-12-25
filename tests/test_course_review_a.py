@@ -428,6 +428,27 @@ class LayoutGeometryTests(unittest.TestCase):
                     else:
                         self.assertLessEqual(label.get_top()[1], axes.x_axis.numbers.get_bottom()[1] - 0.149)
 
+    def test_polynomial_highlights_leave_the_other_factors_readable(self):
+        tree = lesson_tree("variables_et_polynomes")
+        ns = self.geometry_namespace(tree)
+        ns.update(accent=self.manim.BLACK)
+        definitions = [node for node in tree.body if isinstance(node, ast.AnnAssign)
+                       and isinstance(node.target, ast.Name)
+                       and node.target.id in {"EXPR_A", "EXPR_B"}]
+        assignments = {target.id: node for node in ast.walk(tree)
+                       if isinstance(node, ast.Assign)
+                       for target in node.targets if isinstance(target, ast.Name)}
+        names = ("rel_expr", "rel_const_box", "rel_var_box", "expr", "box_a",
+                 "general", "coeff_parts", "coeff_box")
+        self.execute_geometry(definitions + [assignments[name] for name in names], ns)
+        product = ns["rel_expr"]
+        self.assert_boxes_clear(ns["rel_const_box"][0], product[1])
+        self.assert_boxes_clear(product[1], ns["rel_var_box"])
+        self.assert_boxes_clear(ns["rel_var_box"], product[3])
+        self.assert_boxes_clear(ns["box_a"], ns["expr"][1])
+        for box, index in zip(ns["coeff_box"], (2, 4, 6, 8), strict=True):
+            self.assert_boxes_clear(box, ns["general"][index])
+
     def test_polynomial_graph_ticks_clear_the_bottom_caption(self):
         tree = lesson_tree("variables_et_polynomes")
         ns = self.geometry_namespace(tree)
@@ -595,11 +616,12 @@ class LayoutGeometryTests(unittest.TestCase):
                  "x_number", "fx_number_left", "fx_number_right", "gfx_number", "axes_f_labels", "axes_g_labels",
                  "invalid_mark", "invalid_note", "title", "top_chain", "substitution_steps",
                  "substitution_panel", "domain_lines", "domain_panel", "transfer_text", "transfer_background",
-                 "transfer_label", "f_label", "g_label"}
+                 "transfer_label", "transfer_arrow", "f_label", "g_label"}
         ns["warning"] = self.manim.RED_D
         selected = []
         for node in construct.body:
-            if isinstance(node, ast.FunctionDef) and node.name in {"f", "g", "x_value", "f_value", "g_value"}:
+            if isinstance(node, ast.FunctionDef) and node.name in {"f", "g", "x_value", "f_value", "g_value",
+                                                                   "chain_values"}:
                 selected.append(node)
             elif isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id in names for t in node.targets):
                 selected.append(node)
@@ -610,8 +632,8 @@ class LayoutGeometryTests(unittest.TestCase):
         self.execute_geometry(selected, ns)
         for name, axis in (("x_number", "axes_f"), ("fx_number_right", "axes_g")):
             self.assertLess(ns[name].get_top()[1], ns[axis].x_axis.numbers.get_bottom()[1] - 0.149)
-        for name, axis in (("fx_number_left", "axes_f"), ("gfx_number", "axes_g")):
-            self.assertLess(ns[name].get_right()[0], ns[axis].y_axis.numbers.get_left()[0] - 0.149)
+        self.assertLess(ns["fx_number_left"].get_right()[0], ns["axes_f"].y_axis.numbers.get_left()[0] - 0.149)
+        self.assertGreater(ns["gfx_number"].get_left()[0], ns["axes_g"].get_right()[0] + 0.5)
         with tempfile.TemporaryDirectory() as directory:
             with self.manim.tempconfig({"media_dir": directory}):
                 for x in (3, 0, -0.1, -0.2, -0.9, -1, 0, 0.2, 3):
@@ -623,6 +645,9 @@ class LayoutGeometryTests(unittest.TestCase):
                         self.assertAlmostEqual(float(number.background_rectangle.get_fill_opacity()), 1)
                         self.assertTrue(self.manim.np.allclose(number.background_rectangle.get_fill_rgbas()[0, :3], 1))
                     ns["top_chain"].update()
+                    for i in (0, 3, 6):
+                        relation = "=" if x in (-1, 0, 3) else r"\approx"
+                        self.assertTrue(ns["chain_values"]()[i].tex_string.endswith(relation))
                     if x < 0:
                         reference = ns["_decimal"](x, ns["accent"])[1][0]
                         for number in (ns["x_number"], ns["top_chain"][1]):
@@ -669,6 +694,10 @@ class LayoutGeometryTests(unittest.TestCase):
                     visible = ["x_number", "fx_number_left", "fx_number_right"]
                     if ns["f_value"]() >= 0:
                         visible.append("gfx_number")
+                        ns["gfx_number"].update()
+                        ns["transfer_arrow"].update()
+                        for shape in (ns["transfer_arrow"], ns["axes_g_labels"][0]):
+                            self.assert_boxes_clear(ns["gfx_number"], shape, padding=.12)
                     for name in visible:
                         number = ns[name]
                         number.update()
@@ -1027,18 +1056,7 @@ class LayoutGeometryTests(unittest.TestCase):
             animation.finish()
 
     def test_stretched_coordinate_label_clears_the_horizontal_axis(self):
-        tree = lesson_tree("lire_les_proprietes_d_un_graphe")
-        ns = self.geometry_namespace(tree)
-        method = next(node for node in ast.walk(tree)
-                      if isinstance(node, ast.FunctionDef) and node.name == "_section_transformations")
-        selected = []
-        for node in method.body:
-            if isinstance(node, ast.With):
-                if "S4_reflections" in ast.unparse(node.items[0]):
-                    break
-                continue
-            selected.append(node)
-        self.execute_geometry(selected, ns)
+        _, _, ns = self.graph_properties_geometry("_section_transformations")
         label = ns["pts_stretch"][3]
         axis_y = ns["axes"].c2p(0, 0)[1]
         self.assertLess(label.get_top()[1], axis_y - 0.25)
@@ -1108,8 +1126,11 @@ class LayoutGeometryTests(unittest.TestCase):
         self.assert_boxes_clear(ns["lbl_f1"], ns["lbl_fm1"])
 
     def graph_properties_geometry(self, section_name):
+        from tools.teaching_transitions import ReplaceLabel
+
         tree = lesson_tree("lire_les_proprietes_d_un_graphe")
         ns = self.geometry_namespace(tree)
+        ns["ReplaceLabel"] = ReplaceLabel
         method = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
                       and n.name == section_name)
         selected = []
@@ -1304,7 +1325,7 @@ class LayoutGeometryTests(unittest.TestCase):
                       and ast.unparse(statement.value.func) == "self.play_paced"):
                     for call in statement.value.args:
                         if (not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name)
-                                or call.func.id not in {"ReplacementTransform", "FadeIn", "FadeOut"}
+                                or call.func.id not in {"ReplaceLabel", "FadeIn", "FadeOut"}
                                 or not call.args or not isinstance(call.args[0], ast.Name)
                                 or call.args[0].id not in {*formulas, "current_formula"}):
                             continue
@@ -1317,7 +1338,7 @@ class LayoutGeometryTests(unittest.TestCase):
                                 animation.interpolate(alpha)
                                 check_formula(animation.mobject)
                             animation.finish()
-                        replacements += call.func.id == "ReplacementTransform"
+                        replacements += call.func.id == "ReplaceLabel"
                         fades += call.func.id in {"FadeIn", "FadeOut"}
         self.assertEqual(replacements, 9)
         self.assertEqual(fades, 3)

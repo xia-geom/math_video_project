@@ -45,6 +45,21 @@ def label_overlaps(states):
     return sorted(candidates.values(), key=lambda item: item['time'])
 
 
+def transition_samples(states):
+    """Sample the change itself. Its endpoints can both be perfectly legible."""
+    frames = {}
+    for state in states:
+        if 'label_change_start' not in state:
+            continue
+        start, stop = state['label_change_start'], state['time']
+        if not 0 <= start < stop:
+            raise ValueError('Invalid label change interval.')
+        for percent in (25, 50, 75):
+            at = round(start + (stop - start) * percent / 100, 3)
+            frames[at] = f'label change {percent}%'
+    return frames
+
+
 def inspect(folder, entry, sample_set):
     from PIL import Image, ImageDraw
 
@@ -98,6 +113,8 @@ def inspect(folder, entry, sample_set):
     overlaps = label_overlaps(states)
     for item in overlaps:
         selected.setdefault(item['time'], 'overlap candidate')
+    for time, kind in transition_samples(states).items():
+        selected.setdefault(time, kind)
     frames = output / 'frames'
     frames.mkdir(exist_ok=True)
     index = [{'time': time, 'kind': kind, 'file': f'frame_{i:03d}.png'}
@@ -112,7 +129,9 @@ def inspect(folder, entry, sample_set):
     (output / 'frame_index.json').write_text(json.dumps(index, ensure_ascii=False, indent=2) + '\n')
     # A first compact sheet makes all structural cards directly comparable.
     structural = [row for row in index if row['kind'].endswith('readable')]
-    selections = [('cards', structural), ('body', [r for r in index if 'sample' in r['kind'] or 'candidate' in r['kind']])]
+    motion = [r for r in index if r['kind'].startswith('label change')]
+    selections = [('cards', structural), ('changes', motion),
+                  ('body', [r for r in index if 'sample' in r['kind'] or 'candidate' in r['kind']])]
     for name, rows in selections:
         for start in range(0, len(rows), 12):
             page = rows[start:start + 12]
@@ -126,8 +145,10 @@ def inspect(folder, entry, sample_set):
             sheet.save(output / f'{name}_{start // 12:02d}.png')
     review = {'lesson_id': entry['lesson_id'], 'video_sha256': status['video_sha256'],
               'sampled_frames': len(index), 'structural_cards': len(structural),
+              'label_change_frames': len(motion),
+              'label_changes': sum(row.get('label_changes', 0) for row in states),
               'label_overlap_candidates': overlaps,
-              'sample_policy': 'structural cards, stable body holds, clipping and label overlap candidates',
+              'sample_policy': 'structural cards, stable body holds, recorded label changes, clipping and overlap candidates',
               'sample_set': sample_set, 'extractor_sha256': sha256(Path(__file__)),
               'visual_inspection': 'pending', 'full_motion': 'not_checked', 'listening': 'not_performed'}
     (output / 'sample-review.json').write_text(json.dumps(review, ensure_ascii=False, indent=2) + '\n')

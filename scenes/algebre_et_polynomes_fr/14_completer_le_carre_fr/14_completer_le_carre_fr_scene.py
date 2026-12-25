@@ -33,6 +33,7 @@ from manim import (
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     play_chapter_outline,
     play_formula_steps,
@@ -75,8 +76,8 @@ LESSON_OBJECTIVE = 'Passer à la forme canonique\net comprendre la résolution q
 CHAPTERS = ('Construire le carré', 'Traduire en algèbre', 'Lire la forme canonique', 'Résoudre une équation')
 CHAPTER_CUES = ('Dans cette capsule, nous allons construire un carré, traduire la figure en algèbre, lire la forme canonique, puis résoudre une équation.', 'Traduisons la construction en égalités algébriques.', 'Lisons le sommet dans la forme canonique.', 'Utilisons enfin le carré complété pour résoudre.')
 RECAP = ('Ajouter puis retrancher la même quantité.', 'La forme canonique révèle le sommet.', 'Dans les réels, vérifier le discriminant avant la racine.')
-PRACTICE_TEX = 'f(x)=x^2+6x+2'
-PRACTICE_TASK = 'Retrouvez la forme canonique\net les coordonnées du sommet.'
+PRACTICE_TEX = r'f(x)=2x^2-8x+5=2(x-2)^2+k'
+PRACTICE_TASK = 'Trouvez la constante manquante et le sommet.'
 
 class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene):
     capsule_protocol = True
@@ -151,7 +152,19 @@ class CompleteTheSquare(VoiceoverScene if VoiceoverScene is not None else Scene)
                 'canonique permet de lire le sommet. Avant de calculer les racines réelles, vérifiez le signe '
                 'du discriminant.'
             ),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
+            practice_spoken=(
+                'Développez le carré sur la droite de l’égalité. Quelle constante manque pour '
+                'retrouver la fonction donnée ? Déduisez-en le sommet.'
+            ),
+            solution=PracticeSolution(
+                formula=r'2(x-2)^2=2x^2-8x+8\quad\Longrightarrow\quad k=5-8=-3',
+                insight='Le sommet est (2, −3). Le minimum vaut −3.',
+                spoken=(
+                    'En développant le carré puis en doublant, on obtient huit comme terme constant. '
+                    'Pour retrouver cinq, il faut soustraire trois. Le minimum vaut donc moins trois '
+                    'et il est atteint pour x égal à deux.'
+                ),
+            ),
             narration=self._card_narration,
         )
 

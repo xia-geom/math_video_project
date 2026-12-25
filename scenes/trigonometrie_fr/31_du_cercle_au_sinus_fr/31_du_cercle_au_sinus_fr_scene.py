@@ -50,6 +50,7 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
@@ -303,13 +304,24 @@ class SineCurveUnitCircle(VoiceoverScene if VoiceoverScene is not None else Scen
                 'Le graphe associe chaque angle à cette hauteur.',
                 'Un tour complet répète les valeurs : période 2π.',
             ),
-            '\\sin(\\pi/2)=\\ ?\\qquad\\sin(3\\pi/2)=\\ ?',
-            'Retrouvez les hauteurs sur le cercle unité.',
+            r'\theta_1=\frac{\pi}{2},\qquad\theta_2=\frac{5\pi}{2}',
+            'Quels points du graphe correspondent à ces angles ?\nComparez leurs hauteurs.',
             recap_spoken='En résumé, sur le cercle unité, le sinus est la hauteur. '
             'Le graphe associe chaque angle à cette hauteur. '
             'Un tour complet répète les valeurs : la période est deux pi.',
-            practice_spoken='Reprenez les angles pi sur deux et trois pi sur deux. '
-            'Retrouvez leur sinus à partir des hauteurs du cercle.',
+            practice_spoken=(
+                'Prenez pi sur deux et cinq pi sur deux. Quels sont les deux points du graphe du '
+                'sinus ? Ont-ils la même hauteur ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'\left(\tfrac{\pi}{2},1\right)\qquad\left(\tfrac{5\pi}{2},1\right)\qquad \theta_2-\theta_1=2\pi',
+                insight='Même point sur le cercle, deux abscisses sur le graphe.',
+                spoken=(
+                    'À pi sur deux, la hauteur vaut un. Pour passer au deuxième angle, on ajoute '
+                    'deux pi, soit un tour complet. On revient au sommet du cercle. Sur le graphe, '
+                    'les deux abscisses sont différentes, mais les deux hauteurs valent un.'
+                ),
+            ),
             narration=self.narrated,
             capsule_protocol=True,
         )

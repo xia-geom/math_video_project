@@ -36,7 +36,6 @@ from manim import (
     MathTex,
     Mobject,
     NumberLine,
-    ReplacementTransform,
     RoundedRectangle,
     Scene,
     Tex,
@@ -61,12 +60,14 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     assert_card_fits,
     capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ReplaceLabel
 
 # ---------------------------------------------------------------------------
 # Visual defaults
@@ -206,8 +207,8 @@ LESSON_OBJECTIVE = 'Distinguer les entrées permises,\nle codomaine et les sorti
 CHAPTERS = ('Une entrée, une seule sortie', 'Domaine, codomaine et image', 'Déterminer les entrées permises', 'Lire et tester un graphe')
 CHAPTER_CUES = ('Dans cette capsule, nous allons relier chaque entrée à une seule sortie, distinguer domaine, codomaine et image, déterminer les entrées permises, puis tester un graphe.', 'Distinguons les trois ensembles en jeu.', 'Cherchons maintenant les entrées permises par une formule.', 'Retrouvons ces notions sur un graphe.')
 RECAP = ('Chaque entrée permise détermine une seule sortie.', 'L’image contient les sorties réellement atteintes.', 'Le domaine respecte les conditions de la formule.')
-PRACTICE_TEX = 'g(x)=\\frac1{x-2}\\qquad h(x)=\\sqrt{x-3}'
-PRACTICE_TASK = 'Déterminez le domaine\nde chacune de ces deux fonctions.'
+PRACTICE_TEX = r'g(x)=\frac{1}{\sqrt{x+2}}'
+PRACTICE_TASK = 'Quel est le domaine de cette fonction ?\nExpliquez le sort de la borne.'
 
 class FonctionsDomaineImageFR(BaseScene):
     """Merged introduction to functions, domain, codomain, and image."""
@@ -362,7 +363,19 @@ class FonctionsDomaineImageFR(BaseScene):
                 'En résumé, le domaine indique les entrées permises. Chacune doit avoir une seule sortie. '
                 'L’image rassemble exactement les sorties atteintes.'
             ),
-            practice_spoken='Reprenez cet exemple sans regarder la correction. ' + PRACTICE_TASK.replace('\n', ' '),
+            practice_spoken=(
+                'La racine carrée de x plus deux est maintenant au dénominateur. Quel est le domaine '
+                'de la fonction ? La borne en fait-elle partie ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'x+2>0\quad\Longleftrightarrow\quad x>-2\qquad D_g=\,]-2,+\infty[',
+                insight='En moins deux, le dénominateur serait nul.',
+                spoken=(
+                    'Pour que la racine existe, x plus deux doit être positif ou nul. Au '
+                    'dénominateur, elle ne peut pas être nulle. Il faut x strictement supérieur à '
+                    'moins deux.'
+                ),
+            ),
             narration=self._card_narration,
         )
 
@@ -623,19 +636,19 @@ class FonctionsDomaineImageFR(BaseScene):
             self.play(FadeIn(heading), Write(mapping), run_time=0.8)
             self.play(Write(rule), run_time=0.65)
             self.wait_until_bookmark("pairs")
-            self.play(ReplacementTransform(rule, pairs), run_time=0.75)
+            self.play(ReplaceLabel(rule, pairs), run_time=0.75)
             self.wait(0.8)
 
             self.wait_until_bookmark("domain")
-            self.play(ReplacementTransform(pairs, domain_line), run_time=0.75)
+            self.play(ReplaceLabel(pairs, domain_line), run_time=0.75)
             self.wait(0.8)
 
             self.wait_until_bookmark("codomain")
-            self.play(ReplacementTransform(domain_line, codomain_line), run_time=0.75)
+            self.play(ReplaceLabel(domain_line, codomain_line), run_time=0.75)
             self.wait(0.8)
 
             self.wait_until_bookmark("image")
-            self.play(ReplacementTransform(codomain_line, image_line), run_time=0.75)
+            self.play(ReplaceLabel(codomain_line, image_line), run_time=0.75)
             self.play(FadeIn(missed, shift=UP * 0.12), run_time=0.55)
             self.wait(1.0)
 
@@ -682,7 +695,7 @@ class FonctionsDomaineImageFR(BaseScene):
                 FadeIn(fraction_line[2]),
                 run_time=0.9,
             )
-            self.play(ReplacementTransform(condition, fraction_domain), run_time=0.65)
+            self.play(ReplaceLabel(condition, fraction_domain), run_time=0.65)
             self.wait(1.0)
 
         self.clear_page(heading, fraction_line, fraction_domain)
@@ -717,7 +730,7 @@ class FonctionsDomaineImageFR(BaseScene):
             self.wait_until_bookmark("root_condition")
             self.play(Write(root_rule), run_time=0.65)
             self.wait(0.65)
-            self.play(ReplacementTransform(root_rule, root_solution), run_time=0.65)
+            self.play(ReplaceLabel(root_rule, root_solution), run_time=0.65)
             self.wait(0.65)
 
             self.wait_until_bookmark("root_line")
@@ -729,7 +742,7 @@ class FonctionsDomaineImageFR(BaseScene):
                 FadeIn(root_line[2]),
                 run_time=0.9,
             )
-            self.play(ReplacementTransform(root_solution, root_domain), run_time=0.65)
+            self.play(ReplaceLabel(root_solution, root_domain), run_time=0.65)
             self.wait(1.0)
 
         self.clear_page(heading, root_line, root_domain)
@@ -817,7 +830,7 @@ class FonctionsDomaineImageFR(BaseScene):
             self.play(
                 FadeOut(domain_projection),
                 FadeOut(domain_guides),
-                ReplacementTransform(domain_text, image_text),
+                ReplaceLabel(domain_text, image_text),
                 run_time=0.55,
             )
             self.play(Create(image_projection), Create(image_guides), run_time=0.75)

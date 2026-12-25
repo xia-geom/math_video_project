@@ -23,6 +23,7 @@ BOOK = ROOT / 'books/mat0339'
 sys.path.insert(0, str(ROOT))
 
 from books.mat0339.scripts import build, video_map  # noqa: E402
+from scripts.hd_review import hd_cues, hd_movie  # noqa: E402
 from tools.course_catalog import load_catalog  # noqa: E402
 from tools.course_review import input_hashes, sha256  # noqa: E402
 
@@ -172,25 +173,34 @@ def decode(video, duration):
     return frames, longest
 
 
-def preview_data(roots, entry, target):
+def preview_data(roots, entry, target, hd_roots=()):
     number = f"{entry['order']:02d}"
     folder = next((p / number for p in roots if (p / number / 'STATUS.json').is_file()), None)
     if not folder:
         raise ValueError(f'Aperçu manquant : {number}')
     video, status = validate_preview(folder, entry)
+    cards = json.loads((folder / 'cards.json').read_text())
+    if (not cards or cards[0]['kind'] != 'opening' or cards[-1]['kind'] != 'closing'
+            or sum(c['kind'] == 'chapter' for c in cards) != status['chapter_count']):
+        raise ValueError(f'Séquence incomplète : {number}')
+    source, receipt = hd_movie(hd_roots, entry, status) if hd_roots else (video, status)
     output = target / 'videos' / f'{number}-muet.mp4'
     output.parent.mkdir(exist_ok=True)
-    shutil.copyfile(video, output)
-    if sha256(output) != status['video_sha256']:
+    shutil.copyfile(source, output)
+    if sha256(output) != receipt['video_sha256']:
         raise ValueError('Copie de la vidéo non conforme.')
-    frames, longest = decode(output, status['duration'])
-    cards = json.loads((folder / 'cards.json').read_text())
+    if hd_roots:
+        frames, longest, times = hd_cues(video, status['duration'], output, receipt['duration'], cards)
+        fps = 60
+    else:
+        frames, longest = decode(output, status['duration'])
+        times = [round(c['visible_from'], 2) for c in cards]
+        fps = 15
     labels = {'opening': 'Titre', 'closing_practice': 'À vous de jouer',
               'practice_solution': 'Vérification', 'recap': 'À retenir', 'closing': 'Fin'}
     cues = []
-    for event in cards:
-        time = round(event['visible_from'], 2)
-        if not 0 <= time < frames / 15 or (cues and time <= cues[-1][0]):
+    for event, time in zip(cards, times, strict=True):
+        if not 0 <= time < frames / fps or (cues and time <= cues[-1][0]):
             raise ValueError(f'Repère hors séquence : {number}')
         if event['kind'] == 'chapter':
             text = event['titles'][event['active']]
@@ -199,17 +209,16 @@ def preview_data(roots, entry, target):
         else:
             text = labels[event['kind']]
         cues.append([time, text])
-    if (cards[0]['kind'] != 'opening' or cards[-1]['kind'] != 'closing'
-            or sum(c['kind'] == 'chapter' for c in cards) != status['chapter_count']):
-        raise ValueError(f'Séquence incomplète : {number}')
     print(f'{number} · {frames} images', flush=True)
     return dict(src=output.relative_to(target).as_posix(), frames=frames,
                 longest_light_run=longest, cues=cues)
 
 
-def write_kit(target, preview_roots):
+def write_kit(target, preview_roots, hd_roots=()):
     from books.mat0339.scripts.verify_pdfs import destinations
 
+    if hd_roots and not preview_roots:
+        raise ValueError('La comparaison HD exige les aperçus de référence.')
     subprocess.run([sys.executable, str(BOOK / 'scripts/verify_pdfs.py')], check=True)
     files = {name: BOOK / 'dist' / f'{build.TARGETS[name][2]}.pdf'
              for name in ('manual', 'student')}
@@ -233,13 +242,15 @@ def write_kit(target, preview_roots):
     if preview_roots:
         by_id = {e['lesson_id']: e for e in entries}
         for lesson in lessons:
-            lesson['preview'] = preview_data(preview_roots, by_id[lesson['id']], target)
+            lesson['preview'] = preview_data(preview_roots, by_id[lesson['id']], target, hd_roots)
     workshops = subprocess.check_output(['pdftotext', '-layout', str(files['guide']), '-'],
                                         text=True).split('\f')
     workshop_page, = [i for i, text in enumerate(workshops, 1) if 'Trois ateliers sur papier' in text]
     data = dict(edition=build.EDITION, files={name: path.name for name, path in files.items()},
                 workshops=workshop_page,
                 review=bool(preview_roots), sections=sections, lessons=lessons)
+    if hd_roots:
+        data['hd'] = True
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False).replace('<', r'\u003c')
     template = (BOOK / 'curriculum/parcours.html').read_text()
     (target / 'index.html').write_text(template.replace('/*DATA*/', payload), encoding='utf-8')
@@ -255,7 +266,11 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--preview-root', action='append', type=Path, default=[],
                         help='Silent review only. First root containing each number wins.')
+    parser.add_argument('--hd-root', action='append', type=Path, default=[],
+                        help='Use matching silent 1080p60 course_audit outputs. Requires --preview-root.')
     args = parser.parse_args()
+    if args.hd_root and not args.preview_root:
+        parser.error('--hd-root requires --preview-root.')
     out = args.output.resolve()
     if out.exists():
         parser.error('Choisir un nouveau dossier.')
@@ -263,7 +278,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         stage = Path(tmp) / 'cours'
         stage.mkdir()
-        write_kit(stage, args.preview_root)
+        write_kit(stage, args.preview_root, args.hd_root)
         stage.rename(out)
     print(out / 'index.html')
 

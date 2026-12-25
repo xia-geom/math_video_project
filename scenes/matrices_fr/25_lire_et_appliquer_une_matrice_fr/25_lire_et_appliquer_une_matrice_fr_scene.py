@@ -55,11 +55,13 @@ except ImportError:
 
 import tools.tts as tts
 from tools.teaching_chapters import (
+    PracticeSolution,
     capsule_heading,
     play_chapter_outline,
     play_lesson_closing,
     play_lesson_opening,
 )
+from tools.teaching_transitions import ChangeLabel
 
 config.background_color = WHITE
 Text.set_default(color=BLACK)
@@ -159,14 +161,26 @@ class MatricesLireEtAppliquerFR(BaseScene):
         play_lesson_closing(
             self, LESSON_TITLE,
             ('Les colonnes correspondent aux entrées.', 'Chaque ligne calcule une sortie.', 'Vérifier les dimensions avant le produit.'),
-            '\\begin{pmatrix}2&1\\\\1&3\\end{pmatrix}\\begin{pmatrix}4\\\\2\\end{pmatrix}',
-            'Calculez le vecteur de sortie.\nExpliquez le rôle de chaque ligne.',
+            r'A=\begin{pmatrix}2&-1\\1&3\end{pmatrix},\qquad e_2=\begin{pmatrix}0\\1\end{pmatrix}',
+            'Quelle colonne donne l’image du second vecteur de base ?',
             recap_spoken=(
                 'En résumé, les colonnes d’une matrice correspondent aux composantes d’entrée. Chaque ligne '
                 'donne une composante de sortie. Vérifiez que le nombre de colonnes correspond au nombre de '
                 'composantes du vecteur.'
             ),
-            practice_spoken='Reprenez la matrice de recettes : deux et un sur la première ligne, un et trois sur la seconde. Le vecteur d’entrée a pour composantes quatre et deux, dans cet ordre. Calculez les deux sorties et expliquez comment chaque ligne les produit.',
+            practice_spoken=(
+                'Multipliez la matrice A par le vecteur de coordonnées zéro et un. Quelle colonne de '
+                'la matrice obtenez-vous ?'
+            ),
+            solution=PracticeSolution(
+                formula=r'Ae_2=0\begin{pmatrix}2\\1\end{pmatrix}+1\begin{pmatrix}-1\\3\end{pmatrix}=\begin{pmatrix}-1\\3\end{pmatrix}',
+                insight='Le zéro écarte la première colonne. Le un garde la seconde.',
+                spoken=(
+                    'Le coefficient zéro annule la contribution de la première colonne. Le '
+                    'coefficient un conserve la seconde. L’image a donc pour composantes moins un et '
+                    'trois.'
+                ),
+            ),
             narration=self._chapter_narration,
         )
 
@@ -427,14 +441,14 @@ class MatricesLireEtAppliquerFR(BaseScene):
         with self.narrated(spoken, caption) as tracker:
             tracker.wait_until_bookmark("row1")
             self.play(Create(row_1_box), Create(input_box), Write(calc_1), run_time=0.75)
-            self.play(Transform(first_question, first_ten), run_time=0.4)
+            self.play(ChangeLabel(first_question, first_ten), run_time=0.4)
             tracker.wait_until_bookmark("row2")
             self.play(
                 Transform(row_1_box, row_2_box),
-                Transform(calc_1, calc_2),
+                ChangeLabel(calc_1, calc_2),
                 run_time=0.75,
             )
-            self.play(Transform(second_question, second_ten), run_time=0.4)
+            self.play(ChangeLabel(second_question, second_ten), run_time=0.4)
         self.wait(0.8)
 
         # ------------------------------------------------------------------
@@ -749,14 +763,15 @@ class MatricesLireEtAppliquerFR(BaseScene):
                 run_time=0.95,
             )
             tracker.wait_until_bookmark("swap")
+            self.play(FadeOut(before_label), run_time=0.25)
             self.play(
                 Transform(vector_before, vector_after),
                 Transform(before_dot, after_dot),
-                Transform(before_label, after_label),
                 Create(reflection_segment),
                 FadeIn(midpoint),
-                run_time=1.1,
+                run_time=0.75,
             )
+            self.play(FadeIn(after_label), run_time=0.25)
         self.wait(0.95)
 
         # ------------------------------------------------------------------

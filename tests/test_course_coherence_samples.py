@@ -6,6 +6,15 @@ import pytest
 from scripts import inspect_course_coherence as inspection
 
 
+def test_change_sampling_keeps_interior_frames_and_accepts_archived_states():
+    states = [{'time': .5}, {'time': 1.8, 'label_change_start': 1, 'label_changes': 2}]
+    assert inspection.transition_samples(states) == {
+        1.2: 'label change 25%', 1.4: 'label change 50%', 1.6: 'label change 75%',
+    }
+    with pytest.raises(ValueError, match='interval'):
+        inspection.transition_samples([{'time': 1, 'label_change_start': 1}])
+
+
 def test_overlap_review_keeps_the_worst_frame_even_for_reordered_labels():
     title = {'text': 'Titre', 'box': [-5, 4, 1.9, 2.4]}
     expression = {'text': 'x > 2', 'box': [-2, 2, 1.5, 2.1]}
