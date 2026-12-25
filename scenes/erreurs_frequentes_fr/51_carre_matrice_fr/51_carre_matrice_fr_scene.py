@@ -166,7 +166,10 @@ class CarreMatriceFR(TeachingScene):
             run_time=1.7,
         )
         self.explain(
-            'Appliquons exactement la même transformation une seconde fois. La hauteur vaut toujours un, donc le point avance encore d’une unité et arrive en deux, un. C’est ce que représente le coefficient deux dans le carré de A.',
+            'Appliquons la même matrice une deuxième fois. La hauteur reste égale à un. '
+            'Le point avance encore d’une unité et arrive en deux, un. '
+            'Le coefficient deux en haut à droite du carré de la matrice indique '
+            'que le déplacement horizontal total vaut deux fois la hauteur.',
             point_two, hold=2,
         )
 

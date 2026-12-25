@@ -19,7 +19,7 @@ examples:
     narration: 'Nous obtenons la loi annoncée. Pour un angle aigu, le cosinus est positif et le terme est soustrait. Pour un angle obtus, le cosinus est négatif et cette contribution augmente le carré de la longueur opposée.'
     reading_seconds: 11
   - math: 'C=90^\circ\quad\Longrightarrow\quad c^2=a^2+b^2'
-    narration: 'À angle droit, le cosinus s’annule : la formule devient Pythagore. Ce cas particulier est un contrôle utile du signe et de la position du facteur deux. Une formule correcte doit retrouver la relation familière dans cette situation.'
+    narration: 'Si l’angle au sommet C vaut quatre-vingt-dix degrés, son cosinus vaut zéro. Le terme qui contient ce cosinus disparaît. Le carré de l’hypoténuse est alors la somme des carrés des deux autres côtés. On retrouve le théorème de Pythagore.'
     reading_seconds: 10
 - title: 'Deux triangles possibles'
   premise: 'A=30^\circ,\quad a=5,\quad b=8'

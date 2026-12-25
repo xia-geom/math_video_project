@@ -102,8 +102,17 @@ class RegleCramerFR(TeachingScene):
         a = self.panel(self.formula(r'D_y=\begin{vmatrix}2&5\\1&1\end{vmatrix}=-3', 42))
         b = self.formula(r'y=\frac{D_y}{D}=\frac{-3}{-3}=1', 42)
         self.new_page('Pour y : remplacer la deuxième colonne', a, b)
-        self.explain(f'Pour calculer {tts.char("y")}, on repart de la matrice initiale. Cette fois, seule la deuxième colonne est remplacée par le second membre.', a, hold=4)
-        self.explain(f'Le déterminant vaut moins trois. Le quotient donne {tts.char("y")} égal à un.', b, hold=4)
+        self.explain(
+            f'Pour trouver {tts.char("y")}, repartons de la matrice initiale. '
+            'La première colonne reprend ses coefficients, deux et un. '
+            'Dans la deuxième colonne, inscrivons le second membre, cinq et un.',
+            a, hold=4,
+        )
+        self.explain(
+            'Le nouveau déterminant vaut moins trois, comme le déterminant initial. '
+            f'Moins trois divisé par moins trois donne un. On obtient {tts.char("y")} égal à un.',
+            b, hold=4,
+        )
 
         play_chapter_outline(self, CHAPTERS, 2,
                              'Vérifier et traiter le cas nul. Contrôlons le résultat et distinguons les cas de déterminant nul.',

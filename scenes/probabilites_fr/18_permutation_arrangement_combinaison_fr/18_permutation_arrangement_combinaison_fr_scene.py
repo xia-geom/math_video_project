@@ -115,7 +115,8 @@ SCRIPT_SEGMENTS: list[dict[str, str]] = [
             f"En général, pour ordonner {R_SPOKEN} éléments choisis parmi {N_SPOKEN}, on multiplie "
             f"{N_SPOKEN}, puis {N_SPOKEN} moins un, et ainsi de suite. Cela donne "
             f"{N_SPOKEN} factorielle, divisé par la factorielle de la différence {N_SPOKEN} moins {R_SPOKEN}. "
-            "Ce quotient est un entier car il compte des choix successifs. "
+            "La division donne toujours un entier. En simplifiant les factorielles, "
+            "on retrouve le produit des nombres de choix à chaque étape. "
             "Si on ne choisit personne, il y a une seule liste vide."
         ),
     },
@@ -134,7 +135,7 @@ SCRIPT_SEGMENTS: list[dict[str, str]] = [
             f"En général, une combinaison vaut l'arrangement divisé par {R_SPOKEN} factorielle. "
             f"On obtient {N_SPOKEN} factorielle, divisé par le produit de {R_SPOKEN} factorielle "
             f"et de la factorielle de la différence {N_SPOKEN} moins {R_SPOKEN}. "
-            "Chaque comité correspond au même nombre de listes. Le quotient est donc "
+            "Chaque comité correspond au même nombre de listes. La division donne donc "
             "un entier, sans arrondi. Dans le manuel, le coefficient binomial désigne ce même nombre."
         ),
     },
@@ -161,8 +162,8 @@ SCRIPT_SEGMENTS: list[dict[str, str]] = [
             "<bookmark mark='error_distinct_roles'/> "
             "Échanger l'or et l'argent change le résultat. Le bon modèle est donc un arrangement : douze fois onze fois dix, soit mille trois cent vingt. "
             "<bookmark mark='error_contrast_committee'/> "
-            "Le nombre deux cent vingt est correct pour une autre question : choisir un comité de trois personnes parmi douze. "
-            "On ne divise par trois factorielle que lorsque les six ordres décrivent le même résultat."
+            "Pour former un comité de trois personnes parmi douze, on garde les mêmes membres quel que soit leur ordre. "
+            "Chaque comité est compté six fois. On divise alors mille trois cent vingt par six et on obtient deux cent vingt comités."
         ),
     },
     {

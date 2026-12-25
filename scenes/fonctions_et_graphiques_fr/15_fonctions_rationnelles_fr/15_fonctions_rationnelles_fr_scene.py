@@ -74,7 +74,7 @@ class FonctionsRationnellesAsymptotesFR(TeachingScene):
         a = self.panel(self.formula(r'f(x)=\frac{x+1}{x-1}'))
         b = self.formula(r'D_f=\mathbb{R}\setminus\{1\}', 38)
         self.new_page('Avant le graphe : le domaine', a, b)
-        self.explain('Une fonction rationnelle est un quotient de polynômes. Ici, le dénominateur s’annule en un.', a, hold=3)
+        self.explain(f'Une fonction rationnelle est un quotient de deux polynômes. Pour connaître son domaine naturel, cherchons les zéros du dénominateur. Ici, {tts.X} moins un vaut zéro pour {tts.X} égal à un.', a, hold=3)
         self.explain('La fonction est donc définie pour tous les réels sauf un. On vérifie cette condition avant toute simplification.', b, hold=4)
 
         a = self.panel(self.formula(r'x+1=(x-1)+2'))
@@ -102,7 +102,11 @@ class FonctionsRationnellesAsymptotesFR(TeachingScene):
         a = self.panel(self.formula(r'\lim_{x\to1^-}f(x)=-\infty,\qquad\lim_{x\to1^+}f(x)=+\infty', 36))
         b = self.panel(self.formula(r'\lim_{x\to-\infty}f(x)=\lim_{x\to+\infty}f(x)=1', 36))
         self.new_page('Ce que signifie « asymptote »', a, b)
-        self.explain('Près de un, à gauche, le quotient devient négatif sans borne. À droite, il devient positif sans borne. C’est une asymptote verticale.', a, hold=5)
+        self.explain(
+            'Quand x se rapproche de un par la gauche, la fonction tend vers moins l’infini. '
+            'Par la droite, elle tend vers plus l’infini. La droite verticale d’abscisse un est une asymptote.',
+            a, hold=5,
+        )
         self.explain(f'Quand {tts.X} devient très grand en valeur absolue, deux divisé par la quantité {tts.X} moins un tend vers zéro. La hauteur tend vers un. La droite horizontale de hauteur un est donc une asymptote.', b, hold=5)
 
         play_chapter_outline(self, CHAPTERS, 2,
@@ -171,7 +175,7 @@ class FonctionsRationnellesAsymptotesFR(TeachingScene):
         self.explain(f'Sur ce domaine, on peut simplifier le facteur {tts.X} plus deux. '
                      'Le seul zéro est donc deux. Que se passe-t-il près de moins deux ?',
                      reduced, hold=5, pause_after=3)
-        self.explain('Dans le quotient réduit, moins quatre divisé par moins cinq donne quatre cinquièmes. '
+        self.explain('Dans la fraction simplifiée, moins quatre divisé par moins cinq donne quatre cinquièmes. '
                      'C’est la hauteur du point manquant, car moins deux reste exclu.', hole_height, hold=5)
 
         ax = Axes(x_range=[-4, 6, 1], y_range=[-2, 4, 1], x_length=6.2,

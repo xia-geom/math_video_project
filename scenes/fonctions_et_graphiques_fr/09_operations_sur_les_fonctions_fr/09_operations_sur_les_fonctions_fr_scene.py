@@ -368,8 +368,8 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             self, "Cahier 3.4 A · Quelles entrées garder ?",
             (
                 (r"f(x)=\sqrt{x+1}\qquad g(x)=\frac1{x-2}",
-                 "Peut-on utiliser les mêmes entrées pour la somme, le produit et le quotient "
-                 f"de {f} par {g} ? Examinez d’abord chaque formule.", 10),
+                 f"Pour quelles valeurs de {x} peut-on additionner ces deux fonctions ? "
+                 f"Les mêmes valeurs permettent-elles de les multiplier, puis de diviser {f} par {g} ?", 10),
                 (r"x\ge-1,\quad x\ne2\qquad D=[-1,2[\,\cup\,]2,+\infty[",
                  f"La racine impose {x} supérieur ou égal à moins un. Le dénominateur interdit deux. "
                  "On garde les entrées communes aux deux fonctions.", 6),
@@ -378,9 +378,9 @@ class OperationsFonctionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
                  "Ce domaine commun suffit pour la somme et le produit. Pour diviser, il faut aussi "
                  f"que {g} soit non nulle. Sa fraction a pour numérateur un, elle ne s’annule donc jamais.", 7),
                 (r"\left(\frac{f}{g}\right)(x)=(x-2)\sqrt{x+1}\qquad x\in D",
-                 "Le quotient garde exactement ce domaine. La formule simplifiée semble accepter deux, "
-                 f"mais {g} n’y est pas définie. En revanche, en moins un, seul le numérateur "
-                 "s’annule. Le quotient vaut alors zéro.", 8),
+                 f"Diviser par {g} revient ici à multiplier par la différence {x} moins deux. "
+                 f"La formule simplifiée semble accepter deux, mais {g} n’y est pas définie. "
+                 "En moins un, en revanche, seul le numérateur s’annule. Le résultat vaut zéro.", 8),
             ),
             narration=self._card_narration,
         )

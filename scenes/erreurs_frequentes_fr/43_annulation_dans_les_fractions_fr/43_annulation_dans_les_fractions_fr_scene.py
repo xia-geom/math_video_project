@@ -666,7 +666,7 @@ class AnnulationFractionsFR(VoiceoverScene if VoiceoverScene is not None else Sc
             (r"\frac{5x}{5y}\quad(y\ne0)", r"\frac{x}{y}\quad(y\ne0)",
              "OUI : 5 est un facteur commun.", self.SUCCESS,
              f"Dans cinq x sur cinq {tts.char('y')}, avec {tts.char('y')} non nul, peut-on simplifier le cinq ?",
-             f"Oui. Cinq multiplie toute la ligne en haut et en bas. Le quotient vaut x sur {tts.char('y')}, avec {tts.char('y')} non nul."),
+             f"Oui. On divise le numérateur et le dénominateur par cinq. Il reste x sur {tts.char('y')}, avec {tts.char('y')} non nul."),
             (r"\frac{5+x}{5+y}\quad(y\ne-5)", r"\frac{5+x}{5+y}\quad(y\ne-5)",
              "NON : 5 est un terme de chaque somme.", self.ERROR,
              f"Dans la fraction dont le numérateur est cinq plus x et le dénominateur cinq plus {tts.char('y')}, peut-on supprimer les deux cinq ?",

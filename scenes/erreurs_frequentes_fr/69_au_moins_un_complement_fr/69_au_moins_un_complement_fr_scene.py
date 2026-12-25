@@ -103,8 +103,9 @@ class AuMoinsUnComplementFR(TeachingScene):
         three_label = self.words("Le code 000 est compté trois fois.", 29)
         self.new_page("Une répétition qui dépend du code", two, two_label, three, three_label, gap=0.5)
         self.explain(
-            "Zéro sept zéro apparaît lorsque nous marquons le premier zéro, "
-            "et lorsque nous marquons le dernier. C'est pourtant le même code.",
+            "Lisons les deux codes. Zéro, sept, zéro. Seul le cadre se déplace, "
+            "du premier chiffre au dernier. En choisissant la place du zéro, "
+            "nous avons compté le même code deux fois.",
             two, two_label,
         )
         self.explain(

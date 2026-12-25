@@ -80,8 +80,8 @@ class SolutionsTrigonometriquesCompletesFR(TeachingScene):
         self.explain(
             "Nous cherchons toutes les solutions, en radians, entre zéro et deux pi. "
             "Prenons la racine carrée de trois, puis divisons-la par deux. "
-            "L'arcsinus de ce quotient vaut pi sur trois. "
-            "En divisant par deux, nous obtenons pi sur six.",
+            "L’arcsinus de cette valeur donne pi sur trois. C’est une valeur possible "
+            "pour deux fois x. En la divisant par deux, nous obtenons pi sur six pour x.",
             equation, principal,
         )
         self.explain(

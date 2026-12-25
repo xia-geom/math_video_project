@@ -13,7 +13,7 @@ examples:
     narration: 'On multiplie par cinq, puis on utilise la valeur exacte du sinus de soixante degrés. La hauteur est environ quatre virgule trente-trois, dans la même unité que l’échelle. Elle est inférieure à cinq, ce qui constitue un premier contrôle raisonnable.'
     reading_seconds: 10
   - math: '\cos60^\circ=\frac{d}{5}\quad\Longrightarrow\quad d=\frac52'
-    narration: 'La distance au mur est le côté adjacent à l’angle choisi, autre que l’hypoténuse. Cette fois, le cosinus est le rapport adapté. La distance vaut deux et demi ; elle n’est pas égale à la hauteur.'
+    narration: 'Au sol, la distance au mur est la longueur du côté adjacent à l’angle de soixante degrés. Le cosinus de cet angle vaut un demi. Multiplions cinq par un demi. La distance vaut donc deux virgule cinq.'
     reading_seconds: 10
   - math: 'h^2+d^2=\frac{75}{4}+\frac{25}{4}=25'
     narration: 'Vérifions les deux résultats avec Pythagore. La somme des carrés de la hauteur et de la distance vaut vingt-cinq, carré de l’hypoténuse cinq. Nous contrôlons ainsi les longueurs avec une relation indépendante de leur calcul initial.'

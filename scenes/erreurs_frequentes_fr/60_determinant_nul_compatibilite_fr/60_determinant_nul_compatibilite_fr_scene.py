@@ -209,8 +209,8 @@ class DeterminantNulCompatibiliteFR(TeachingScene):
         self.new_page("Cramer a une condition d'emploi", formulas, zero, method, gap=0.7)
         self.explain(
             "La règle de Cramer fournit une solution unique lorsque D est non nul. "
-            "Si D vaut zéro, les quotients ne sont pas définis, même lorsque "
-            "les numérateurs valent eux aussi zéro.",
+            "Si D vaut zéro, les deux divisions sont impossibles. Un numérateur nul "
+            "ne change rien à cette interdiction. Zéro divisé par zéro reste indéfini.",
             formulas, zero,
         )
         self.explain(

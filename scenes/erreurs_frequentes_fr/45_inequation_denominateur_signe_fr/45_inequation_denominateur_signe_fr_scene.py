@@ -88,8 +88,9 @@ class InequationDenominateurSigneFR(TeachingScene):
             original, label, shortcut,
         )
         self.explain(
-            "Mais zéro appartient à cette réponse proposée, alors que le quotient "
-            "vaut moins deux tiers. Il est négatif. Le raccourci a donc donné une mauvaise réponse.",
+            "Zéro devrait donc convenir. Testons-le dans la fraction initiale. "
+            "Deux divisé par moins trois donne moins deux tiers, un nombre négatif. "
+            "Ce seul contre-exemple suffit à réfuter la réponse proposée.",
             counterexample,
         )
 
@@ -177,8 +178,8 @@ class InequationDenominateurSigneFR(TeachingScene):
             rows[0], rows[1], rows[2],
         )
         self.explain(
-            "La règle des signes donne plus, moins, puis plus. Le quotient est "
-            "strictement positif dans les deux régions extérieures. Moins deux "
+            "La règle des signes donne plus, moins, puis plus. La fraction est "
+            "strictement positive dans les deux régions extérieures. Moins deux "
             "donne zéro, donc ne convient pas ici. Trois reste toujours interdit.",
             rows[3], endpoint_note,
         )
@@ -231,16 +232,16 @@ class InequationDenominateurSigneFR(TeachingScene):
         sign_problem = self.formula(r"\frac{x+5}{x+2}\ge0", 48, BLACK)
         self.new_page("Et si l’on compare à deux ?", original, difference, sign_problem, gap=0.45)
         self.explain(
-            "La synthèse du chapitre propose une autre difficulté : le quotient "
-            "est inférieur ou égal à deux, pas à zéro. Son seul signe ne suffit "
-            "donc pas à décider. Commençons par noter que moins deux est interdit.",
+            "Dans la synthèse du chapitre, on compare la fraction à deux. "
+            "Connaître son signe suffit-il ? Un et trois sont tous deux positifs, "
+            "mais seul un est inférieur à deux. Excluons d’abord moins deux du domaine.",
             original,
         )
         self.explain(
             "Soustrayons deux et réduisons au même dénominateur. Le numérateur "
             "devient moins x moins cinq. En multipliant toute l’inégalité par "
-            "moins un, on inverse son sens. Nous obtenons un quotient positif "
-            "ou nul, auquel la méthode des signes s’applique.",
+            "moins un, on inverse son sens. On cherche donc les valeurs de x "
+            "pour lesquelles la nouvelle fraction est positive ou nulle.",
             difference, sign_problem,
         )
         signs = self.formula(
@@ -252,9 +253,9 @@ class InequationDenominateurSigneFR(TeachingScene):
         self.new_page("Ramener à zéro avant le tableau", signs, result, endpoints, gap=0.48)
         self.explain(
             "Les signes sont identiques à l’extérieur des deux valeurs critiques. "
-            "On inclut moins cinq : dans l’inéquation initiale, le quotient vaut "
-            "exactement deux. Moins deux reste exclu. Le tableau doit porter sur "
-            "la différence entre les deux membres, après réduction.",
+            "Pour x égal à moins cinq, la fraction initiale vaut moins six divisé par "
+            "moins trois, donc exactement deux. On inclut moins cinq. Moins deux "
+            "reste exclu car le dénominateur s’annule.",
             signs, result, endpoints,
         )
 
@@ -266,7 +267,7 @@ class InequationDenominateurSigneFR(TeachingScene):
         endpoints = self.words("−2 est interdit. 1 donne zéro : on l’inclut.", 30)
         self.new_page("Deux extrémités, deux décisions", domain, sign, result, endpoints, gap=0.40)
         self.explain(
-            "Le dénominateur interdit moins deux. Le quotient est négatif entre "
+            "Le dénominateur interdit moins deux. La fraction est négative entre "
             "moins deux et un. À un, le numérateur est nul : cette valeur est "
             "admise puisque l’inégalité est large. La réponse est l’intervalle "
             "ouvert en moins deux et fermé en un.",

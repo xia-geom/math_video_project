@@ -133,9 +133,10 @@ class IssuesEquiprobablesFR(TeachingScene):
             groups,
         )
         self.explain(
-            "Attribuer un tiers à chaque catégorie aurait aussi donné une somme "
-            "égale à un. Ce contrôle est nécessaire, mais il ne suffit pas. "
-            "Il faut justifier les poids à partir du modèle de l'expérience.",
+            "Trois fois un tiers donne aussi un. Pourtant, pile puis face et face "
+            "puis pile sont deux issues distinctes. Elles représentent ensemble deux "
+            "chances sur quatre, soit une chance sur deux. Le total seul ne suffit "
+            "donc pas à vérifier la répartition.",
             caption,
         )
 
@@ -233,9 +234,9 @@ class IssuesEquiprobablesFR(TeachingScene):
         self.play(*(cell.animate.set_fill(BLACK, opacity=0.16).set_stroke(BLACK, width=2.5)
                     for cell in selected), run_time=0.8)
         self.explain(
-            "La probabilité est six sur trente-six, soit un sixième. Compter "
-            "trois sommes sur onze donnerait trois onzièmes et attribuerait "
-            "à tort le même poids à des catégories de tailles différentes.",
+            "Six cases sur trente-six donnent une chance sur six. Pourquoi pas "
+            "trois chances sur onze ? Parce que la somme dix se réalise de trois façons, "
+            "alors que douze exige deux six. Ce sont les couples qui sont équiprobables.",
             counts[3], hold=1.4,
         )
 

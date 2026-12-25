@@ -96,9 +96,9 @@ class RefroidissementEcartEquilibreFR(TeachingScene):
             model, assumptions, start,
         )
         self.explain(
-            "Au bout de dix minutes, le facteur exponentiel est divisé par deux. "
-            "Est-ce que la température affichée passe de quatre-vingts à quarante degrés ? "
-            "Ou faut-il d'abord tenir compte des vingt degrés de la pièce ?",
+            "Après dix minutes, le facteur exponentiel a diminué de moitié. "
+            "Quelle grandeur faut-il diviser par deux ? La température de l’objet, "
+            "quatre-vingts degrés, ou son écart avec la pièce, soixante degrés ?",
             question,
         )
 

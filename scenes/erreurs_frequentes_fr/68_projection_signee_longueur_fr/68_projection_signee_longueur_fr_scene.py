@@ -88,9 +88,9 @@ class ProjectionSigneeLongueurFR(TeachingScene):
             'qui fixe la direction a ici une norme de deux, et non de un.',
             vectors, dot, mistake)
         self.explain(
-            'Nous allons distinguer trois objets : une composante signée, '
-            'un vecteur projeté et la longueur de ce vecteur. Les confondre '
-            'fait perdre soit le sens, soit le facteur de normalisation.', prompt)
+            'Le signe de la composante indique le sens du déplacement '
+            'sur l’axe orienté. Le vecteur projeté représente ce déplacement '
+            'par une flèche. Sa longueur, elle, est toujours positive ou nulle.', prompt)
 
     def _geometric_projection(self):
         # Identical 0.78 screen-unit scales preserve the right angle.

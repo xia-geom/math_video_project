@@ -269,9 +269,10 @@ class ProbabilitesConditionnellesInverseesFR(TeachingScene):
         )
         self.new_page('Compter avant de conditionner', table, calculation, gap=0.60)
         self.explain(
-            'Deux pour cent de dix mille donne deux cents malades. '
-            'Quatre-vingt-quinze pour cent de ces deux cents donne cent '
-            'quatre-vingt-dix tests positifs, et dix tests négatifs.',
+            'Dans cet exemple, deux cents personnes sur dix mille sont malades, '
+            'soit deux pour cent. Parmi ces deux cents personnes, le test est positif '
+            'dans quatre-vingt-quinze pour cent des cas. Cela donne cent quatre-vingt-dix '
+            'résultats positifs et dix faux négatifs.',
             header, rows[0], hold=2,
         )
         self.explain(

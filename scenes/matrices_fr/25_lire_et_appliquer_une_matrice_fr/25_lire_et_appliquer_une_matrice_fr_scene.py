@@ -354,14 +354,15 @@ class MatricesLireEtAppliquerFR(BaseScene):
 
         caption = (
             "Supposons que l'on prépare quatre recettes A et deux recettes B. "
-            "Ces deux nombres forment le vecteur d'entrée. La matrice doit calculer "
-            "deux sorties : le total de pommes et le total de bananes."
+            "Ces deux nombres forment le vecteur d'entrée. "
+            "La première ligne donnera le nombre total de pommes, "
+            "la deuxième le nombre total de bananes."
         )
         spoken = (
             f"Supposons que l'on prépare quatre recettes {A} et deux recettes {B}. "
             "<bookmark mark='input'/>Ces deux nombres forment le vecteur d'entrée. "
-            "<bookmark mark='outputs'/>La matrice doit calculer deux sorties : le total de "
-            "pommes et le total de bananes."
+            "<bookmark mark='outputs'/>La première ligne donnera le nombre total de pommes, "
+            "la deuxième le nombre total de bananes."
         )
         with self.narrated(spoken, caption) as tracker:
             self.play(FadeOut(header), run_time=0.30)

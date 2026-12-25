@@ -116,7 +116,7 @@ def test_course_lessons_mark_math_y_and_have_no_vowel_collisions(number):
     (23, 'trois dans la direction iks, deux dans la direction i grec'),
     (27, "Puis l'inverse de a applique"),
     (28, 'moins deux fois moins i grec donne plus deux i grec'),
-    (29, 'Le quotient donne i grec égal à un.'),
+    (29, 'Moins trois divisé par moins trois donne un. On obtient i grec égal à un.'),
     (30, 'trois iks plus deux i grec'),
     (31, 'i grec égale sinus de thêta'),
 ])

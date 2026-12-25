@@ -117,8 +117,9 @@ SCRIPT = {
         "Construisons un code de trois positions avec zéro, un, deux et trois. Comme c'est "
         "un code, zéro peut commencer. <bookmark mark='first_choices'/> La première position "
         "offre quatre choix. <bookmark mark='choose_first_zero'/> Choisissons zéro : aucun "
-        "chiffre n'est retiré. <bookmark mark='same_zero_again'/> La deuxième position offre "
-        "encore quatre choix, même zéro. <bookmark mark='third_choices'/> La troisième aussi. "
+        "chiffre n'est retiré. <bookmark mark='same_zero_again'/> Pour la deuxième position, "
+        "on peut reprendre zéro ou choisir un, deux ou trois. Cela fait quatre choix. "
+        "<bookmark mark='third_choices'/> On a encore quatre choix pour la dernière position. "
         "<bookmark mark='multiply_code'/> Ainsi, quatre fois quatre fois quatre donne quatre "
         "puissance trois, soit soixante-quatre codes. <bookmark mark='order_code'/> L'ordre "
         "compte : zéro zéro trois et zéro trois zéro sont différents. "
@@ -141,8 +142,9 @@ SCRIPT = {
         "<bookmark mark='swap_a_tags'/> Échanger les étiquettes des deux A ne change pas le "
         "mot visible : il reste BANANE. Cela donne deux factorielle étiquetages des A. "
         "<bookmark mark='swap_n_tags'/> Les deux N donnent aussi deux factorielle étiquetages. "
-        "<bookmark mark='combine_duplicates'/> Chaque mot visible apparaît donc deux "
-        "factorielle fois deux factorielle, soit quatre fois, dans le comptage étiqueté. "
+        "<bookmark mark='combine_duplicates'/> Pour chacune des deux façons d’étiqueter les A, "
+        "on peut disposer les étiquettes des deux N de deux façons. "
+        "Deux fois deux donne quatre étiquetages du même mot. "
         "<bookmark mark='end_banana_overcount'/>"
     ),
     "banana_formula": (
@@ -151,7 +153,7 @@ SCRIPT = {
         "cent quatre-vingts. <bookmark mark='general_banana'/> En général, si les types "
         "d'objets ont les multiplicités n indice un jusqu'à n indice k, on divise N factorielle par le "
         "produit de leurs factorielles. Chaque mot visible correspond au même nombre "
-        "d’ordres étiquetés. Le quotient compte ces groupes de même taille. "
+        "d’ordres étiquetés. La division compte ces groupes de même taille. "
         "C’est donc un entier, sans arrondi. <bookmark mark='end_banana_formula'/>"
     ),
     "transfer": (

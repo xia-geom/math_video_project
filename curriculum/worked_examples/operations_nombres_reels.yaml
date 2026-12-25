@@ -39,7 +39,7 @@ examples:
     narration: 'La fraction par laquelle on divise est non nulle. On peut donc multiplier par son inverse, trois septièmes. C’est le diviseur que l’on inverse, pas la fraction sept douzièmes située à gauche.'
     reading_seconds: 10
   - math: '\frac{7\times3}{12\times7}=\frac3{12}=\frac14'
-    narration: 'Les facteurs sept se simplifient dans un produit. Ensuite, trois douzièmes se réduit à un quart. Cette simplification aurait été interdite à travers une addition : on annule des facteurs communs, jamais des morceaux d’une somme.'
+    narration: 'Sept multiplie tout le numérateur et tout le dénominateur. Divisons les deux par sept. Il reste trois douzièmes, soit un quart. Dans une somme, il faudrait d’abord mettre en évidence un facteur commun à tous les termes.'
     reading_seconds: 10
   - math: '\frac14\times\frac73=\frac7{12}'
     narration: 'Un contrôle simple consiste à effectuer l’opération inverse. Notre réponse multipliée par le diviseur doit rendre sept douzièmes. C’est bien le cas. Ce contrôle permet de repérer une inversion de la mauvaise fraction.'

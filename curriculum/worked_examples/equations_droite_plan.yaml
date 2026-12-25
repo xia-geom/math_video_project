@@ -27,7 +27,7 @@ examples:
   intro_seconds: 6
   steps:
   - math: '\vec v=(2,-1,0),\qquad\vec n\cdot\vec v=2-2=0'
-    narration: 'Le vecteur deux, moins un, zéro est perpendiculaire à la normale. Il peut servir de première direction dans le plan. Le calcul fait intervenir les trois coordonnées, même si la troisième contribution est ici nulle.'
+    narration: 'Prenons le vecteur de coordonnées deux, moins un, zéro. Les trois produits avec les coordonnées de la normale donnent deux, moins deux et zéro. Leur somme est nulle. Ce vecteur non nul fournit donc une direction du plan.'
     reading_seconds: 10
   - math: '\vec w=(1,0,1),\qquad\vec n\cdot\vec w=1-1=0'
     narration: 'Le vecteur un, zéro, un fournit une deuxième direction. Il n’est pas un multiple de la première : sa troisième coordonnée n’est pas nulle. Nous avons donc deux directions différentes, et non deux façons de parcourir la même droite.'

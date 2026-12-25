@@ -13,7 +13,7 @@ examples:
     narration: 'Pour x, nous remplaçons la première colonne par les seconds membres sept et quatre. La colonne de <say-as interpret-as="characters">y</say-as>, moins deux et un, reste inchangée. Le calcul donne quinze. Vérifiez la position des nombres avant de calculer.'
     reading_seconds: 10
   - math: 'D_y=\begin{vmatrix}3&7\\1&4\end{vmatrix}=12-7=5'
-    narration: 'Pour <say-as interpret-as="characters">y</say-as>, on reprend les coefficients d’origine et on remplace seulement la deuxième colonne. Si l’on conservait la première colonne remplacée dans le calcul précédent, on appliquerait une autre formule, qui n’est pas la règle de Cramer.'
+    narration: 'Pour trouver <say-as interpret-as="characters">y</say-as>, rétablissons la première colonne, trois et un. Plaçons sept et quatre dans la deuxième colonne. Le déterminant vaut trois fois quatre moins sept fois un, soit cinq.'
     reading_seconds: 10
   - math: 'x=\frac{15}{5}=3,\qquad y=\frac55=1'
     narration: 'Les deux nouveaux déterminants se divisent par le même déterminant initial, cinq. On obtient trois pour x et un pour <say-as interpret-as="characters">y</say-as>. Le déterminant du dénominateur ne dépend pas de l’inconnue que l’on est en train de calculer.'
@@ -27,7 +27,7 @@ examples:
   intro_seconds: 6
   steps:
   - math: 'D=1\times2-1\times2=0'
-    narration: 'Les deux lignes de coefficients sont proportionnelles. Cela annule le déterminant, quelle que soit la valeur de k. Ce seul calcul indique que la règle donnant une solution unique par quotients ne s’applique pas ; il ne décide pas encore de l’existence de solutions.'
+    narration: 'La seconde ligne de coefficients est le double de la première. Le déterminant vaut donc zéro pour toute valeur de k. On ne peut pas diviser par ce déterminant. La question reste ouverte. Les deux équations décrivent-elles la même droite ou deux droites parallèles distinctes ?'
     reading_seconds: 11
   - math: 'L_2-2L_1:\quad0=k-4'
     narration: 'Éliminons les deux inconnues en soustrayant deux fois la première équation à la seconde. Le membre de droite doit subir exactement la même opération. Toute la distinction entre les deux cas apparaît maintenant dans la condition zéro égal à k moins quatre.'
@@ -39,5 +39,5 @@ examples:
     narration: 'Quand k vaut cinq, l’élimination donne une égalité impossible. Aucun couple ne peut alors satisfaire le système. Le même déterminant nul correspond donc soit à une infinité de solutions, soit à aucune, selon les seconds membres.'
     reading_seconds: 10
   - math: 'D=0:\quad\text{Cramer ne s’applique pas.}'
-    narration: 'La condition non nulle n’est pas un détail placé à côté de la formule. Elle autorise la division et garantit l’unicité. Quand elle manque, l’élimination et les équations initiales fournissent l’information que les quotients de Cramer ne donnent plus.'
+    narration: 'Avec un déterminant non nul, on peut diviser et la solution est unique. Ici, le déterminant vaut zéro. Pour distinguer les deux cas, il fallait comparer les seconds membres. Seul le choix de quatre respecte le doublement de la première ligne.'
     reading_seconds: 10

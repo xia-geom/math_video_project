@@ -30,7 +30,7 @@ examples:
     narration: 'Multiplions par deux le dénominateur tout entier, soit x moins un. En distribuant, on obtient deux x moins deux. Pour retrouver le numérateur, deux x plus trois, il faut donc ajouter cinq. Ce cinq est le reste.'
     reading_seconds: 10
   - math: 'f(x)=2+\frac5{x-1}'
-    narration: 'On divise les deux termes du numérateur par x moins un. La partie constante vaut deux ; l’autre partie est un quotient. Cette égalité est valable seulement pour x différent de un, comme l’expression d’origine.'
+    narration: 'Divisons chaque terme par la quantité x moins un. Le premier terme donne deux. Il reste à ajouter cinq divisé par la quantité x moins un. Les deux écritures exigent que x soit différent de un.'
     reading_seconds: 9
   - math: '\lim_{x\to1^-}f(x)=-\infty,\quad\lim_{x\to1^+}f(x)=+\infty'
     narration: 'Le numérateur cinq reste positif. À gauche de un, le dénominateur est négatif et très petit en valeur absolue ; à droite, il est positif. Les deux branches partent donc dans des directions opposées, le long de l’asymptote verticale.'

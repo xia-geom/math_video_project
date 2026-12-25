@@ -227,9 +227,10 @@ class PourcentagesSuccessifsFR(TeachingScene):
         result = self.words("Une perte de 4 %, calculée sur le montant initial.", 29, BLACK)
         self.new_page("Les deux méthodes concordent", steps, direct, result, gap=0.65)
         self.explain(
-            "La hausse donne cent vingt. La baisse retire vingt pour cent de "
-            "cent vingt, soit vingt-quatre : il reste quatre-vingt-seize. "
-            "La formule générale donne le même résultat. La perte est de quatre pour cent.",
+            "On gagne vingt sur un montant initial de cent. Pour la baisse, "
+            "la base est maintenant cent vingt. Vingt pour cent de cent vingt, "
+            "c’est vingt-quatre. Il reste donc quatre-vingt-seize. "
+            "On a perdu quatre sur les cent du départ, soit quatre pour cent.",
             steps, direct, result,
         )
 

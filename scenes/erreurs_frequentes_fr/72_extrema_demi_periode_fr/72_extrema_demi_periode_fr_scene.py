@@ -152,9 +152,10 @@ class ExtremaDemiPeriodeFR(TeachingScene):
         self.play(MoveAlongPath(probe, axes.plot(height, x_range=[9.2, 15.4], color=BLACK)),
                   run_time=2.4, rate_func=linear)
         self.explain(
-            "Il faut encore une demi-période pour retrouver le maximum suivant, "
-            "à quinze virgule quatre heures. Le motif complet se répète alors. "
-            "La période vaut deux fois six virgule deux, soit douze virgule quatre heures.",
+            "Après une autre demi-période, on retrouve un maximum à quinze virgule "
+            "quatre heures, soit quinze heures et vingt-quatre minutes. "
+            "Entre les deux maxima consécutifs, de trois heures à quinze heures "
+            "et vingt-quatre minutes, il s’est écoulé douze virgule quatre heures.",
             full, hold=1.6,
         )
 

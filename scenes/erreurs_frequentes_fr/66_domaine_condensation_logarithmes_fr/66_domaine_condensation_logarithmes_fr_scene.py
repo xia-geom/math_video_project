@@ -125,10 +125,10 @@ class DomaineCondensationLogarithmesFR(TeachingScene):
             'arguments sont alors positifs.', hypotheses, law, hold=2,
         )
         self.explain(
-            'Mais l’égalité reste attachée à cette condition. Une '
-            'expression nouvelle peut être définie en des points où '
-            'l’expression de départ n’existait pas. Il faut distinguer '
-            'une simplification autorisée d’un changement de domaine.',
+            'Gardons la condition x strictement supérieur à un. Par exemple, '
+            'pour x égal à moins trois, les deux arguments valent moins quatre '
+            'et moins deux. Leur produit vaut bien huit, mais aucun des deux '
+            'logarithmes de départ n’existe dans les réels.',
             application, hold=2,
         )
 

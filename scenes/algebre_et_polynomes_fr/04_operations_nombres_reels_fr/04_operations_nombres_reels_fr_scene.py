@@ -121,7 +121,7 @@ class OperationsNombresReelsFR(TeachingScene):
         b = self.words('Les parenthèses changent le calcul.')
         self.new_page('Quel calcul effectue-t-on ?', a, b)
         self.explain('Ces deux expressions contiennent les mêmes nombres. Mais les parenthèses ne demandent pas le même calcul.', a, hold=3)
-        self.explain('On commence par les parenthèses, puis les puissances, puis les produits et quotients. On termine par les sommes et différences.', b, hold=3)
+        self.explain('Commençons par les parenthèses, puis les puissances. Les multiplications et les divisions ont la même priorité. On les effectue de gauche à droite. On fait ensuite de même pour les additions et les soustractions.', b, hold=3)
 
         a = panel(self.formula(r'2+3\times4=2+12=14'))
         b = panel(self.formula(r'(2+3)\times4=5\times4=20'))
@@ -145,7 +145,7 @@ class OperationsNombresReelsFR(TeachingScene):
         a = panel(self.formula(r'-3^2=-(3^2)=-9'))
         b = panel(self.formula(r'(-3)^2=(-3)\times(-3)=9'))
         self.new_page('Quel nombre est mis au carré ?', a, b)
-        self.explain('Sans parenthèses, le carré porte sur trois, puis on prend l’opposé.', a, hold=3)
+        self.explain('Sans parenthèses, l’exposant porte uniquement sur le nombre trois. Trois au carré donne neuf. On prend ensuite son opposé, moins neuf.', a, hold=3)
         self.explain('Avec les parenthèses, le carré porte sur moins trois tout entier. Le produit de deux nombres négatifs est positif.', b, hold=3)
 
         clear_lesson_content(self)
@@ -171,7 +171,7 @@ class OperationsNombresReelsFR(TeachingScene):
         b = self.formula(r'-4+2=-2')
         self.guided_examples('operations_nombres_reels')
         self.new_page('À vous de vérifier', a, b)
-        self.explain('Calculez cette expression avant de regarder la réponse. Quel nombre est au carré ? Quelle fraction doit-on inverser ?', a, hold=6, pause_after=6)
+        self.explain('À vous de jouer. Élève-t-on deux ou moins deux au carré ? Dans la division qui suit, faut-il inverser un demi ou un quart ? Écrivez les deux étapes avant de vérifier.', a, hold=6, pause_after=6)
         self.explain('Le premier terme vaut moins quatre. Une moitié divisée par un quart vaut deux. Le résultat est donc moins deux.', b, hold=4)
         self.wait(1)
         self._close_lesson()

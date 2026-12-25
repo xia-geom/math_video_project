@@ -245,13 +245,13 @@ SCRIPT = {
         "<bookmark mark='reflect_x_point'/>"
         f"le point {tts.char('a')} virgule f de {tts.char('a')} devient {tts.char('a')} virgule moins f de {tts.char('a')}. "
         "<bookmark mark='reflect_x_graph'/>"
-        "C'est un miroir par rapport à l'axe des x. "
+        "On obtient une symétrie par rapport à l’axe horizontal, celui des abscisses. "
         "<bookmark mark='reflect_y_formula'/>"
         f"Le signe moins dans f de moins {X_SSML} change le signe des entrées : "
         "<bookmark mark='reflect_y_point'/>"
         f"le point {tts.char('a')} virgule f de {tts.char('a')} passe à moins {tts.char('a')} virgule f de {tts.char('a')}. "
         "<bookmark mark='reflect_y_graph'/>"
-        f"C'est un miroir par rapport à l'axe des {tts.char('y')}."
+        "Cette fois, on réfléchit le graphe par rapport à l’axe vertical, celui des ordonnées."
     ),
     "S4_parabola": (
         "<bookmark mark='parabola_start'/>"

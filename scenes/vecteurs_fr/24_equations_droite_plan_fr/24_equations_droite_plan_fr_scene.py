@@ -126,7 +126,7 @@ class EquationsDroitePlanFR(TeachingScene):
         a = self.panel(self.formula(r'(x,y,z)=(1,0,2)+t(2,1,-1),\quad t\in\mathbb R', 34))
         b = self.words('Une droite dans l’espace : un seul paramètre.')
         self.new_page('Une droite dans l’espace', a, b)
-        self.explain('Dans l’espace, une droite se décrit de la même manière, mais avec trois coordonnées. Le vecteur directeur doit toujours être non nul.', a, hold=4)
+        self.explain('Dans l’espace, partons du point de coordonnées un, zéro, deux. Le vecteur directeur a pour coordonnées deux, un, moins un. Il doit être non nul, sinon tous les paramètres redonneraient le point de départ.', a, hold=4)
         self.explain('Un seul paramètre suffit pour parcourir cette droite. Une seule équation cartésienne non triviale dans l’espace décrit plutôt un plan.', b, hold=4)
 
         play_chapter_outline(self, CHAPTERS, 2,

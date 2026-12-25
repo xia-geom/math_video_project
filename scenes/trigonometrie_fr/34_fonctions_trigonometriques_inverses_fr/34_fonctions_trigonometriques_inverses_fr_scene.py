@@ -149,7 +149,7 @@ class FonctionsTrigonometriquesInversesFR(TeachingScene):
         self.new_page('La composition dépend du domaine', a, b)
         self.explain(f"Pour {tts.char('x')} compris entre moins un et un, le sinus de son arcsinus "
                      f"redonne {tts.char('x')}.", a, hold=4)
-        self.explain('Dans l’autre ordre, on retrouve l’angle initial seulement s’il appartient à la branche choisie. Les conditions ne doivent pas disparaître de la formule.', b, hold=4)
+        self.explain('Prenons maintenant le sinus de thêta, puis son arcsinus. On retrouve thêta exactement quand cet angle est compris entre moins pi sur deux et pi sur deux, bornes incluses.', b, hold=4)
 
         play_chapter_outline(self, CHAPTERS, 2, 'Testons les restrictions avec un contre-exemple.', narration=narration)
         self.principal_angle()
@@ -159,7 +159,7 @@ class FonctionsTrigonometriquesInversesFR(TeachingScene):
         self.guided_examples('fonctions_trigonometriques_inverses')
         self.new_page('À vous : contrôler entrée et sortie', a, b)
         self.explain('Cherchez la valeur principale de l’arccosinus de moins une moitié. Puis demandez-vous si l’arcsinus de deux existe comme nombre réel.', a, hold=6, pause_after=6)
-        self.explain('La première réponse est deux pi sur trois, qui appartient à l’intervalle de zéro à pi. La seconde expression n’est pas définie dans les réels, car deux est hors du domaine.', b, hold=4)
+        self.explain('Le cosinus de deux pi sur trois vaut moins un demi. Cet angle est compris entre zéro et pi. C’est donc la valeur de l’arccosinus cherchée. En revanche, aucun angle réel n’a pour sinus deux, car un sinus ne dépasse jamais un.', b, hold=4)
         play_lesson_closing(
             self, 'Fonctions trigonométriques inverses', ('Une réciproque utilise une branche injective.', 'Vérifier le domaine de l’entrée.', 'La sortie appartient à l’intervalle principal.'),
             r'\arcsin(-1/2)\qquad\arccos(-2)', 'Quelles expressions sont définies dans les réels ? Donnez leur valeur.',

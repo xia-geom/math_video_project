@@ -194,8 +194,9 @@ class LogarithmeSommeFR(TeachingScene):
         )
         self.play(Create(first), probe.animate.move_to(line.n2p(2)), run_time=1.4)
         self.explain(
-            "Partons donc de l’exposant deux. Multiplier par e au cube ajoute "
-            "trois à cet exposant, suivant la règle des puissances.",
+            "Le point est sur deux. Multiplions e au carré par e au cube. "
+            "Comme la base est la même, on ajoute trois à l’exposant. "
+            "Avançons de trois unités vers la droite.",
             first_label,
         )
         self.play(Create(second), probe.animate.move_to(line.n2p(5)), run_time=1.4)

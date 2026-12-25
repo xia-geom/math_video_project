@@ -113,7 +113,7 @@ class LoisSinusCosinusFR(TeachingScene):
         b = self.formula(r'A+B+C=180^\circ', 40)
         self.new_page('La loi des sinus', a, b)
         self.explain('Le rapport d’un côté au sinus de l’angle opposé est le même pour les trois côtés. On peut l’obtenir en exprimant une même hauteur de deux manières.', a, hold=5)
-        self.explain('Les trois angles sont strictement positifs et leur somme vaut cent quatre-vingts degrés. On ne divise donc pas par un sinus nul.', b, hold=4)
+        self.explain('La somme des angles vaut cent quatre-vingts degrés. Dans un triangle non aplati, chaque angle est strictement compris entre zéro et cent quatre-vingts degrés. Son sinus est donc positif et la division est permise.', b, hold=4)
 
         a = panel(self.formula(r'A=30^\circ,\quad B=45^\circ,\quad a=2', 38))
         b = self.formula(r'b=\frac{a\sin B}{\sin A}=\frac{2(\sqrt2/2)}{1/2}=2\sqrt2', 38)

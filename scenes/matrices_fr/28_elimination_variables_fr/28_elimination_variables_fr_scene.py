@@ -73,7 +73,12 @@ class EliminationVariablesFR(TeachingScene):
         c = self.formula(r'3y=3', 42)
         self.new_page('Éliminer x dans la première ligne', a, b, gap=0.35)
         self.explain('On remplace la première équation par la première moins deux fois la deuxième. La deuxième équation reste dans le système.', a, hold=4)
-        self.explain(f'On effectue l’opération des deux côtés de l’égalité. Attention au signe : moins deux fois moins {tts.char("y")} donne plus deux {tts.char("y")}.', b, hold=4)
+        self.explain(
+            'Distribuons le facteur moins deux dans la parenthèse. '
+            f'Attention au signe : moins deux fois moins {tts.char("y")} donne plus deux {tts.char("y")}. '
+            'À droite, cinq moins deux fois un donne trois.',
+            b, hold=4,
+        )
         self.new_page('Il reste une seule inconnue', c)
         self.explain(f'Les termes en x s’annulent. Il reste trois {tts.char("y")} égal à trois.', c, hold=3)
 
@@ -118,7 +123,7 @@ class EliminationVariablesFR(TeachingScene):
         self.explain('Zéro égal à un est impossible. Dans le second système, il n’y a aucune solution. Une ligne nulle et une contradiction ne signifient pas la même chose.', b, hold=4)
 
         play_chapter_outline(self, CHAPTERS, 3,
-                             'S’entraîner et vérifier. Résolvons et vérifions des systèmes corrigés.',
+                             'S’entraîner et vérifier. Éliminons une inconnue, puis vérifions la solution dans les deux équations de départ.',
                              narration=self._chapter_narration)
 
         self.guided_examples('elimination_variables')

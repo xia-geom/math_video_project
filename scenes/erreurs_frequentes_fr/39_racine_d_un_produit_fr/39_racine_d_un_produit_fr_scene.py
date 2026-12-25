@@ -81,7 +81,7 @@ class RacineProduitHypothesesFR(TeachingScene):
         self.new_page('Les conditions à garder', condition, rule, note)
         self.explain('Dans les nombres réels, on demande que les deux facteurs soient positifs ou nuls.', condition)
         self.explain('Sous ces conditions, l’égalité est vraie. Nous allons expliquer pourquoi.', rule)
-        self.explain('Les conditions ne sont pas un détail. On doit les vérifier avant d’utiliser la formule.', note)
+        self.explain('Pour séparer les racines, il faut vérifier le signe de chaque facteur. Un produit strictement positif peut aussi provenir de deux facteurs strictement négatifs. Que se passe-t-il dans ce cas ?', note)
 
     def _illegal_substitution(self):
         setting = self.formula(r'a=b=-1', 44, BLACK)

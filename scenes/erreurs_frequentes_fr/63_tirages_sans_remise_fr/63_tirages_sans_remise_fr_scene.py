@@ -275,9 +275,10 @@ class TiragesSansRemiseFR(TeachingScene):
             rb, br,
         )
         self.explain(
-            "Chacun des deux chemins vaut trois dixièmes. Leur somme donne "
-            "trois cinquièmes. Nous avons actualisé la composition du sac, "
-            "multiplié le long de chaque chemin, puis additionné les deux cas disjoints.",
+            "Pour une bleue suivie d’une rouge, deux cinquièmes fois trois quarts donne aussi "
+            "trois dixièmes. Le premier tirage ne peut pas être à la fois rouge et bleu. "
+            "On additionne donc les probabilités des deux chemins. "
+            "Six dixièmes se simplifient en trois cinquièmes.",
             total,
         )
 

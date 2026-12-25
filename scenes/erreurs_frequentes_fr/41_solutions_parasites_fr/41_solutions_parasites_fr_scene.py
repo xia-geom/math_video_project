@@ -481,8 +481,8 @@ class CarreEtSolutionsParasitesFR(VoiceoverScene):
         correct_reverse.move_to(DOWN * 1.35)
 
         spoken = ssml(
-            "Si deux nombres sont égaux, leurs carrés sont forcément égaux. Cette "
-            "direction est toujours correcte."
+            "Deux nombres égaux ont le même carré. Dans une équation, "
+            "toute solution de départ vérifie donc aussi l’égalité des carrés."
         )
         with self.voiceover(text=spoken, subcaption=strip_ssml(spoken)):
             self.play(Write(forward), run_time=0.9)

@@ -141,9 +141,9 @@ SCRIPT = [
     },
     {
         "ssml": tts.ssml(
-            "Une fonction complète possède déjà un domaine. "
-            "Mais lorsqu'on nous donne seulement une formule, on cherche habituellement "
-            "son domaine naturel : les entrées pour lesquelles le calcul a un sens. "
+            "Préciser une fonction, c’est aussi préciser son domaine. "
+            "Si on nous donne seulement une formule, cherchons son domaine naturel. "
+            "Quelles entrées permettent d’effectuer tous les calculs ? "
             "<bookmark mark='fraction'/>Pour un divisé par la quantité "
             f"{tts.char('x')} moins deux, l'entrée deux crée une division par zéro. "
             "<bookmark mark='exclude_two'/>On retire donc deux du domaine naturel."

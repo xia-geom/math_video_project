@@ -35,7 +35,7 @@ questions:
         reading_seconds: 12
       - math: 'h(x)=\frac{(x-2)(x+2)}{(x-2)(x+1)}=\frac{x+2}{x+1}\quad(x\ne-1,2)'
         narration: >-
-          Le numérateur est une différence de carrés. On simplifie le facteur x moins deux uniquement là où le quotient initial est défini. La formule devient plus courte, mais son domaine ne s’agrandit pas.
+          Le numérateur est une différence de carrés. Pour simplifier, on divise le numérateur et le dénominateur par x moins deux. Cette division exige que x soit différent de deux. Moins un reste aussi interdit.
         reading_seconds: 14
       - math: 'h(2)\text{ non défini},\qquad\lim_{x\to2}h(x)=\frac43'
         narration: >-
@@ -51,7 +51,7 @@ questions:
     steps:
       - math: 'P(A\cup B)=P(A)+P(B)-P(A\cap B)'
         narration: >-
-          L’addition des deux probabilités compte l’intersection deux fois. On doit donc la retrancher une fois. Cette formule n’exige ni indépendance, ni incompatibilité des deux événements.
+          Si les deux événements se produisent, on compte cette issue une fois dans chaque événement. Pour la compter une seule fois dans la réunion, retranchons la probabilité de l’intersection. Cette règle vaut aussi pour des événements dépendants.
         reading_seconds: 12
       - math: 'P(A\cup B)=0{,}6+0{,}5-0{,}2=0{,}9'
         narration: >-
@@ -91,7 +91,7 @@ questions:
     steps:
       - math: 'D=\begin{vmatrix}1&2\\3&-1\end{vmatrix}=-1-6=-7'
         narration: >-
-          Le déterminant vaut moins sept, donc il est non nul. La règle de Cramer s’applique. Conservez ce déterminant initial : il sera le dénominateur des deux quotients.
+          Moins un moins six donne moins sept. Ce déterminant est non nul, donc la règle de Cramer s’applique. Gardons moins sept au dénominateur pour calculer chacune des deux inconnues.
         reading_seconds: 12
       - math: 'D_x=\begin{vmatrix}5&2\\1&-1\end{vmatrix}=-7,\quad D_y=\begin{vmatrix}1&5\\3&1\end{vmatrix}=-14'
         narration: >-
@@ -99,19 +99,19 @@ questions:
         reading_seconds: 14
       - math: 'x=\frac{-7}{-7}=1,\quad y=\frac{-14}{-7}=2'
         narration: >-
-          Les quotients donnent x égal à un et <say-as interpret-as="characters">y</say-as> égal à deux. Dans la première équation, un plus quatre donne cinq. Dans la seconde, trois moins deux donne un. Les deux équations sont satisfaites.
+          Moins sept divisé par moins sept donne un pour x. Moins quatorze divisé par moins sept donne deux pour <say-as interpret-as="characters">y</say-as>. Vérifions. Dans la première équation, un plus quatre donne cinq. Dans la seconde, trois moins deux donne un.
         reading_seconds: 14
   elimination_variables:
     title: 'À essayer : éliminer puis vérifier'
     premise: '\begin{cases}x+y=5\quad(L_1)\\2x-y=1\quad(L_2)\end{cases}'
     prompt: >-
-      Observez les coefficients de <say-as interpret-as="characters">y</say-as> : quel calcul les annule directement ? Résolvez le système en conservant une équation initiale, puis vérifiez votre couple dans les deux équations de départ.
+      Les coefficients de <say-as interpret-as="characters">y</say-as> valent un et moins un. Pour éliminer cette inconnue, faut-il additionner les lignes ou les soustraire ? Gardez une équation initiale, trouvez les deux inconnues et vérifiez votre réponse.
     question_seconds: 18
     reflection_seconds: 12
     steps:
       - math: 'L_2\leftarrow L_2+L_1:\quad3x=6'
         narration: >-
-          En additionnant les deux équations, <say-as interpret-as="characters">y</say-as> et moins <say-as interpret-as="characters">y</say-as> s’annulent. On remplace la deuxième ligne par cette somme, mais on garde la première ligne. Le système conserve ainsi toute son information.
+          Additionnons les équations. Les termes en <say-as interpret-as="characters">y</say-as> s’annulent car leurs coefficients sont opposés. À gauche, x plus deux x donne trois x. À droite, cinq plus un donne six. La somme remplace la deuxième ligne. Gardons la première pour la substitution.
         reading_seconds: 12
       - math: 'x=2,\qquad y=5-2=3'
         narration: >-
@@ -145,7 +145,7 @@ questions:
     title: 'À essayer : retrouver un côté'
     premise: '\text{Triangle rectangle : }h=13,\quad\mathrm{adj}(\theta)=12'
     prompt: >-
-      Dans un triangle rectangle, l’hypoténuse mesure treize et le côté adjacent à l’angle aigu thêta mesure douze. Trouvez le côté opposé, puis les trois rapports trigonométriques de cet angle.
+      Dessinez un triangle rectangle et marquez un angle aigu thêta. L’hypoténuse mesure treize. Le côté adjacent à thêta mesure douze. Calculez la longueur du côté opposé, puis le sinus, le cosinus et la tangente de thêta.
     question_seconds: 18
     reflection_seconds: 12
     steps:
